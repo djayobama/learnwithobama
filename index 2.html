@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POLI 111 Study Hub</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f1;--paper:#fff;--ink:#14213d;--muted:#55627a;--accent:#1f6f5c;--accent-d:#16513f;--gold:#b98a1e;--ok:#1f7a4d;--okbg:#e4f3ea;--bad:#a8322d;--badbg:#f8e6e4;--line:#d5dfdb}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;
+background-color:var(--bg);
+background-image:linear-gradient(rgba(31,111,92,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,111,92,.07) 1px,transparent 1px);
+background-size:28px 28px}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,7vw,3.6rem)}
+h2{font-size:1.8rem}
+h3{font-size:1.15rem;margin-top:1.4em}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 18px}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:1.1rem;cursor:pointer;background:none;border:0;color:var(--ink);padding:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px}
+.hero{padding:clamp(28px,8vw,56px) clamp(20px,6vw,48px);border-left:8px solid var(--accent);background:var(--paper);border-radius:4px 14px 14px 4px;margin-top:8vh;box-shadow:0 1px 0 var(--line)}
+.hero p{max-width:34em;color:var(--muted);font-size:1.1rem}
+button,.btn{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:12px 20px;min-height:46px}
+button:hover{background:var(--accent-d)}
+button.ghost{background:transparent;color:var(--accent)}
+button.ghost:hover{background:#e3eeea}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=text],input[type=email]{width:100%;font:inherit;padding:12px;border:1px solid #aab8b3;border-radius:8px;background:#fff}
+.small{color:var(--muted);font-size:.92rem}
+.units{display:grid;gap:12px}
+.unit{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.unit h3{margin:0}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#e3eeea;color:var(--accent-d);font-size:.85rem}
+.soon{opacity:.6;border-style:dashed}
+.notes ul{padding-left:1.2em}
+.notes li{margin:.35em 0}
+.notes dt{font-weight:700;margin-top:.6em}
+.notes dd{margin:0 0 0 0}
+.bar{height:8px;background:#dbe6e2;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.timer.low{color:var(--bad)}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #aab8b3;margin:8px 0}
+.opt:hover:not(:disabled){background:#eef5f2}
+.opt.ok{background:var(--okbg);border-color:var(--ok);opacity:1}
+.opt.bad{background:var(--badbg);border-color:var(--bad);opacity:1}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px;border-left:5px solid var(--accent);background:#eef5f2}
+.score{font-family:Georgia,serif;font-size:3.2rem;line-height:1}
+.err{color:var(--bad);font-size:.95rem;min-height:1.2em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:0;min-height:0;display:inline}
+.link:hover{background:none}
+input[type=password]{width:100%;font:inherit;padding:12px;border:1px solid #aab8b3;border-radius:8px;background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const fbApp=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
+const auth=getAuth(fbApp);
+const UNITS=[
+{id:"u1",title:"Institutions and theory",source:"POLI 111 slides",
+notes:`<dl>
+<dt>Institution</dt><dd>The "rules of the game": stable, predictable patterns of interaction that shape human behaviour. March and Olsen describe an institution as a collection of norms, values, understandings and routines that govern human interaction and conduct.</dd>
+<dt>Norms</dt><dd>Established standards of behaviour maintained by a society. They can be formal or informal.</dd>
+<dt>Values</dt><dd>Broad ideas of what is desirable, correct and good that most members of a society share.</dd>
+<dt>Conventions</dt><dd>Rules of convenience that make a system work flexibly.</dd>
+<dt>Laws</dt><dd>Rules, usually made by governments, that order how a society behaves.</dd>
+<dt>Political institutions</dt><dd>They define how power is obtained, used and controlled, by whom, and how authoritative decisions are made. They are interrelated rules and routines that define appropriate action between roles and situations.</dd>
+</dl>
+<h3>Types of political institutions</h3>
+<ul>
+<li><b>Formal:</b> set up by the constitution, with specific roles in running the state. Examples: legislature, executive, judiciary.</li>
+<li><b>Informal:</b> not necessarily set up by the constitution, but they support governance. Examples: civil society organisations, interest groups, the media.</li>
+</ul>
+<h3>What is a theory?</h3>
+<p>A systematic explanation of empirical data, presented as reliable knowledge (Heywood). To study any theory, cover its title, proponent, essence, assumptions, merits and demerits, and application.</p>
+<h3>Theories in the slides</h3>
+<ul>
+<li><b>Normative institutionalism</b> (March and Olsen): behaviour in institutions is shaped by societal standards such as values and symbols.</li>
+<li><b>Rational choice institutionalism:</b> the individual is rational and reaches goals through institutions.</li>
+<li><b>Systems theory:</b> David Easton.</li>
+<li><b>Historical institutionalism</b> is also listed.</li>
+</ul>`,
+questions:[
+{q:"The phrase “rules of the game” describes:",o:["Constitutions only","Institutions","Political parties","Elections"],a:1,e:"Institutions are the rules of the game: stable, predictable patterns of interaction."},
+{q:"Which of these is a formal institution?",o:["The media","An interest group","The judiciary","A civil society organisation"],a:2,e:"Formal institutions are set up by the constitution: legislature, executive and judiciary."},
+{q:"Which of these is an informal institution?",o:["Legislature","Executive","Judiciary","The media"],a:3,e:"Informal institutions such as the media, interest groups and CSOs support governance but are not necessarily set up by the constitution."},
+{q:"Established standards of behaviour maintained by a society are called:",o:["Laws","Norms","Conventions","Theories"],a:1,e:"That is the definition of norms."},
+{q:"Broad ideas of what is desirable, correct and good that most members of a society share are:",o:["Values","Conventions","Laws","Routines"],a:0,e:"Values are shared ideas of what is good and desirable."},
+{q:"Rules of convenience that make a system work flexibly are:",o:["Laws","Norms","Conventions","Values"],a:2,e:"Conventions are rules of convenience, not formal laws."},
+{q:"Political institutions primarily define:",o:["Only how elections are held","How power is obtained, used and controlled","Only the powers of courts","How market prices are set"],a:1,e:"They set out how power is obtained, used and controlled, by whom, and how authoritative decisions are made."},
+{q:"The proponents of normative institutionalism are:",o:["Easton","Heywood","March and Olsen","Dye"],a:2,e:"Normative institutionalism is associated with March and Olsen."},
+{q:"Rational choice institutionalism assumes that:",o:["Behaviour is shaped by symbols","Individuals are rational and use institutions to reach their goals","History fixes all outcomes","Institutions do not matter"],a:1,e:"Its core assumption is that the individual is rational and achieves goals through institutions."},
+{q:"Systems theory is associated with:",o:["David Easton","March and Olsen","Peters","Assimeng"],a:0,e:"David Easton is the proponent of systems theory."}
+]},
+{id:"u2",title:"The legislature",source:"POLI 111 slides",
+notes:`<dl>
+<dt>Meaning</dt><dd>The legislature is the organ of government responsible for law-making. The word comes from the Latin "lex" or "legis" (law) and "latus" (side or bringing), so it is the law-making side of government.</dd>
+<dt>Parliament</dt><dd>Comes from the French "parler", meaning "to speak". Names differ by country: Congress (United States), National Assembly (Kenya, Tunisia, Turkey), Diet (Japan), Knesset (Israel), Parliament (Ghana, Britain and others).</dd>
+</dl>
+<h3>Functions</h3>
+<ul>
+<li><b>Primary function:</b> law-making (acts and bye-laws), including amending laws to suit changing trends and repealing outdated ones.</li>
+<li><b>Control of the public purse:</b> approving the budget.</li>
+<li><b>Supervising the executive:</b> approving ministerial nominees and judicial appointments, approving foreign loans and major policies, investigating ministries and agencies, summoning officials, and Question Time.</li>
+<li><b>Censure:</b> expressing disapproval.</li>
+<li><b>Judicial function:</b> impeachment (US examples: Andrew Johnson 1868, Richard Nixon 1974).</li>
+<li><b>Others:</b> representative, deliberative, educational, and recruiting and socialising leaders.</li>
+</ul>
+<h3>Life of the legislature</h3>
+<ul>
+<li><b>Sitting:</b> one day’s meeting for its business.</li>
+<li><b>Session:</b> from when the house first meets until it is dissolved.</li>
+<li><b>Recess:</b> a vacation or holiday period.</li>
+<li><b>Adjournment:</b> end of a day’s business. Adjourned sine die means with no date fixed for the next meeting.</li>
+<li><b>Prorogation:</b> formal ending of a session.</li>
+<li><b>Dissolution:</b> formal ending of the life of the legislature.</li>
+</ul>
+<p>Leadership of the house: the Speaker, and the majority, minority and opposition leaders and whips.</p>
+<h3>Structure</h3>
+<ul>
+<li><b>Unicameral:</b> one house. <b>Bicameral:</b> two houses. <b>Tricameral:</b> three houses.</li>
+<li>Unitary systems usually have a single chamber and federal systems two. Exceptions in the slides: Liberia (deep cultural diversity) and Britain (to allow older, experienced hands).</li>
+<li><b>Unicameral advantages:</b> cheaper, no duplication, speedy passage of laws, no rivalry between houses, suits homogeneous cultures.</li>
+<li><b>Unicameral problems:</b> hasty legislation, overburdened house, unsuitable for federations, no room for experienced statesmen.</li>
+<li><b>Bicameral advantages:</b> revises bills, taps experienced non-partisan people, reduces the legislative burden, protects minorities in a federation, needed for federations.</li>
+<li><b>Bicameral problems:</b> undemocratic recruitment to one house, expensive, duplication, unhealthy rivalry, delay.</li>
+<li>Upper house members can be elected, non-elected, or partly both, depending on the country’s constitution.</li>
+</ul>`,
+questions:[
+{q:"The word “legislature” comes from Latin words linked to:",o:["War and peace","Law and bringing or side","Speech and talk","Voting and choice"],a:1,e:"It comes from “lex/legis” (law) and “latus” (side or bringing), the law-making side of government."},
+{q:"The basic or primary function of the legislature is:",o:["Law-making","Interpreting laws","Enforcing laws","Collecting taxes"],a:0,e:"Law-making, including amending and repealing laws, is the primary function."},
+{q:"“Parliament” comes from the French word “parler”, meaning:",o:["To rule","To vote","To speak","To judge"],a:2,e:"Parler means to speak, so parliament is literally a talk."},
+{q:"The legislature of Japan is called the:",o:["Knesset","Diet","Storting","Congress"],a:1,e:"Japan’s legislature is the Diet. Israel has the Knesset, Norway the Storting and the US the Congress."},
+{q:"“Control of the public purse” mainly refers to:",o:["Approving the budget","Appointing judges","Declaring war","Making bye-laws only"],a:0,e:"The legislature controls public money mainly by approving the budget."},
+{q:"Impeachment is an example of the legislature’s:",o:["Educational function","Judicial function","Recruitment function","Representative function"],a:1,e:"Impeachment is a judicial function, as with US Presidents Andrew Johnson and Richard Nixon."},
+{q:"The formal ending of the life of a legislature is called:",o:["Prorogation","Recess","Dissolution","Adjournment"],a:2,e:"Dissolution ends the life of the legislature. Prorogation only ends a session."},
+{q:"A bicameral legislature has:",o:["One house","Two houses","Three houses","No houses"],a:1,e:"Bicameral means two houses. Unicameral is one and tricameral is three."},
+{q:"Which is an advantage of a unicameral legislature?",o:["It protects minorities in a federation","It uses experienced non-partisan people","It is less expensive and avoids duplication","It slows down law-making"],a:2,e:"Unicameral systems cost less, avoid duplication and pass laws quickly."},
+{q:"Which type of legislature do federal systems usually adopt?",o:["Single chamber","Double chamber","No chamber","Three chambers"],a:1,e:"Federal systems usually have two chambers, while unitary systems usually have one."}
+]}
+];
+const COMING=["The executive","The judiciary and separation of powers","Political parties and interest groups","Electoral systems","Constitutions","Book ch. 1: Nature and scope of political science","Book ch. 2: The state","Book ch. 3: Power, influence and authority","Book ch. 4: Ideology","Book ch. 5: Systems of government","Book ch. 6: Democracy and good governance"];
+const QUIZ_SECONDS=600;
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const app=$("#app");
+let user=null,scores={},run=null,timerId=null,cur="loading",mode="signup";
+
+const VIEWS={welcome,authView,verify,home,unit,ready,quiz,result};
+function topbar(){return `<div class="top"><button class="brand" data-go="home">POLI 111 Study Hub</button>${user?`<span class="small">${esc(user.displayName||user.email)}</span>`:""}</div>`}
+function go(view,arg){
+ clearInterval(timerId);
+ if(!user&&view!=="welcome"&&view!=="authView")view="welcome";
+ else if(user&&!user.emailVerified)view="verify";
+ else if(user&&(view==="welcome"||view==="authView"||view==="verify"))view="home";
+ cur=view;window.scrollTo(0,0);VIEWS[view](arg);
+}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go,b.dataset.arg)});
+
+function fbMsg(e){
+ const m={"auth/email-already-in-use":"That email already has an account. Log in instead.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email. Sign up first.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/popup-closed-by-user":"The Google window was closed before finishing.","auth/unauthorized-domain":"This website is not allowed in Firebase yet. Add it under Authentication, Settings, Authorized domains.","auth/operation-not-allowed":"This sign-in method is not turned on in Firebase yet.","auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Try again."};
+ return m[e.code]||"Something went wrong. Try again.";
+}
+
+function welcome(){
+ app.innerHTML=`<div class="hero"><h1>Study political science one unit at a time.</h1>
+ <p>Read short, simplified notes for each unit, then test yourself with a 10-question quiz. You see the right answer straight after every question.</p>
+ <div class="row"><button data-go="authView" data-arg="signup">Create your account</button><button class="ghost" data-go="authView" data-arg="login">Log in</button></div></div>`;
+}
+
+function authView(m){
+ mode=m||mode;const su=mode==="signup";
+ app.innerHTML=`<div class="top"><button class="brand" data-go="welcome">POLI 111 Study Hub</button></div>
+ <div class="card"><h2>${su?"Create your account":"Log in"}</h2>
+ <button class="ghost" type="button" id="g" style="width:100%">Continue with Google</button>
+ <p class="small">or use your email${su?". We will send a link to confirm it.":""}</p>
+ <form id="f" novalidate>
+ ${su?`<label for="n">Full name</label><input type="text" id="n" autocomplete="name">`:""}
+ <label for="m">Email</label><input type="email" id="m" autocomplete="email">
+ <label for="p">Password</label><input type="password" id="p" autocomplete="${su?"new-password":"current-password"}">
+ <div class="err" id="err" role="alert"></div>
+ <div class="row"><button type="submit" id="sb">${su?"Sign up":"Log in"}</button></div></form>
+ <p class="small">${su?`Already registered? <button class="link" data-go="authView" data-arg="login">Log in</button>`:`New here? <button class="link" data-go="authView" data-arg="signup">Create an account</button> <button class="link" id="fp">Forgot password?</button>`}</p></div>`;
+ const err=t=>{$("#err").textContent=t};
+ $("#g").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){err(fbMsg(e))}};
+ if(!su)$("#fp").onclick=async()=>{const em=$("#m").value.trim();if(!em){err("Enter your email above first.");return}try{await sendPasswordResetEmail(auth,em);err("Password reset email sent. Check your inbox.")}catch(e){err(fbMsg(e))}};
+ $("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const em=$("#m").value.trim(),pw=$("#p").value,nm=su?$("#n").value.trim():"";
+  if(!em||!pw||(su&&!nm)){err(su?"Enter your name, email and password.":"Enter your email and password.");return}
+  $("#sb").disabled=true;err("");
+  try{
+   if(su){const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});await sendEmailVerification(c.user);user=auth.currentUser;go("verify")}
+   else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(x){err(fbMsg(x));$("#sb").disabled=false}
+ });
+}
+
+function verify(){
+ app.innerHTML=`<div class="top"><span class="brand">POLI 111 Study Hub</span></div><div class="card"><h2>Check your inbox</h2>
+ <p>We sent a confirmation link to <b>${esc(user.email)}</b>. Open it, then come back and tap the button below. Check your spam folder if you cannot find it.</p>
+ <div class="err" id="err" role="alert"></div>
+ <div class="row"><button id="ok">I’ve confirmed my email</button><button class="ghost" id="rs">Send the email again</button><button class="ghost" id="so">Use a different account</button></div></div>`;
+ const err=t=>{$("#err").textContent=t};
+ $("#ok").onclick=async()=>{try{await auth.currentUser.reload();user=auth.currentUser;if(user.emailVerified)go("home");else err("Not confirmed yet. Open the link in the email first.")}catch(e){err(fbMsg(e))}};
+ $("#rs").onclick=async()=>{try{await sendEmailVerification(auth.currentUser);err("Sent again. Check your inbox.")}catch(e){err(fbMsg(e))}};
+ $("#so").onclick=()=>signOut(auth);
+}
+
+function home(){
+ app.innerHTML=topbar()+`<h2>Hello, ${esc((user.displayName||user.email).split(" ")[0])}</h2><p class="small">Pick a unit, read the notes, then take the quiz.</p>
+ <div class="units">${UNITS.map(u=>{const s=scores[u.id];return `<div class="card unit"><div><h3>${esc(u.title)}</h3><span class="small">${esc(u.source)}</span> ${s?`<span class="badge">Best ${s.best}/${s.total}</span>`:""}</div><button data-go="unit" data-arg="${u.id}">Open notes</button></div>`}).join("")}</div>
+ <h3>Coming next</h3><div class="units">${COMING.map(c=>`<div class="card soon" style="padding:12px 18px">${esc(c)}</div>`).join("")}</div>
+ <div class="row"><button class="ghost" id="out">Sign out</button></div>`;
+ $("#out").onclick=()=>signOut(auth);
+}
+
+function unit(id){
+ const u=UNITS.find(x=>x.id===id);
+ app.innerHTML=topbar()+`<h2>${esc(u.title)}</h2><div class="card notes">${u.notes}</div>
+ <div class="row"><button data-go="ready" data-arg="${u.id}">Take the quiz</button><button class="ghost" data-go="home">Back to units</button></div>`;
+}
+
+function ready(id){
+ const u=UNITS.find(x=>x.id===id);
+ app.innerHTML=topbar()+`<div class="card"><h2>Are you ready to start?</h2>
+ <p>${u.questions.length} questions on <b>${esc(u.title)}</b>. Questions and options are shuffled each time, and you see the answer after each one.</p>
+ <label style="font-weight:400"><input type="checkbox" id="tm"> Timed mode (${QUIZ_SECONDS/60} minutes)</label>
+ <div class="row"><button id="yes">Yes, start the quiz</button><button class="ghost" data-go="unit" data-arg="${u.id}">Not yet, back to notes</button></div></div>`;
+ $("#yes").onclick=()=>startQuiz(u,$("#tm").checked);
+}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startQuiz(u,timed){
+ const qs=shuffle(u.questions).map(q=>({q:q.q,opts:shuffle(q.o.map((t,i)=>({t,c:i===q.a}))),e:q.e}));
+ run={u,qs,i:0,score:0,timed,left:QUIZ_SECONDS};
+ go("quiz");
+}
+
+function quiz(){
+ const r=run,q=r.qs[r.i];
+ app.innerHTML=topbar()+`<div class="qhead"><span class="small">Question ${r.i+1} of ${r.qs.length}</span>${r.timed?`<span class="timer" id="tmr"></span>`:""}</div>
+ <div class="bar"><i style="width:${r.i/r.qs.length*100}%"></i></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">${esc(q.q)}</h3>
+ ${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join("")}<div id="fb"></div></div>`;
+ if(r.timed){tick();timerId=setInterval(()=>{r.left--;if(r.left<=0){clearInterval(timerId);finish()}else tick()},1000)}
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function tick(){const t=$("#tmr");if(!t)return;const m=Math.floor(run.left/60),s=String(run.left%60).padStart(2,"0");t.textContent=`${m}:${s}`;t.classList.toggle("low",run.left<=60)}
+
+function answer(k){
+ const r=run,q=r.qs[r.i],btns=[...app.querySelectorAll(".opt")];
+ btns.forEach((b,idx)=>{b.disabled=true;if(q.opts[idx].c)b.classList.add("ok")});
+ const right=q.opts[k].c;
+ if(right)r.score++;else btns[k].classList.add("bad");
+ const last=r.i===r.qs.length-1;
+ $("#fb").innerHTML=`<div class="fb"><b>${right?"Correct.":"Not quite."}</b> ${esc(q.e)}</div><div class="row"><button id="nx">${last?"See my score":"Next question"}</button></div>`;
+ $("#nx").onclick=()=>{if(last)finish();else{r.i++;clearInterval(timerId);quiz()}};
+ $("#nx").focus();
+}
+
+function finish(){
+ clearInterval(timerId);
+ const r=run,total=r.qs.length,prev=scores[r.u.id];
+ scores[r.u.id]={best:Math.max(prev?prev.best:0,r.score),total,last:r.score};
+ store.set("scores_"+user.uid,scores);
+ go("result");
+}
+
+function result(){
+ const r=run,total=r.qs.length,pct=Math.round(r.score/total*100);
+ const msg=pct>=80?"Strong result. Move on to the next unit when it is added.":pct>=50?"Decent start. Re-read the notes and try again.":"Go back through the notes slowly, then retake the quiz.";
+ app.innerHTML=topbar()+`<div class="card"><h2>Your score</h2><div class="score">${r.score}/${total}</div><p>${pct}%. ${msg}</p>
+ <p class="small">Best score on this unit: ${scores[r.u.id].best}/${total}</p>
+ <div class="row"><button data-go="ready" data-arg="${r.u.id}">Try again</button><button class="ghost" data-go="unit" data-arg="${r.u.id}">Review notes</button><button class="ghost" data-go="home">All units</button></div></div>`;
+}
+
+app.innerHTML=`<p class="small" style="margin-top:20vh;text-align:center">Loading…</p>`;
+onAuthStateChanged(auth,u=>{
+ user=u;scores=u?store.get("scores_"+u.uid,{}):{};
+ if(!u)go("welcome");
+ else if(!u.emailVerified)go("verify");
+ else go(cur==="loading"||cur==="welcome"||cur==="authView"||cur==="verify"?"home":cur);
+});
+</script>
+</body>
+</html>
