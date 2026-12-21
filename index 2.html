@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POLI 111 Study Hub</title>
+<meta name="claude:search" content="A study site for a political science course. Read short notes on each unit, then take a 10-question multiple-choice quiz with instant answers, shuffled questions, an optional timer and saved scores. Looks like a clean academic notebook page.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f1;--paper:#fff;--ink:#14213d;--muted:#55627a;--accent:#1f6f5c;--accent-d:#16513f;--gold:#b98a1e;--ok:#1f7a4d;--okbg:#e4f3ea;--bad:#a8322d;--badbg:#f8e6e4;--line:#d5dfdb}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;
+background-color:var(--bg);
+background-image:linear-gradient(rgba(31,111,92,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,111,92,.07) 1px,transparent 1px);
+background-size:28px 28px}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,7vw,3.6rem)}
+h2{font-size:1.8rem}
+h3{font-size:1.15rem;margin-top:1.4em}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 18px}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:1.1rem;cursor:pointer;background:none;border:0;color:var(--ink);padding:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px}
+.hero{padding:clamp(28px,8vw,56px) clamp(20px,6vw,48px);border-left:8px solid var(--accent);background:var(--paper);border-radius:4px 14px 14px 4px;margin-top:8vh;box-shadow:0 1px 0 var(--line)}
+.hero p{max-width:34em;color:var(--muted);font-size:1.1rem}
+button,.btn{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:12px 20px;min-height:46px}
+button:hover{background:var(--accent-d)}
+button.ghost{background:transparent;color:var(--accent)}
+button.ghost:hover{background:#e3eeea}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=text],input[type=email]{width:100%;font:inherit;padding:12px;border:1px solid #aab8b3;border-radius:8px;background:#fff}
+.small{color:var(--muted);font-size:.92rem}
+.units{display:grid;gap:12px}
+.unit{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.unit h3{margin:0}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#e3eeea;color:var(--accent-d);font-size:.85rem}
+.soon{opacity:.6;border-style:dashed}
+.notes ul{padding-left:1.2em}
+.notes li{margin:.35em 0}
+.notes dt{font-weight:700;margin-top:.6em}
+.notes dd{margin:0 0 0 0}
+.bar{height:8px;background:#dbe6e2;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.timer.low{color:var(--bad)}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #aab8b3;margin:8px 0}
+.opt:hover:not(:disabled){background:#eef5f2}
+.opt.ok{background:var(--okbg);border-color:var(--ok);opacity:1}
+.opt.bad{background:var(--badbg);border-color:var(--bad);opacity:1}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px;border-left:5px solid var(--accent);background:#eef5f2}
+.score{font-family:Georgia,serif;font-size:3.2rem;line-height:1}
+.err{color:var(--bad);font-size:.95rem;min-height:1.2em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+(function(){
+/* ---------- Content: add more units to this array ---------- */
+const UNITS=[
+{id:"u1",title:"Institutions and theory",source:"POLI 111 slides",
+notes:`<dl>
+<dt>Institution</dt><dd>The "rules of the game": stable, predictable patterns of interaction that shape human behaviour. March and Olsen describe an institution as a collection of norms, values, understandings and routines that govern human interaction and conduct.</dd>
+<dt>Norms</dt><dd>Established standards of behaviour maintained by a society. They can be formal or informal.</dd>
+<dt>Values</dt><dd>Broad ideas of what is desirable, correct and good that most members of a society share.</dd>
+<dt>Conventions</dt><dd>Rules of convenience that make a system work flexibly.</dd>
+<dt>Laws</dt><dd>Rules, usually made by governments, that order how a society behaves.</dd>
+<dt>Political institutions</dt><dd>They define how power is obtained, used and controlled, by whom, and how authoritative decisions are made. They are interrelated rules and routines that define appropriate action between roles and situations.</dd>
+</dl>
+<h3>Types of political institutions</h3>
+<ul>
+<li><b>Formal:</b> set up by the constitution, with specific roles in running the state. Examples: legislature, executive, judiciary.</li>
+<li><b>Informal:</b> not necessarily set up by the constitution, but they support governance. Examples: civil society organisations, interest groups, the media.</li>
+</ul>
+<h3>What is a theory?</h3>
+<p>A systematic explanation of empirical data, presented as reliable knowledge (Heywood). To study any theory, cover its title, proponent, essence, assumptions, merits and demerits, and application.</p>
+<h3>Theories in the slides</h3>
+<ul>
+<li><b>Normative institutionalism</b> (March and Olsen): behaviour in institutions is shaped by societal standards such as values and symbols.</li>
+<li><b>Rational choice institutionalism:</b> the individual is rational and reaches goals through institutions.</li>
+<li><b>Systems theory:</b> David Easton.</li>
+<li><b>Historical institutionalism</b> is also listed.</li>
+</ul>`,
+questions:[
+{q:"The phrase “rules of the game” describes:",o:["Constitutions only","Institutions","Political parties","Elections"],a:1,e:"Institutions are the rules of the game: stable, predictable patterns of interaction."},
+{q:"Which of these is a formal institution?",o:["The media","An interest group","The judiciary","A civil society organisation"],a:2,e:"Formal institutions are set up by the constitution: legislature, executive and judiciary."},
+{q:"Which of these is an informal institution?",o:["Legislature","Executive","Judiciary","The media"],a:3,e:"Informal institutions such as the media, interest groups and CSOs support governance but are not necessarily set up by the constitution."},
+{q:"Established standards of behaviour maintained by a society are called:",o:["Laws","Norms","Conventions","Theories"],a:1,e:"That is the definition of norms."},
+{q:"Broad ideas of what is desirable, correct and good that most members of a society share are:",o:["Values","Conventions","Laws","Routines"],a:0,e:"Values are shared ideas of what is good and desirable."},
+{q:"Rules of convenience that make a system work flexibly are:",o:["Laws","Norms","Conventions","Values"],a:2,e:"Conventions are rules of convenience, not formal laws."},
+{q:"Political institutions primarily define:",o:["Only how elections are held","How power is obtained, used and controlled","Only the powers of courts","How market prices are set"],a:1,e:"They set out how power is obtained, used and controlled, by whom, and how authoritative decisions are made."},
+{q:"The proponents of normative institutionalism are:",o:["Easton","Heywood","March and Olsen","Dye"],a:2,e:"Normative institutionalism is associated with March and Olsen."},
+{q:"Rational choice institutionalism assumes that:",o:["Behaviour is shaped by symbols","Individuals are rational and use institutions to reach their goals","History fixes all outcomes","Institutions do not matter"],a:1,e:"Its core assumption is that the individual is rational and achieves goals through institutions."},
+{q:"Systems theory is associated with:",o:["David Easton","March and Olsen","Peters","Assimeng"],a:0,e:"David Easton is the proponent of systems theory."}
+]}
+];
+const COMING=["The legislature","The executive","The judiciary and separation of powers","Political parties and interest groups","Electoral systems","Constitutions","Book ch. 1: Nature and scope of political science","Book ch. 2: The state","Book ch. 3: Power, influence and authority","Book ch. 4: Ideology","Book ch. 5: Systems of government","Book ch. 6: Democracy and good governance"];
+const QUIZ_SECONDS=600;
+
+/* ---------- Storage helpers ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const app=$("#app");
+let user=store.get("user",null),scores=store.get("scores",{}),run=null,timerId=null;
+
+function top(){return `<div class="top"><button class="brand" data-go="home">POLI 111 Study Hub</button>${user?`<span class="small">${esc(user.name)}</span>`:""}</div>`}
+function go(view,arg){clearInterval(timerId);window.scrollTo(0,0);({welcome,signup,home,unit,ready,quiz,result}[view])(arg)}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go,b.dataset.arg)});
+
+/* ---------- Views ---------- */
+function welcome(){
+ app.innerHTML=`<div class="hero"><h1>Study political science one unit at a time.</h1>
+ <p>Read short, simplified notes for each unit, then test yourself with a 10-question quiz. You see the right answer straight after every question.</p>
+ <div class="row">${user?`<button data-go="home">Continue as ${esc(user.name)}</button>`:`<button data-go="signup">Create your account</button>`}
+ </div></div>`;
+}
+
+function signup(){
+ app.innerHTML=top()+`<div class="card"><h2>Create your account</h2>
+ <p class="small">Your name is saved on this device so your scores are kept.</p>
+ <form name="signup" id="f">
+ <label for="n">Full name</label><input type="text" id="n" name="name" required autocomplete="name">
+ <label for="m">Email</label><input type="email" id="m" name="email" required autocomplete="email">
+ <label for="i">Index number (optional)</label><input type="text" id="i" name="index_number">
+ <div class="err" id="err" role="alert"></div>
+ <div class="row"><button type="submit" id="sb">Sign up and start</button><button type="button" class="ghost" data-go="welcome">Back</button></div>
+ </form></div>`;
+ $("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target),name=fd.get("name").trim(),email=fd.get("email").trim();
+  if(!name||!email){$("#err").textContent="Enter your name and email to continue.";return}
+    user={name,email};store.set("user",user);go("home");
+ });
+}
+
+function home(){
+ if(!user){return go("welcome")}
+ app.innerHTML=top()+`<h2>Hello, ${esc(user.name.split(" ")[0])}</h2><p class="small">Pick a unit, read the notes, then take the quiz.</p>
+ <div class="units">${UNITS.map(u=>{const s=scores[u.id];return `<div class="card unit"><div><h3>${esc(u.title)}</h3><span class="small">${esc(u.source)}</span> ${s?`<span class="badge">Best ${s.best}/${s.total}</span>`:""}</div><button data-go="unit" data-arg="${u.id}">Open notes</button></div>`}).join("")}</div>
+ <h3>Coming next</h3><div class="units">${COMING.map(c=>`<div class="card soon" style="padding:12px 18px">${esc(c)}</div>`).join("")}</div>
+ <div class="row"><button class="ghost" id="out">Sign out</button></div>`;
+ $("#out").onclick=()=>{user=null;try{localStorage.removeItem("user")}catch(e){}go("welcome")};
+}
+
+function unit(id){
+ const u=UNITS.find(x=>x.id===id);
+ app.innerHTML=top()+`<h2>${esc(u.title)}</h2><div class="card notes">${u.notes}</div>
+ <div class="row"><button data-go="ready" data-arg="${u.id}">Take the quiz</button><button class="ghost" data-go="home">Back to units</button></div>`;
+}
+
+function ready(id){
+ const u=UNITS.find(x=>x.id===id);
+ app.innerHTML=top()+`<div class="card"><h2>Are you ready to start?</h2>
+ <p>${u.questions.length} questions on <b>${esc(u.title)}</b>. Questions and options are shuffled each time, and you see the answer after each one.</p>
+ <label style="font-weight:400"><input type="checkbox" id="tm"> Timed mode (${QUIZ_SECONDS/60} minutes)</label>
+ <div class="row"><button id="yes">Yes, start the quiz</button><button class="ghost" data-go="unit" data-arg="${u.id}">Not yet, back to notes</button></div></div>`;
+ $("#yes").onclick=()=>startQuiz(u,$("#tm").checked);
+}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startQuiz(u,timed){
+ const qs=shuffle(u.questions).map(q=>{const opts=shuffle(q.o.map((t,i)=>({t,c:i===q.a})));return{q:q.q,opts,e:q.e}});
+ run={u,qs,i:0,score:0,timed,left:QUIZ_SECONDS,done:false};
+ go("quiz");
+}
+
+function quiz(){
+ const r=run,q=r.qs[r.i];
+ app.innerHTML=top()+`<div class="qhead"><span class="small">Question ${r.i+1} of ${r.qs.length}</span>${r.timed?`<span class="timer" id="tmr"></span>`:""}</div>
+ <div class="bar"><i style="width:${r.i/r.qs.length*100}%"></i></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">${esc(q.q)}</h3>
+ ${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join("")}
+ <div id="fb"></div></div>`;
+ if(r.timed){tick();timerId=setInterval(()=>{r.left--;if(r.left<=0){clearInterval(timerId);finish()}else tick()},1000)}
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function tick(){const t=$("#tmr");if(!t)return;const m=Math.floor(run.left/60),s=String(run.left%60).padStart(2,"0");t.textContent=`${m}:${s}`;t.classList.toggle("low",run.left<=60)}
+
+function answer(k){
+ const r=run,q=r.qs[r.i],btns=[...app.querySelectorAll(".opt")];
+ btns.forEach((b,idx)=>{b.disabled=true;if(q.opts[idx].c)b.classList.add("ok")});
+ const right=q.opts[k].c;
+ if(right)r.score++;else btns[k].classList.add("bad");
+ const last=r.i===r.qs.length-1;
+ $("#fb").innerHTML=`<div class="fb"><b>${right?"Correct.":"Not quite."}</b> ${esc(q.e)}</div><div class="row"><button id="nx">${last?"See my score":"Next question"}</button></div>`;
+ $("#nx").onclick=()=>{if(last)finish();else{r.i++;clearInterval(timerId);quiz()}};
+ $("#nx").focus();
+}
+
+function finish(){
+ clearInterval(timerId);
+ const r=run,total=r.qs.length,prev=scores[r.u.id];
+ scores[r.u.id]={best:Math.max(prev?prev.best:0,r.score),total,last:r.score};
+ store.set("scores",scores);
+ go("result");
+}
+
+function result(){
+ const r=run,total=r.qs.length,pct=Math.round(r.score/total*100);
+ const msg=pct>=80?"Strong result. Move on to the next unit when it is added.":pct>=50?"Decent start. Re-read the notes and try again.":"Go back through the notes slowly, then retake the quiz.";
+ app.innerHTML=top()+`<div class="card"><h2>Your score</h2><div class="score">${r.score}/${total}</div><p>${pct}%. ${msg}</p>
+ <p class="small">Best score on this unit: ${scores[r.u.id].best}/${total}</p>
+ <div class="row"><button data-go="ready" data-arg="${r.u.id}">Try again</button><button class="ghost" data-go="unit" data-arg="${r.u.id}">Review notes</button><button class="ghost" data-go="home">All units</button></div></div>`;
+}
+
+go("welcome");
+})();
+</script>
+</body>
+</html>
