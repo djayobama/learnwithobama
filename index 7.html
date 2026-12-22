@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LET’S LEARN</title>
+<script>try{var p=JSON.parse(localStorage.getItem("theme")||'"auto"');document.documentElement.dataset.theme=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html[data-theme=dark]{--txt:#f1f5fb;--sub:#c3cee0;--card:#15223a;--ink:#eaf0fa;--muted:#a3b2cb;--line:#2b3b59;--inp:#0e1a2f;--accent:#35b394;--btn:#1f8f74;--btnh:#27a085;--okbg:#12392a;--badbg:#3f1d1d;--ok:#5fd39b;--bad:#ff8b82;--fb:#1b2c47;--soon:rgba(255,255,255,.07);--v1:rgba(8,16,32,.6);--v2:rgba(8,16,32,.93);--gold:#e3b341;--flb:rgba(255,255,255,.28);--flbg:rgba(255,255,255,.07);--nav:rgba(14,26,47,.92)}
+html[data-theme=light]{--txt:#14213d;--sub:#44526b;--card:#fff;--ink:#14213d;--muted:#55627a;--line:#d5dfdb;--inp:#fff;--accent:#1f6f5c;--btn:#1f6f5c;--btnh:#16513f;--okbg:#e4f3ea;--badbg:#f8e6e4;--ok:#1f7a4d;--bad:#a8322d;--fb:#eef5f2;--soon:rgba(20,33,61,.06);--v1:rgba(244,248,246,.72);--v2:rgba(244,248,246,.93);--gold:#b98a1e;--flb:rgba(20,33,61,.22);--flbg:rgba(20,33,61,.05);--nav:rgba(255,255,255,.94)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);min-height:100vh;background:#0c1626}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,8.5vw,3.8rem);letter-spacing:.01em}h2{font-size:1.7rem}h3{font-size:1.1rem;margin-top:1.3em}
+.wrap{max-width:820px;margin:0 auto;padding:12px 18px 110px;position:relative}
+.stage{position:fixed;inset:0;z-index:-1;overflow:hidden;perspective:900px;perspective-origin:50% 40%;background:#0c1626}
+.drift{position:absolute;inset:0;transform-style:preserve-3d;animation:sway 24s ease-in-out infinite alternate}
+.layer{position:absolute;inset:-10%;transform:translate3d(calc(var(--mx,0)*-22px),calc(var(--my,0)*-16px + var(--sy,0)*-40px),-90px) rotateY(calc(var(--mx,0)*2.5deg)) rotateX(calc(var(--my,0)*-2.5deg));transition:transform .2s ease-out}
+.bg{background:url(study-background.png) center/cover no-repeat}
+.veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,var(--v1),var(--v2))}
+.fl{position:absolute;border-radius:22%;border:1px solid var(--flb);background:var(--flbg);transform:translate3d(calc(var(--mx,0)*var(--d)*1px),calc(var(--my,0)*var(--d)*1px + var(--sy,0)*var(--d)*-3px),0) rotate(18deg);animation:fl 7s ease-in-out infinite alternate;transition:transform .2s ease-out}
+@keyframes fl{to{translate:0 -26px}}
+@keyframes sway{from{transform:rotateY(-2.5deg) scale(1.02)}to{transform:rotateY(2.5deg) scale(1.08)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes flame{50%{transform:scale(1.18) rotate(-6deg)}}
+.view>*{animation:rise .4s both}.view>*:nth-child(2){animation-delay:.05s}.view>*:nth-child(3){animation-delay:.1s}.view>*:nth-child(4){animation-delay:.15s}.view>*:nth-child(n+5){animation-delay:.2s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 12px}
+.topr{display:flex;gap:8px;align-items:center}
+.brand{font:700 1.15rem Georgia,serif;letter-spacing:.04em;cursor:pointer;background:none;border:0;color:var(--txt);padding:0;min-height:0}
+.brand:hover{background:none}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:var(--soon);border:1px solid var(--flb);font-size:.9rem;font-weight:600}
+.chip .fire{display:inline-block;animation:flame 1.6s ease-in-out infinite}
+.seg{display:inline-flex;border:1px solid var(--flb);border-radius:99px;overflow:hidden;background:var(--soon)}
+.seg button{background:none;border:0;color:var(--txt);padding:6px 10px;min-height:34px;border-radius:0;display:flex;align-items:center;opacity:.6}
+.seg button.on{background:var(--btn);color:#fff;opacity:1}
+.seg svg{width:18px;height:18px}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.card .small{color:var(--muted)}
+.hello{background:linear-gradient(135deg,var(--btn),#2b5fa8);color:#fff;border:0}
+.hello .small,.hello h2{color:#fff}
+.hello .bar{background:rgba(255,255,255,.3)}.hello .bar i{background:#ffd76a}
+.hero{margin-top:7vh}
+.hero p{max-width:30em;font-size:1.1rem;color:var(--sub)}
+.chips span{display:inline-block;margin:4px 6px 0 0;padding:4px 12px;border-radius:99px;background:var(--soon);border:1px solid var(--flb);font-size:.9rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--btn);background:var(--btn);color:#fff;padding:12px 20px;min-height:46px;transition:transform .1s,background .15s}
+button:hover{background:var(--btnh)}button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:var(--txt);border-color:var(--flb)}
+button.ghost:hover{background:var(--soon)}
+.card button.ghost{color:var(--accent);border-color:var(--accent)}
+button.sm{padding:6px 12px;min-height:36px;font-size:.9rem}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[role=button]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--inp);color:var(--ink)}
+.two{display:grid;gap:10px;grid-template-columns:1fr 1fr}.two>div{min-width:0}
+.small{color:var(--sub);font-size:.92rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.tilt{transition:transform .15s ease-out;cursor:pointer}
+.soon{background:var(--soon);color:var(--sub);border:1px dashed var(--flb);box-shadow:none}
+.unit{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.unit h3{margin:0}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--fb);color:var(--accent);font-size:.82rem;margin-right:4px;border:1px solid var(--line)}
+.notes ul{padding-left:1.2em}.notes li{margin:.35em 0}.notes dt{font-weight:700;margin-top:.6em}.notes dd{margin:0}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold)}.timer.low{color:var(--bad)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:8px 0}
+.opt:hover:not(:disabled){background:var(--fb)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);opacity:1;animation:pop .4s}
+.opt.bad{background:var(--badbg);border-color:var(--bad);opacity:1;animation:shake .4s}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;border-left:5px solid var(--accent);background:var(--fb)}
+.pt{margin:.3em 0}.pt.y,.ok-t{color:var(--ok)}.pt.n,.bad-t{color:var(--bad)}
+.score{font-family:Georgia,serif;font-size:3.2rem;line-height:1}
+.err{color:var(--bad);font-size:.95rem;min-height:1.2em}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:0;min-height:0;display:inline}
+.link:hover{background:none}
+.cf{position:fixed;top:-20px;width:8px;height:14px;z-index:60;animation:fall 2.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:rise .4s both;max-width:90vw;text-align:center}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--flb);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{background:none;border:0;color:var(--sub);flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;padding:6px 4px;min-height:50px}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--accent);font-weight:700}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--btn),#2b5fa8);color:#fff;display:flex;align-items:center;justify-content:center;font:700 1.5rem Georgia,serif;flex:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:1.3rem}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bd{text-align:center;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--fb)}
+.bd i{font-style:normal;font-size:1.8rem;display:block}
+.bd.lock{opacity:.4;filter:grayscale(1)}
+.bd small{display:block;color:var(--muted);line-height:1.25}
+.q{white-space:pre-wrap;word-break:break-word}
+@media (prefers-reduced-motion:reduce){.drift,.fl,.view>*,.chip .fire{animation:none}.layer{transform:none}.tilt{transition:none}*{transition:none!important}}
+[hidden]{display:none!important}
+.avatar{position:relative;overflow:hidden}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fcard{perspective:1000px;position:relative;height:260px;margin:14px 0;cursor:pointer}
+.fcard .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 26px rgba(0,0,0,.2);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s;overflow:auto}
+.fcard .back{transform:rotateY(180deg);background:var(--fb)}
+.fcard.flip .front{transform:rotateY(-180deg)}.fcard.flip .back{transform:rotateY(0)}
+.pal{display:flex;flex-wrap:wrap;gap:6px}
+.pal button{min-height:36px;padding:4px 0;width:40px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.pal button.done{background:var(--btn);color:#fff}.pal button.fl{outline:2px solid var(--gold)}.pal button.cur{box-shadow:0 0 0 3px var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}.cal small{color:var(--muted)}
+.cd{background:transparent;color:var(--ink);border:1px solid transparent;padding:6px 0;min-height:42px;position:relative}
+.cd:hover{background:var(--fb)}.cd.td{border-color:var(--accent)}.cd.sel{background:var(--btn);color:#fff}
+.cd i{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--gold)}
+.opt.sel{border-color:var(--accent);background:var(--fb)}
+.bar i.ok{background:var(--ok)}.bar i.warn{background:var(--gold)}.bar i.bad{background:var(--bad)}
+button.on.ghost{background:var(--btn);color:#fff}
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true"><div class="drift"><div class="layer bg"></div></div><div class="veil"></div><i class="fl" style="left:6%;top:16%;width:90px;height:90px;--d:26"></i><i class="fl" style="right:8%;top:30%;width:60px;height:60px;--d:-34"></i><i class="fl" style="left:20%;top:62%;width:120px;height:120px;--d:14"></i><i class="fl" style="right:18%;top:74%;width:80px;height:80px;--d:40"></i><i class="fl" style="left:55%;top:8%;width:44px;height:44px;--d:-20"></i><i class="fl" style="right:40%;top:48%;width:70px;height:70px;--d:-12"></i></div>
+<div class="wrap" id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendEmailVerification,sendPasswordResetEmail,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,addDoc,query,orderBy,limit,serverTimestamp,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const fbApp=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
+const auth=getAuth(fbApp),db=getFirestore(fbApp);
+const UNITS=[
+{id:"u1",title:"Institutions and theory",source:"POLI 111 slides",
+notes:`<dl>
+<dt>Institution</dt><dd>The "rules of the game": stable, predictable patterns of interaction that shape human behaviour. March and Olsen describe an institution as a collection of norms, values, understandings and routines that govern human interaction and conduct.</dd>
+<dt>Norms</dt><dd>Established standards of behaviour maintained by a society. They can be formal or informal.</dd>
+<dt>Values</dt><dd>Broad ideas of what is desirable, correct and good that most members of a society share.</dd>
+<dt>Conventions</dt><dd>Rules of convenience that make a system work flexibly.</dd>
+<dt>Laws</dt><dd>Rules, usually made by governments, that order how a society behaves.</dd>
+<dt>Political institutions</dt><dd>They define how power is obtained, used and controlled, by whom, and how authoritative decisions are made. They are interrelated rules and routines that define appropriate action between roles and situations.</dd>
+</dl>
+<h3>Types of political institutions</h3>
+<ul>
+<li><b>Formal:</b> set up by the constitution, with specific roles in running the state. Examples: legislature, executive, judiciary.</li>
+<li><b>Informal:</b> not necessarily set up by the constitution, but they support governance. Examples: civil society organisations, interest groups, the media.</li>
+</ul>
+<h3>What is a theory?</h3>
+<p>A systematic explanation of empirical data, presented as reliable knowledge (Heywood). To study any theory, cover its title, proponent, essence, assumptions, merits and demerits, and application.</p>
+<h3>Theories in the slides</h3>
+<ul>
+<li><b>Normative institutionalism</b> (March and Olsen): behaviour in institutions is shaped by societal standards such as values and symbols.</li>
+<li><b>Rational choice institutionalism:</b> the individual is rational and reaches goals through institutions.</li>
+<li><b>Systems theory:</b> David Easton.</li>
+<li><b>Historical institutionalism</b> is also listed.</li>
+</ul>`,
+questions:[
+{q:"The phrase “rules of the game” describes:",o:["Constitutions only","Institutions","Political parties","Elections"],a:1,e:"Institutions are the rules of the game: stable, predictable patterns of interaction."},
+{q:"Which of these is a formal institution?",o:["The media","An interest group","The judiciary","A civil society organisation"],a:2,e:"Formal institutions are set up by the constitution: legislature, executive and judiciary."},
+{q:"Which of these is an informal institution?",o:["Legislature","Executive","Judiciary","The media"],a:3,e:"Informal institutions such as the media, interest groups and CSOs support governance but are not necessarily set up by the constitution."},
+{q:"Established standards of behaviour maintained by a society are called:",o:["Laws","Norms","Conventions","Theories"],a:1,e:"That is the definition of norms."},
+{q:"Broad ideas of what is desirable, correct and good that most members of a society share are:",o:["Values","Conventions","Laws","Routines"],a:0,e:"Values are shared ideas of what is good and desirable."},
+{q:"Rules of convenience that make a system work flexibly are:",o:["Laws","Norms","Conventions","Values"],a:2,e:"Conventions are rules of convenience, not formal laws."},
+{q:"Political institutions primarily define:",o:["Only how elections are held","How power is obtained, used and controlled","Only the powers of courts","How market prices are set"],a:1,e:"They set out how power is obtained, used and controlled, by whom, and how authoritative decisions are made."},
+{q:"The proponents of normative institutionalism are:",o:["Easton","Heywood","March and Olsen","Dye"],a:2,e:"Normative institutionalism is associated with March and Olsen."},
+{q:"Rational choice institutionalism assumes that:",o:["Behaviour is shaped by symbols","Individuals are rational and use institutions to reach their goals","History fixes all outcomes","Institutions do not matter"],a:1,e:"Its core assumption is that the individual is rational and achieves goals through institutions."},
+{q:"Systems theory is associated with:",o:["David Easton","March and Olsen","Peters","Assimeng"],a:0,e:"David Easton is the proponent of systems theory."}
+]},
+{id:"u2",title:"The legislature",source:"POLI 111 slides",
+notes:`<dl>
+<dt>Meaning</dt><dd>The legislature is the organ of government responsible for law-making. The word comes from the Latin "lex" or "legis" (law) and "latus" (side or bringing), so it is the law-making side of government.</dd>
+<dt>Parliament</dt><dd>Comes from the French "parler", meaning "to speak". Names differ by country: Congress (United States), National Assembly (Kenya, Tunisia, Turkey), Diet (Japan), Knesset (Israel), Parliament (Ghana, Britain and others).</dd>
+</dl>
+<h3>Functions</h3>
+<ul>
+<li><b>Primary function:</b> law-making (acts and bye-laws), including amending laws to suit changing trends and repealing outdated ones.</li>
+<li><b>Control of the public purse:</b> approving the budget.</li>
+<li><b>Supervising the executive:</b> approving ministerial nominees and judicial appointments, approving foreign loans and major policies, investigating ministries and agencies, summoning officials, and Question Time.</li>
+<li><b>Censure:</b> expressing disapproval.</li>
+<li><b>Judicial function:</b> impeachment (US examples: Andrew Johnson 1868, Richard Nixon 1974).</li>
+<li><b>Others:</b> representative, deliberative, educational, and recruiting and socialising leaders.</li>
+</ul>
+<h3>Life of the legislature</h3>
+<ul>
+<li><b>Sitting:</b> one day’s meeting for its business.</li>
+<li><b>Session:</b> from when the house first meets until it is dissolved.</li>
+<li><b>Recess:</b> a vacation or holiday period.</li>
+<li><b>Adjournment:</b> end of a day’s business. Adjourned sine die means with no date fixed for the next meeting.</li>
+<li><b>Prorogation:</b> formal ending of a session.</li>
+<li><b>Dissolution:</b> formal ending of the life of the legislature.</li>
+</ul>
+<p>Leadership of the house: the Speaker, and the majority, minority and opposition leaders and whips.</p>
+<h3>Structure</h3>
+<ul>
+<li><b>Unicameral:</b> one house. <b>Bicameral:</b> two houses. <b>Tricameral:</b> three houses.</li>
+<li>Unitary systems usually have a single chamber and federal systems two. Exceptions in the slides: Liberia (deep cultural diversity) and Britain (to allow older, experienced hands).</li>
+<li><b>Unicameral advantages:</b> cheaper, no duplication, speedy passage of laws, no rivalry between houses, suits homogeneous cultures.</li>
+<li><b>Unicameral problems:</b> hasty legislation, overburdened house, unsuitable for federations, no room for experienced statesmen.</li>
+<li><b>Bicameral advantages:</b> revises bills, taps experienced non-partisan people, reduces the legislative burden, protects minorities in a federation, needed for federations.</li>
+<li><b>Bicameral problems:</b> undemocratic recruitment to one house, expensive, duplication, unhealthy rivalry, delay.</li>
+<li>Upper house members can be elected, non-elected, or partly both, depending on the country’s constitution.</li>
+</ul>`,
+questions:[
+{q:"The word “legislature” comes from Latin words linked to:",o:["War and peace","Law and bringing or side","Speech and talk","Voting and choice"],a:1,e:"It comes from “lex/legis” (law) and “latus” (side or bringing), the law-making side of government."},
+{q:"The basic or primary function of the legislature is:",o:["Law-making","Interpreting laws","Enforcing laws","Collecting taxes"],a:0,e:"Law-making, including amending and repealing laws, is the primary function."},
+{q:"“Parliament” comes from the French word “parler”, meaning:",o:["To rule","To vote","To speak","To judge"],a:2,e:"Parler means to speak, so parliament is literally a talk."},
+{q:"The legislature of Japan is called the:",o:["Knesset","Diet","Storting","Congress"],a:1,e:"Japan’s legislature is the Diet. Israel has the Knesset, Norway the Storting and the US the Congress."},
+{q:"“Control of the public purse” mainly refers to:",o:["Approving the budget","Appointing judges","Declaring war","Making bye-laws only"],a:0,e:"The legislature controls public money mainly by approving the budget."},
+{q:"Impeachment is an example of the legislature’s:",o:["Educational function","Judicial function","Recruitment function","Representative function"],a:1,e:"Impeachment is a judicial function, as with US Presidents Andrew Johnson and Richard Nixon."},
+{q:"The formal ending of the life of a legislature is called:",o:["Prorogation","Recess","Dissolution","Adjournment"],a:2,e:"Dissolution ends the life of the legislature. Prorogation only ends a session."},
+{q:"A bicameral legislature has:",o:["One house","Two houses","Three houses","No houses"],a:1,e:"Bicameral means two houses. Unicameral is one and tricameral is three."},
+{q:"Which is an advantage of a unicameral legislature?",o:["It protects minorities in a federation","It uses experienced non-partisan people","It is less expensive and avoids duplication","It slows down law-making"],a:2,e:"Unicameral systems cost less, avoid duplication and pass laws quickly."},
+{q:"Which type of legislature do federal systems usually adopt?",o:["Single chamber","Double chamber","No chamber","Three chambers"],a:1,e:"Federal systems usually have two chambers, while unitary systems usually have one."}
+]}
+];
+const WRITTEN={
+u1:[
+{q:"Define institutions, and distinguish formal from informal political institutions with examples.",model:"Institutions are the “rules of the game”: stable, predictable patterns of interaction, made of norms, values and routines, that shape human behaviour. Political institutions define how power is obtained, used and controlled. Formal institutions are set up by the constitution, such as the legislature, executive and judiciary. Informal institutions are not necessarily set up by the constitution but support governance, such as civil society organisations, interest groups and the media.",points:[
+{t:"Institutions are the rules of the game or stable patterns of interaction",k:["rules of the game","patterns of interaction","routines","rules"]},
+{t:"They shape or govern human behaviour",k:["behaviour","behavior","conduct","govern"]},
+{t:"Political institutions define how power is obtained, used and controlled",k:["power","authority"]},
+{t:"Formal institutions are set up by the constitution",k:["constitution"]},
+{t:"Formal examples: legislature, executive, judiciary (two or more)",k:["legislature","executive","judiciary"],n:2},
+{t:"Informal institutions are not necessarily created by the constitution",k:["informal","not necessarily","not established"],n:1},
+{t:"Informal examples: civil society, interest groups, media",k:["civil society","interest group","media"]}]},
+{q:"Explain normative institutionalism and rational choice institutionalism.",model:"Normative institutionalism, associated with March and Olsen, holds that behaviour in institutions is shaped by societal standards such as values and symbols. Rational choice institutionalism assumes the individual is rational and achieves goals through institutions, so institutions are used to address the problems of society.",points:[
+{t:"Normative institutionalism is associated with March and Olsen",k:["march","olsen"]},
+{t:"Behaviour is shaped by societal standards, values or symbols",k:["values","symbols","standards","norms"]},
+{t:"It helps explain organisations and institutions in the state",k:["organisation","organization","state","governance"]},
+{t:"Rational choice assumes the individual is rational",k:["rational"]},
+{t:"Individuals achieve their goals through institutions",k:["goals","interests","preferences"]},
+{t:"Institutions are used to address problems of society",k:["problems","society"]}]},
+{q:"What is a theory, and what steps can be followed to study one?",model:"A theory is a systematic explanation of empirical data, presented as reliable knowledge. To study a theory, state its title and proponent, its essence, its assumptions, its merits and demerits, and how it is applied.",points:[
+{t:"A theory is a systematic explanation",k:["systematic","explanation"]},
+{t:"Based on empirical data or evidence",k:["empirical","data","evidence"]},
+{t:"Step: title and proponent",k:["proponent","title"],n:1},
+{t:"Step: essence of the theory",k:["essence"]},
+{t:"Step: assumptions",k:["assumption"]},
+{t:"Step: merits and demerits",k:["merit","demerit","strength","weakness"],n:1},
+{t:"Step: application",k:["application","applied","apply"]}],cap:6}
+],
+u2:[
+{q:"Explain five functions of the legislature.",model:"The primary function is law-making, including amending and repealing laws. It controls the public purse by approving the budget. It supervises the executive through approval of nominees, investigations and Question Time. It performs a judicial function such as impeachment. It also represents the people, deliberates on issues, educates the public, and recruits and socialises leaders.",cap:5,points:[
+{t:"Law-making (including amending or repealing laws)",k:["law-making","law making","makes laws","make laws","legislation","amend","repeal"]},
+{t:"Control of the public purse or approving the budget",k:["budget","purse","finance"]},
+{t:"Supervising or checking the executive",k:["supervis","executive","scrutin","question time","approval","approve"],n:2},
+{t:"Judicial function such as impeachment",k:["impeach","judicial"]},
+{t:"Representative function",k:["represent"]},
+{t:"Deliberative function",k:["deliberat","debate"]},
+{t:"Educational function",k:["educat"]},
+{t:"Recruitment and socialisation of leaders",k:["recruit","socialis","socializ"]}]},
+{q:"Distinguish a unicameral legislature from a bicameral one, giving two advantages of each.",model:"A unicameral legislature has one house, while a bicameral legislature has two. Unicameral advantages include lower cost, speedy passage of laws, no duplication and no rivalry between houses. Bicameral advantages include revision of bills, use of experienced non-partisan people, a lighter legislative burden and protection of minorities in a federation.",points:[
+{t:"Unicameral means one house or chamber",k:["one house","single","one chamber","single chamber"]},
+{t:"Bicameral means two houses or chambers",k:["two houses","two chambers","double","upper house","lower house","second chamber"]},
+{t:"Two unicameral advantages (cheap, speedy, no duplication, no rivalry)",k:["cheap","less expensive","cost","speed","quick","duplication","rivalry","conflict"],n:2},
+{t:"Two bicameral advantages (revision, experienced people, burden, minorities, federations)",k:["revis","experienced","burden","minorit","federa","non-partisan","nonpartisan"],n:2}]},
+{q:"Differentiate prorogation, dissolution and adjournment.",model:"Adjournment is the end of a day’s proceedings; adjourned sine die means no date is fixed for the next meeting. Prorogation is the formal ending of a session. Dissolution is the formal ending of the life of the legislature.",points:[
+{t:"Adjournment ends a day’s proceedings or business",k:["adjourn","day","proceedings","business"],n:2},
+{t:"Sine die means no date fixed for the next meeting",k:["sine die","no date","without fixing","not fixed"]},
+{t:"Prorogation is the formal ending of a session",k:["prorogation","session"],n:2},
+{t:"Dissolution is the formal ending of the life of the legislature",k:["dissolution","life"],n:2}]}
+]};
+const Q=(q,r,a,b,c,e)=>({q,o:[r,a,b,c],a:0,e});
+UNITS[0].notes+=`<h3>Systems theory (David Easton)</h3>
+<ul>
+<li><b>Essence:</b> political occurrences can be the basis of a theory. Things that happen in politics can be reduced into a system.</li>
+<li><b>System:</b> a set of interrelated and interdependent parts that work together to produce a function, so a breakdown in one part can affect the whole structure. Examples: economic, political, cultural and social systems.</li>
+<li>For Easton, a system is a set of interests in a society through which binding, authoritative allocation of values is made and carried out. This relates to the formulation and implementation of public policy.</li>
+<li><b>Environment:</b> has an internal and an external part and deals with people in society.</li>
+<li><b>Input:</b> demands (claims people make, such as a voter register, lower utility prices or free health care, expressed through demonstrations, boycotts and the media) and supports (paying taxes, obeying the state, exposing criminals to the police).</li>
+<li><b>Processing, black or conversion box:</b> legislature, executive, judiciary, bureaucracy and local authorities.</li>
+<li><b>Output:</b> the final product borne out of demands and supports from the environment.</li>
+<li><b>Feedback:</b> reactions to outputs.</li>
+<li><b>Gatekeepers:</b> groups or people who gather individual opinions and amplify them to get the attention of government or policy makers.</li>
+</ul>`;
+UNITS[0].questions.push(
+Q("Laws are best described as:","Rules, usually made by governments, that order how a society behaves","Broad ideas of what is desirable","Rules of convenience that make a system flexible","Informal customs only","Laws are rules usually made by governments to order the way a society behaves."),
+Q("Which scholars define an institution as a collection of norms, values, understandings and routines that govern human interaction and conduct?","March and Olsen","Easton","Heywood","Dye","This definition is credited to March and Olsen (1989)."),
+Q("Assimeng (2006) describes institutions as regulatory mechanisms made up of:","Rules, regulations and conventions embodied in culture, norms and values","Only written statutes","Elected officials only","Military structures","Assimeng’s definition stresses rules, regulations and conventions embodied in culture, norms and values."),
+Q("Institutions are described as patterns of interaction that are:","Predictable and stable","Random and short-lived","Secret and informal only","Violent and temporary","Institutions are predictable and stable patterns of interaction."),
+Q("Political institutions are collections of interrelated rules and routines that define:","Appropriate actions in relations between roles and situations","Only election dates","Tax rates","Military ranks","They define appropriate action between roles and situations."),
+Q("Political institutions are made up of established relations of:","Power and authority","Trade and tariffs","Family and kin","Wealth and poverty","They are made up of established relations of power and authority."),
+Q("How many main types of institutions of governance do the slides identify?","Two","Three","Four","Five","Two: formal and informal."),
+Q("Formal institutions are established by:","Constitutions","Custom alone","Interest groups","The media","Formal institutions are set up by constitutions."),
+Q("Formal institutions perform:","Specific roles in the administration of the state","No official roles","Only ceremonial roles","Only religious roles","They have specific roles in administering the state."),
+Q("Which is NOT an informal institution?","The executive","Interest groups","The media","Civil society organisations","The executive is a formal institution."),
+Q("Informal institutions mainly:","Support the course of governance","Replace the constitution","Make judicial rulings","Command the army","They support governance without necessarily being set up by the constitution."),
+Q("Which statement about informal institutions is correct?","They are not necessarily established by constitutions","They are always created by the constitution","They play no role in governance","They exist only in federal states","Informal institutions are not necessarily created by constitutions."),
+Q("A theory is described as a:","Systematic explanation of empirical data","Personal opinion","List of laws","Set of election results","A theory is a systematic explanation of empirical data presented as reliable knowledge."),
+Q("A theory explains information based on what is:","Experienced or seen","Imagined","Guessed","Voted on","A theory explains information based on what is experienced or seen."),
+Q("The first step in studying a theory is to state its:","Title","Application","Demerits","Assumptions","The steps begin with the title, then the proponent."),
+Q("Which is one of the steps for studying a theory?","Assumptions","Election timetable","Party manifesto","Budget estimate","Assumptions, if any, are one of the steps."),
+Q("The last step in the slides’ list for studying a theory is its:","Application","Title","Proponent","Essence","The list ends with the application of the theory."),
+Q("The essence of normative institutionalism is to:","Understand organisations and institutions in the state","Predict election winners","Replace the constitution","Allocate budgets","That is the essence given for the theory."),
+Q("In normative institutionalism, behaviour in institutions is shaped by:","Societal standards such as values and symbols","Personal profit only","Military force","Random chance","Behaviour is shaped by societal standards such as values and symbols."),
+Q("The essence of rational choice institutionalism is to use institutions to:","Address the problems of society","Hide information","Avoid governance","Replace values","Institutions are used to address society’s problems."),
+Q("Rational choice institutionalism assumes individuals achieve their goals through:","Institutions","Chance","Violence alone","Isolation","Individuals achieve their goals through institutions."),
+Q("Which theory assumes that the individual is rational?","Rational choice institutionalism","Normative institutionalism","Systems theory","Historical institutionalism","Rational choice institutionalism assumes the individual is rational."),
+Q("Which book are students told to read for these theories?","Understanding Political Institutions (2nd edition)","The Prince","The Wealth of Nations","Leviathan","The slides name Understanding Political Institutions, 2nd edition."),
+Q("Which theory is listed beside rational choice institutionalism for students to read up on?","Historical institutionalism","Marxism","Feminism","Realism","Historical institutionalism is the other theory listed."),
+Q("The essence of Easton’s systems theory is that political occurrences can:","Be reduced into a system and form the basis of a theory","Never be studied","Only be explained by religion","Be predicted exactly","Things that happen in politics can be reduced into a system."),
+Q("A system is a set of:","Interrelated and interdependent parts working together to produce a function","Independent, unrelated parts","Laws only","Voters only","Its parts are interrelated and interdependent."),
+Q("If one part of a system breaks down:","The entire structure can be affected","Nothing else changes","The system improves","Only that part is affected","A breakdown in one part can affect the whole structure."),
+Q("Which is an example of a system given in the slides?","Political system","Weather pattern","A single voter","A court judgment","Economic, political, cultural and social systems are the examples."),
+Q("Easton’s “authoritative allocation of values” relates to the:","Formulation and implementation of public policy","Counting of votes","Writing of constitutions only","Printing of ballots","It concerns formulating and implementing public policy."),
+Q("In Easton’s model, the environment has:","Internal and external parts","Only an internal part","Only an external part","Three parts","The environment has an internal and an external part."),
+Q("Inputs in Easton’s model consist of:","Demands and supports","Outputs and feedback","Laws and courts","Taxes and budgets only","Input has two parts: demands and supports."),
+Q("Demands are best described as:","Claims people make in the political system","Taxes paid to the state","Reactions to outputs","The final product","Demands are claims people make in the political system."),
+Q("Which is an example of a demand?","Reduction of utility prices","Paying taxes","Obeying the state","Exposing criminals to the police","The others are examples of supports."),
+Q("Which is an example of a support?","Paying taxes","Free health care","A demonstration","A boycott","Paying taxes, obeying the state and exposing criminals are supports."),
+Q("Which is a way of expressing demands?","Boycotts","Paying taxes","Obeying the state","Exposing criminals","Demands are expressed through demonstrations, boycotts and the media."),
+Q("Which belongs in the processing or conversion box?","The legislature","A voter register","A demonstration","Paying taxes","The box holds the legislature, executive, judiciary, bureaucracy and local authorities."),
+Q("The processing box is also called the:","Black box or conversion box","Input box","Feedback loop","Support box","It is called the processing, black or conversion box."),
+Q("The output is:","The final product borne out of demands and supports from the environment","A demand from citizens","A reaction to a policy","A group that amplifies opinion","Output is the final product of demands and supports."),
+Q("Feedback refers to:","Reactions to outputs","The final policy","Claims by citizens","Payment of taxes","Feedback is reactions to outputs."),
+Q("Gatekeepers are groups or people who:","Gather individual opinions and amplify them to get government’s attention","Write the constitution","Judge disputes","Count votes","Gatekeepers aggregate and amplify opinions for policy makers.")
+);
+UNITS[1].notes+=`<h3>How a bill becomes law</h3>
+<ul>
+<li><b>Origin:</b> a bill comes from the executive (cabinet) or a private member. It is approved by cabinet and drafted by experts.</li>
+<li><b>First reading:</b> the clerk reads the title and the bill goes to the appropriate committee.</li>
+<li><b>Committee stage:</b> public input is invited and the bill is scrutinised.</li>
+<li><b>Second reading:</b> the committee reports to the House and debate takes place.</li>
+<li><b>Consideration stage:</b> detailed clause-by-clause examination.</li>
+<li><b>Report stage:</b> the select committee reports its recommendations and amendments to the whole house.</li>
+<li><b>Third reading:</b> the bill and amendments are read and votes are cast.</li>
+<li><b>Assent:</b> the head of state may veto it or sign it into law.</li>
+</ul>
+<h3>Other points</h3>
+<ul>
+<li>Names: Storting (Norway), Sejm (Poland), Cortes (Spain), Knesset (Israel), National Assembly (Kenya, Tunisia, Turkey).</li>
+<li>The House of Lords was Britain’s highest court of appeal until the Constitutional Reform Act 2005 created a Supreme Court.</li>
+<li>Upper house members are elected in countries such as Australia, Brazil, Japan, Nigeria and the US, not elected in Jordan, Canada and Italy, and partly elected in Britain, Switzerland and France.</li>
+</ul>`;
+UNITS[1].questions.push(
+Q("The legislature is the organ of government responsible for:","Law-making","Enforcing laws","Judging disputes","Commanding the army","Legislature means the law-making arm of government."),
+Q("Which country’s legislature is called the Storting?","Norway","Poland","Spain","Israel","Norway’s legislature is the Storting."),
+Q("Poland’s legislature is called the:","Sejm","Cortes","Knesset","Diet","The Polish legislature is the Sejm."),
+Q("Spain’s legislature is called the:","Cortes","Sejm","Storting","Congress","The Spanish legislature is the Cortes."),
+Q("Israel’s legislature is called the:","Knesset","Cortes","Sejm","Diet","Israel’s legislature is the Knesset."),
+Q("Kenya, Tunisia and Turkey call their legislature the:","National Assembly","Diet","Congress","Storting","They use the name National Assembly."),
+Q("The legislature of the United States is called:","Congress","Parliament","The Diet","The Knesset","The United States has a Congress."),
+Q("Amending laws is done to:","Suit changing trends","Punish members","Delay budgets","Appoint judges","Laws are amended to suit changing trends."),
+Q("Approval of judicial appointments is an example of the legislature’s:","Supervisory role over the executive","Ceremonial role","Law-making role only","Educational function","Approving nominees and appointments supervises the executive."),
+Q("Question Time is used by the legislature to:","Supervise the executive","Draft constitutions","Appoint judges","Dissolve parliament","Question Time is a tool of supervision."),
+Q("The power of censure means:","Expression of disapproval","Approval of the budget","Dissolving the house","Repealing laws","Censure is expressing disapproval."),
+Q("Which US President was impeached in 1868?","Andrew Johnson","Abraham Lincoln","Ulysses Grant","Theodore Roosevelt","The slides give Andrew Johnson (1868) as an example."),
+Q("The Constitutional Reform Act 2005 led to the creation of a:","Supreme Court in Britain","Second chamber","New Speaker","Presidential system","The House of Lords ceased to be the final court of appeal."),
+Q("Which is a function of the legislature listed in the slides?","Educational function","Enforcing laws","Commanding the army","Issuing court judgments","Representative, deliberative, educational and recruitment functions are listed."),
+Q("The “life of the legislature” refers to the:","Number of years members can hold seats","Number of bills passed","Number of members","Length of a speech","It is the number of years members can hold their seats."),
+Q("A sitting is:","A day’s meeting of a legislature for its business","The whole life of a legislature","A holiday period","The formal ending of a session","A sitting is one day’s meeting for business."),
+Q("A recess is a:","Period of vacation or holiday","Formal ending of a session","Day’s meeting","Vote of censure","A recess is a vacation or holiday period."),
+Q("Adjournment is the:","End of a day’s proceedings or business","Ending of the life of a legislature","Start of a new session","Passing of a budget","It ends a day’s proceedings."),
+Q("Adjourned sine die means parliament adjourns:","Without fixing a date for its next meeting","For one day only","Permanently dissolved","With a date set","Sine die means no date is fixed for the next meeting."),
+Q("Prorogation is the formal ending of a:","Session","Day’s sitting","Bill","Budget","Prorogation formally ends a session."),
+Q("A tricameral legislature has:","Three houses","Two houses","One house","Four houses","Tricameral means three houses."),
+Q("Unitary systems usually adopt a:","Single chamber","Double chamber","Three chambers","No chamber","Unitary systems usually have a single chamber."),
+Q("Which country is given as an exception because of deep cultural diversity?","Liberia","Japan","Norway","Poland","Liberia is given as an exception."),
+Q("Britain keeps two chambers partly to allow for:","Older and experienced hands","Cheaper government","Faster laws","A unitary system","The slides say it allows older, experienced hands."),
+Q("A problem of unicameral legislatures is:","Passage of hasty legislation","High cost","Delay in passing laws","Duplication of functions","Hasty legislation is a unicameral problem."),
+Q("Unicameral legislatures are unsuitable for:","Federal states","Unitary states","Homogeneous societies","Low-cost governments","They are not suitable for federal states."),
+Q("Which is NOT a reason for adopting a unicameral system?","Protection of minority interests in a federation","It is less expensive","Speedy passage of laws","Absence of rivalry between houses","Protecting minorities in a federation is a bicameral argument."),
+Q("Which is a reason countries prefer bicameral systems?","Revision of bills","Passage of hasty legislation","Lower cost","Speed of passing laws","A second house revises bills."),
+Q("Bicameral legislatures help protect:","Minority interests in a federation","Only the majority party","The executive only","The judiciary only","They protect minority interests in a federation."),
+Q("Which is a problem of bicameral systems?","Delay in passing laws","Passage of hasty legislation","An overburdened single house","No room for experienced statesmen","Delay is a bicameral problem."),
+Q("Members of upper houses are elected in:","Australia","Jordan","Canada","Italy","Australia is among the elective countries."),
+Q("Upper house members are NOT elected in:","Canada","Australia","Brazil","Japan","Jordan, Canada and Italy use non-elective upper houses."),
+Q("A partly elective and partly non-elective upper house is found in:","Britain","Japan","Australia","Nigeria","Britain, Switzerland and France are examples."),
+Q("A bill may come from the executive (cabinet) or from a:","Private member","Court registrar","Civil society group only","Foreign government","Bills come from the executive or a private member."),
+Q("At first reading:","The clerk reads the title and the bill goes to committee","The bill is voted on","Debate takes place on the report","The head of state signs","First reading is the title read by the clerk, then referral to committee."),
+Q("Public input is invited at the:","Committee stage","Third reading","Assent stage","First reading","Public input and scrutiny happen at committee stage."),
+Q("Clause-by-clause examination of a bill happens at the:","Consideration stage","First reading","Assent stage","Third reading","Consideration is detailed, clause-by-clause examination."),
+Q("Votes are cast at the:","Third reading","First reading","Committee stage","Report stage","Votes follow the third reading."),
+Q("Who may veto a bill at the assent stage?","The head of state","The Speaker","The clerk","A committee","The head of state can veto or sign the bill into law.")
+);
+WRITTEN.u1.push(
+{q:"Describe the main components of Easton’s systems theory.",cap:6,model:"Easton’s system has an environment with internal and external parts. Inputs are demands and supports. These go into the processing or conversion box, made up of the legislature, executive, judiciary, bureaucracy and local authorities. The box produces outputs, which are policies and decisions. Feedback is people’s reaction to outputs, and gatekeepers gather and amplify opinions to reach policy makers.",points:[
+{t:"Environment with internal and external parts",k:["environment"]},
+{t:"Inputs: demands and supports",k:["demand","support"],n:2},
+{t:"Processing, black or conversion box (legislature, executive, judiciary, bureaucracy, local authorities)",k:["black box","conversion","processing","legislature","executive","judiciary"],n:2},
+{t:"Output as the final product or policy",k:["output"]},
+{t:"Feedback as reactions to outputs",k:["feedback","reaction"]},
+{t:"Gatekeepers amplify or aggregate opinions",k:["gatekeeper"]}]},
+{q:"Distinguish demands from supports in a political system, giving two examples of each.",model:"Demands are claims people make in the political system, such as a voter register, lower utility prices or free health care, expressed through demonstrations, boycotts and the media. Supports are what citizens give the system, such as paying taxes, obeying the state and exposing criminals to the police.",points:[
+{t:"Demands are claims people make",k:["claim"]},
+{t:"Two examples of demands (voter register, utility prices, free health care)",k:["voter register","utility","health care","health"],n:2},
+{t:"Ways of expressing demands (demonstrations, boycotts, media)",k:["demonstration","boycott","media"]},
+{t:"Supports are what people give the system to keep it running",k:["support"]},
+{t:"Two examples of supports (paying taxes, obeying the state, exposing criminals)",k:["tax","obey","expos","police"],n:2}]}
+);
+WRITTEN.u2.push(
+{q:"Outline the stages a bill passes through before it becomes law.",cap:8,model:"A bill comes from the executive (cabinet) or a private member and is drafted by experts. At first reading the clerk reads the title and the bill goes to a committee. At committee stage the public gives input and the bill is scrutinised. At second reading the committee reports and the House debates. At consideration stage the bill is examined clause by clause. At report stage the select committee reports back its amendments. At third reading the bill is read and voted on. At assent the head of state signs it into law or vetoes it.",points:[
+{t:"Origin: executive (cabinet) or private member, drafted by experts",k:["private member","cabinet","executive","draft"]},
+{t:"First reading",k:["first reading"]},
+{t:"Committee stage with public input and scrutiny",k:["committee"]},
+{t:"Second reading with debate",k:["second reading"]},
+{t:"Consideration stage, clause by clause",k:["consideration","clause"]},
+{t:"Report stage",k:["report stage","report"]},
+{t:"Third reading and vote",k:["third reading"]},
+{t:"Assent by the head of state, or veto",k:["assent","veto","signed","sign"]}]},
+{q:"Why do countries prefer bicameral legislatures, and what problems can arise?",cap:6,model:"Countries prefer two houses because the second house revises bills, brings in experienced non-partisan people, reduces the legislative burden and protects minority interests in a federation. Problems include undemocratic recruitment to one house, high cost, duplication of functions, rivalry between houses and delay.",points:[
+{t:"Revision of bills",k:["revis"]},
+{t:"Experienced or non-partisan people",k:["experienced","non-partisan","nonpartisan"]},
+{t:"Protects minorities or suits federations",k:["minorit","federa"]},
+{t:"Reduces the legislative burden",k:["burden"]},
+{t:"Problem: expensive or duplication of functions",k:["expensive","cost","duplicat"]},
+{t:"Problem: delay, rivalry or undemocratic recruitment",k:["delay","rivalry","undemocratic"]}]}
+);
+UNITS[1].questions.push(Q("At which stage does the select committee report its recommendations and amendments to the whole house?","Report stage","First reading","Assent stage","Committee stage","The report stage is when the select committee reports back to the whole house."));
+UNITS.forEach(u=>{u.written=WRITTEN[u.id]||[]});
+const P=(t,k,n)=>n?{t,k,n}:{t,k};
+const W=(q,model,points,cap)=>cap?{q,model,points,cap}:{q,model,points};
+
+UNITS.push({id:"n1",ord:1,title:"Nature and scope of political science",source:"The ABC of Political Science, Chapter 1",
+notes:`<dl>
+<dt>Meaning of politics</dt><dd>“Politics” comes from the Greek “polis”, a city-state, which also gives us police, polite and policy. It is about the interrelationships among human beings living together in a society, and about managing the affairs of the state. Aristotle called man “zoon politikon”, a political animal. Politics is ubiquitous: wherever people live together in an association, politics is there.</dd>
+<dt>Micro and macro politics</dt><dd><b>Macro</b> politics happens at the state level. <b>Micro</b> politics happens at the sub-state level: choosing a school prefect or SRC president, the leader of a union, a bishop, or decisions inside a family.</dd>
+</dl>
+<h3>Definitions of politics</h3>
+<ul>
+<li><b>Crick:</b> the solution to the problem of order that chooses conciliation rather than violence and coercion. Politics is the art of the possible and of compromise.</li>
+<li><b>Dahl:</b> the struggle for, and exercise of, power and influence in society.</li>
+<li><b>Lasswell (1936):</b> “Who gets what, when and how”.</li>
+<li><b>Easton (1965):</b> the authoritative allocation of values in a social system.</li>
+<li><b>Nnoli (1986):</b> activities associated with the seizure, consolidation and use of state power.</li>
+<li><b>Austin (1958):</b> the governing of men.</li>
+<li><b>Mackenzie (1967):</b> the use of power and authority to reconcile interests. <b>Mackenzie and Laski</b> also describe politics as the science of the management of the state.</li>
+<li><b>Miller (1965) and Ball (1983):</b> politics is about disagreement or conflict. Clausewitz said war is the extension of politics by bloody means.</li>
+<li>Common theme: politics has a crucial impact on the well-being of individuals.</li>
+</ul>
+<h3>Science and political science</h3>
+<ul>
+<li><b>Science</b> comes from the Latin “scientia”, knowledge acquired through study: a systematic body of knowledge gained by careful, objective and logical observation.</li>
+<li><b>Steps of the scientific method:</b> (1) identify the phenomenon, (2) set a working hypothesis, (3) observe, measure and record facts, (4) process, analyse and interpret them, (5) draw conclusions.</li>
+<li><b>Political science</b> is the systematic study of politics. It was taught in American universities from the 1850s.</li>
+</ul>
+<h3>Is the study of politics scientific?</h3>
+<ul>
+<li><b>No (Maitland, Comte, Bryce, J.S. Mill, Goode, Baker):</b> its terms (state, justice, democracy) lack precise standard definitions; human behaviour is complex and fluid; researchers add biases and value judgements; there are no instruments like test tubes; generalisations are hasty; conclusions cannot be verified by experiment. A science must deal with facts, be research oriented and be able to predict.</li>
+<li><b>Yes (the Aristotelian school):</b> it studies real issues (for example military coups, voting behaviour); it uses scientific methods such as interviews, documents, questionnaires, mathematics and statistics; it uses theories (rational choice, bureaucratic); it seeks political truths. Failed predictions also happen in meteorology and seismology, which are inexact sciences.</li>
+<li>Best classified as a <b>social science</b>, alongside geography, history, psychology, anthropology, economics, sociology and communications.</li>
+<li>“Political philosophy” was rejected as the name because it was too narrow, abstract and normative.</li>
+</ul>
+<h3>Scope: five sub-disciplines</h3>
+<ul>
+<li><b>Political theory or philosophy:</b> ideas of thinkers such as Plato, Aristotle, Rousseau, Locke and Mill, on freedom, justice, morality and liberty.</li>
+<li><b>Comparative politics:</b> compares and evaluates different governments and political systems.</li>
+<li><b>Public administration:</b> how the bureaucracy formulates and implements policy.</li>
+<li><b>International politics:</b> relations between states: diplomacy, international organisations and law, conflict, foreign policy.</li>
+<li><b>National politics:</b> structure and functions of a country’s political institutions: the state, organs of government, civil society, elections and voting behaviour.</li>
+</ul>
+<h3>Government</h3>
+<ul>
+<li>From a Latin word meaning to steer or pilot a ship.</li>
+<li>Shively (2008): a group of people with ultimate authority to act for the state by making and enforcing policies.</li>
+<li>Three meanings: the people who hold ultimate power (legislature, executive, judiciary), the processes of administering the state, and an academic discipline.</li>
+<li>Functions: political education, socialising citizens into national values, and building loyalty through national symbols such as anthems.</li>
+</ul>`,
+questions:[
+Q("The word “politics” comes from the Greek word “polis”, which means:","City-state","Law","Citizen only","Marketplace","Polis means city-state, the community of people."),
+Q("Which set of English words shares its origin with “polis”?","Police, polite and policy","Parliament, party and president","Power, people and public","Poll, portal and pilot","The book names police, polite and policy."),
+Q("Aristotle described man as:","Zoon politikon, a political animal","A rational machine","A born ruler","A creature of habit","Aristotle’s phrase is zoon politikon, “man is a political animal”."),
+Q("Politics at the state level is called:","Macro politics","Micro politics","Sub-state politics","Local politics only","Macro politics takes place at the state level."),
+Q("Politics at the sub-state level is called:","Micro politics","Macro politics","International politics","Comparative politics","Micro politics takes place in churches, schools and associations."),
+Q("Choosing a school prefect or SRC president is an example of:","Micro politics","Macro politics","International politics","Comparative politics","It happens below the state level, so it is micro politics."),
+Q("The saying that politics is “ubiquitous” means it:","Is found wherever people live together","Exists only in governments","Is limited to elections","Only happens in cities","Wherever people live together in an association, politics is there."),
+Q("Crick defines politics as the solution to the problem of order that chooses:","Conciliation rather than violence and coercion","Force rather than talk","Unity rather than debate","Tradition rather than change","That is Crick’s definition."),
+Q("Politics is called “the art of the possible” because it:","Seeks to resolve disagreement through compromise","Always produces perfect results","Avoids all conflict","Depends on military power","Compromise is a tool for avoiding violence and coercion."),
+Q("Dahl defines politics as the:","Struggle for and exercise of power and influence in society","Governing of men","Management of public money","Study of laws","This is Dahl’s definition, cited in Nnoli (1986)."),
+Q("“Who gets what, when and how” is the definition of politics by:","Lasswell","Easton","Dahl","Crick","Lasswell (1936) coined this definition."),
+Q("Easton defines politics as the authoritative allocation of:","Values in a social system","Taxes in a state","Seats in a parliament","Powers among courts","Easton (1965): authoritative allocation of values."),
+Q("Nnoli explains politics as activities connected with the seizure, consolidation and use of:","State power","Public wealth","Military bases","Election funds","This is Nnoli’s (1986) explanation."),
+Q("Austin’s book The Governing of Man explains politics as:","The governing of men","A bloodless conflict","The art of compromise","Who gets what","Austin stresses the relationship between those who govern and those governed."),
+Q("Which view of politics is linked to Mackenzie (1967) and Laski (1952)?","The science of the management of the state","A bloodless war","Rule by the best","The study of laws only","They define politics as the science of the management of the state."),
+Q("Miller (1965) and Ball (1983) equate politics with:","Disagreement or conflict","Compromise only","Elections","Public service","They see politics as being about conflict."),
+Q("Clausewitz said that war is:","The extension of politics by bloody means","The failure of diplomacy only","A form of trade","The end of all politics","That is Clausewitz’s observation."),
+Q("The common theme in the different definitions of politics is that politics:","Has a crucial impact on the well-being of individuals","Is only about conflict","Belongs only to rulers","Is about elections only","The book names this as the common theme."),
+Q("Which is NOT one of the three meanings of “government” in the book?","A political party’s manifesto","The people who hold ultimate power","The processes of administering the state","An academic discipline","The three meanings are the staff, the processes and the discipline."),
+Q("“Science” comes from the Latin “scientia”, meaning:","Knowledge acquired through study","Belief","Experiment","Invention","Scientia is knowledge acquired through study."),
+Q("The first step of the scientific method in the book is to:","Identify the phenomenon to be investigated","Draw conclusions","Interpret the data","Run the experiment","Identification of the phenomenon comes first."),
+Q("The second step of the scientific method is to:","Set out a working hypothesis or assumptions","Collect facts","Publish results","Draw conclusions","Step two is the working hypothesis."),
+Q("The third step of the scientific method involves:","Observation, measurement and recording of facts","Setting the hypothesis","Writing the conclusion","Choosing the topic","Step three is the experiment: observe, measure, record."),
+Q("The final step of the scientific method is to:","Draw conclusions from the findings","Identify the phenomenon","Set a hypothesis","Record the facts","Conclusions come last."),
+Q("Political science is best defined as:","The systematic study of politics","The practice of governing","A branch of law","The study of elections only","It is the systematic study of politics."),
+Q("Political science was first taught as a subject in American universities in the:","1850s","1750s","1920s","1960s","The book says the 1850s."),
+Q("Maitland argued that politics is:","An art, not a science","A pure science","A branch of philosophy","A form of history","Maitland said politics comes nowhere near science."),
+Q("The school that holds the study of politics to be scientific was led by:","Aristotle","Maitland","Comte","Bryce","The Aristotelian school says politics is scientific."),
+Q("Critics say terms such as state, justice and democracy lack:","Precise and standard definitions","Any meaning","Historical roots","Supporters","Different writers define them differently."),
+Q("Critics say human behaviour is difficult to study scientifically because it is:","Elusive, complex and fluid","Always predictable","Identical everywhere","Fixed by law","Habits, moods and sentiments vary from place to place."),
+Q("Critics say political studies are not value-free because researchers:","Add their own biases or value judgements","Use too many instruments","Study only facts","Avoid generalisations","Bias affects the conclusions drawn."),
+Q("Which is cited by critics as missing in political science?","Laboratory instruments such as test tubes and beakers","Any terminology","Any theories","Any researchers","There are no instruments like test tubes or Bunsen burners."),
+Q("Which scholar is listed among those who doubted that the study of politics is scientific?","August Comte","Aristotle","Harold Lasswell","David Easton","Comte, Bryce, J.S. Mill, Goode and Baker are named."),
+Q("According to the critics, a scientific subject must be able to:","Make predictions","Avoid all theories","Use only opinion","Ignore data","Dealing with facts, research and prediction are the hallmarks."),
+Q("A real issue studied by political scientists, according to the book, is:","The prevalence of military coups in the 1970s and 1980s","The chemistry of soil","The structure of atoms","The movement of the planets","Coups, voting behaviour and conflict are empirical issues."),
+Q("Political studies gather information through:","Interviews, documents and questionnaires","Test tubes only","Telescopes","Dream analysis","These field and research methods are listed."),
+Q("Which theories are given as examples used in political science?","Rational choice and bureaucratic theories","Big Bang and relativity","Germ and cell theories","Plate tectonics","The book names rational choice and bureaucratic theories."),
+Q("Failed predictions in political studies are compared by supporters with those in:","Meteorology and seismology","Mathematics","Algebra","Grammar","Both are inexact sciences that sometimes predict wrongly."),
+Q("The study of politics is best classified as a:","Social science","Physical science","Natural science","Pure art","It studies social behaviour with quasi-scientific methods."),
+Q("Which is among the social sciences named in the book?","Anthropology","Chemistry","Physics","Geology","The social sciences include anthropology, sociology and economics."),
+Q("“Political philosophy” was rejected as the name of the discipline because it was:","Too narrow, abstract and normative","Too modern","Too scientific","Too popular","It was seen as narrow in scope and normative."),
+Q("How many sub-disciplines of political science does the book list?","Five","Three","Seven","Ten","Theory, comparative, public administration, international and national politics."),
+Q("Political theory or philosophy is mainly concerned with:","Ideas of thinkers such as Plato, Aristotle, Rousseau, Locke and Mill","Counting votes","Running ministries","Drafting budgets","It deals with freedom, justice, morality and liberty."),
+Q("Comparative politics seeks to:","Compare, contrast and evaluate different governments and political systems","Study one party only","Write constitutions","Train civil servants","It helps political scientists to make meaningful generalisations."),
+Q("Public administration focuses on:","How the bureaucracy formulates and implements policies","Relations among states","Voting behaviour only","Political philosophy","It looks at how the bureaucratic system works."),
+Q("International politics deals with:","Relations between and among states","One state’s parties","Local councils","Student politics","Diplomacy, international law and foreign policy fall here."),
+Q("National politics examines:","The structure and functions of a government’s institutions at home","Treaties between states","Ancient philosophy","Economic theory only","It covers the state, organs of government, civil society and elections."),
+Q("The word “government” comes from a Latin word meaning to:","Steer or pilot a ship","Rule by force","Make laws","Collect taxes","Like a ship, society must be steered to achieve law and order."),
+Q("Shively (2008) defines government as a group of people vested with:","Ultimate authority to act for the state by making and enforcing policies","Power to print money","The right to own land","Authority over churches only","That is Shively’s definition."),
+Q("Which is a function of government mentioned in the book?","Socialising citizens to accept national values and norms","Appointing church leaders","Setting university exams","Running private businesses","Political education, socialisation and loyalty are listed.")
+],
+written:[
+W("Explain the origin and meaning of the word politics, and Aristotle’s view of man.","Politics comes from the Greek “polis”, the city-state or community of people, which also gives police, polite and policy. It refers to the interrelationships among people living together and the management of the affairs of the state. Aristotle called man “zoon politikon”, a political animal, so politics is found wherever people live together.",[
+P("It comes from the Greek word polis, meaning city-state",["polis","city-state","city state"]),
+P("Other words come from it: police, polite and policy",["police","polite","policy"],2),
+P("It concerns the interrelationships of people or the management of the state’s affairs",["interrelationship","relationships","management","affairs","community"]),
+P("Aristotle: man is a political animal (zoon politikon)",["political animal","zoon"]),
+P("Politics is found wherever people live together",["ubiquitous","wherever","everywhere","anywhere","live together"])]),
+W("Distinguish micro politics from macro politics, with examples.","Macro politics takes place at the state level, for example competitive elections for the national government. Micro politics takes place at the sub-state level, in churches, schools, unions, associations and even families, for example choosing a school prefect, SRC president, union leader or bishop.",[
+P("Macro politics happens at the state level",["macro","state level","national"],1),
+P("Micro politics happens at the sub-state level",["micro","sub-state","below the state","small"]),
+P("Example of micro politics: prefect, SRC, union, church or family",["prefect","src","union","church","family","association"]),
+P("Example of macro politics: national elections or national government",["election","national","government","parliament","president"]),
+P("Both involve different views and competition for positions",["compet","vie","different views","interests","decisions"])]),
+W("Discuss the definitions of politics by Lasswell, Easton and Dahl.","Lasswell (1936) defined politics as who gets what, when and how. Easton (1965) defined it as the authoritative allocation of values in a social system. Dahl defined it as the struggle for and exercise of power and influence in society.",[
+P("Lasswell: who gets what, when and how",["who gets what","lasswell"],1),
+P("This stresses decisions about who gets resources and the conflict involved",["resources","decisions","conflict","allocate","struggle"]),
+P("Easton: authoritative allocation of values",["authoritative allocation","easton"],1),
+P("Authorities with legitimate power allocate values in society",["legitimate","power","authorit","binding"]),
+P("Dahl: struggle for and exercise of power and influence",["dahl","struggle","power and influence"],1)]),
+W("Explain Crick’s view that politics is conciliation, the art of the possible and of compromise.","For Crick, politics is the solution to the problem of order that chooses conciliation rather than violence and coercion. It is the activity by which different interests are conciliated by giving them a share in power in proportion to their importance. Politics is therefore the art of the possible and of compromise, bringing people with different views to live together peacefully.",[
+P("Crick: a solution to the problem of order",["problem of order","order"]),
+P("It chooses conciliation rather than violence and coercion",["conciliation","violence","coercion"],2),
+P("Different interests share power in proportion to their importance",["share in power","share","proportion","interests"]),
+P("Politics is the art of the possible or of compromise",["art of the possible","compromise"]),
+P("It lets people with divergent views live in peace or harmony",["harmony","peace","co-exist","coexist","divergent","different views"])]),
+W("How is politics linked with conflict, and why is politics not only about conflict?","Writers such as Miller and Ball treat politics as disagreement or conflict, and Clausewitz said war is politics by bloody means. Societies always have different values and aspirations. But politics also offers solutions: it resolves disagreements through compromise and rules so that there is peace and progress. If it were only conflict, there would be no stable life.",[
+P("Miller and Ball see politics as disagreement or conflict",["miller","ball","disagreement","conflict"],2),
+P("Clausewitz: war is the extension of politics by bloody means",["clausewitz","extension of politics","war"],2),
+P("People differ in values, aims and aspirations",["different values","aspirations","differ","divergen"]),
+P("Politics seeks solutions and resolves disagreements",["solution","resolve","settle","reconcile"]),
+P("Compromise brings peace, order and stability",["compromise","peace","order","stable","stability","progress"],2)]),
+W("Define science and outline the steps of the scientific method.","Science, from the Latin scientia, is a systematic body of knowledge acquired through careful, objective and logical observation, experimentation and measurement. The steps are: identify the phenomenon, set a working hypothesis, observe, measure and record facts through experiment, analyse and interpret the facts, and draw conclusions.",[
+P("Science comes from scientia, knowledge acquired through study",["scientia","knowledge"]),
+P("It is systematic, objective and logical",["systematic","objective","logical"],2),
+P("Step: identify the phenomenon",["identif","phenomenon"],1),
+P("Step: set a hypothesis or assumptions",["hypothes","assumption"]),
+P("Step: observe, measure and record facts or experiment",["observ","measure","record","experiment"],2),
+P("Step: analyse and interpret the facts",["analys","interpret","process"],1),
+P("Step: draw conclusions",["conclusion","conclude"])],6),
+W("What is political science, and how recent is it as an academic discipline?","Political science is the systematic study of politics. It is the systematic body of knowledge gained by careful, objective and logical observation of human behaviour in society. It tries to understand the political behaviour of people, groups and associations. It is relatively new, being taught in American universities from the 1850s.",[
+P("It is the systematic study of politics",["systematic study","systematic"]),
+P("It studies human political behaviour in society",["behaviour","behavior","people","groups","associations"]),
+P("It uses careful, objective and logical observation",["objective","logical","observation"]),
+P("It is relatively new as an academic discipline",["new","recent","relatively"]),
+P("It was taught in American universities in the 1850s",["1850","american"],1)]),
+W("Present four arguments of those who say politics is not a science.","Critics say political terms such as state, justice and democracy lack precise standard definitions. Human behaviour is complex and fluid, so fixed rules cannot predict it. Researchers bring their own biases and value judgements, and there are no instruments like test tubes. Generalisations are hasty, and conclusions cannot be verified by experiment.",[
+P("Terminology lacks precise standard definitions",["terminolog","definition","precise"]),
+P("Human behaviour is complex, fluid or unpredictable",["complex","fluid","elusive","unpredictable","illusive"]),
+P("Researchers add bias or value judgements",["bias","value judgement","value-free","subjective"]),
+P("There are no precise instruments or laboratory tools",["instrument","test tube","laboratory","bunsen"]),
+P("Hasty generalisations",["generalis","generaliz"]),
+P("Conclusions cannot be verified by experiment",["verif","experiment"],1),
+P("Predictions are not accurate",["predict"])],4),
+W("What are the hallmarks of a science according to those who deny that politics is one?","They say a science must deal with factual issues rather than imagination, must be research oriented with field work, data collection and objective interpretation, so its findings can be verified by rigorous experiment, and must be able to make predictions.",[
+P("It must deal with factual issues, not mere imagination",["factual","facts","imagination"],1),
+P("It must be research oriented, with data collection or field work",["research","data","field work","fieldwork"],1),
+P("It must interpret data objectively to show causal relationships",["objective","causal","variables","interpret"],1),
+P("Findings must be verifiable by experiment",["verif","experiment"],1),
+P("It must be capable of making predictions",["predict"])]),
+W("Present the arguments of the Aristotelian school that political studies are scientific.","The Aristotelian school says politics studies real, factual issues such as military coups and voting behaviour. It uses scientific methods like interviews, documents, questionnaires, mathematics and statistics. It uses theories such as rational choice and bureaucratic theories, and aims to arrive at political truths and solve problems. Failed predictions do not disqualify it, since meteorology and seismology also sometimes fail.",[
+P("It studies real, factual issues (coups, voting behaviour)",["real","factual","coup","voting behaviour","voting behavior"],1),
+P("It uses scientific methods: interviews, documents, questionnaires",["interview","questionnaire","documentary","documents","field work"],1),
+P("It uses mathematics and statistics",["mathematic","statistic"],1),
+P("It uses theories such as rational choice or bureaucratic theories",["theor","rational choice","bureaucratic"],1),
+P("Its aim is to arrive at political truths and solve problems",["truth","solve","problem"],1),
+P("Failed predictions also occur in meteorology and seismology",["meteorolog","seismolog","inexact"],1)],5),
+W("Why is political science classified as a social science, and which other subjects belong there?","Political science cannot be placed among the physical sciences because it studies the social behaviour of people and uses quasi-scientific methods. It is therefore a social science, along with geography, history, psychology, anthropology, economics, sociology and communications. All of these study human behaviour and use reasoning, observation and experiment to establish facts and make predictions.",[
+P("It studies human or social behaviour",["human behaviour","human behavior","social behaviour","social behavior","behaviour","behavior"],1),
+P("It uses quasi-scientific methods rather than strict laboratory methods",["quasi","method","observation","experiment"],1),
+P("Examples: geography, history, psychology or anthropology (two or more)",["geography","history","psychology","anthropology"],2),
+P("Examples: economics, sociology or communications",["economics","sociology","communication"],1),
+P("The social sciences use logical reasoning to establish facts and make predictions",["reasoning","predict","facts"],1)]),
+W("Why was “political philosophy” rejected as the name of the discipline?","Political philosophy was seen as too narrow in scope, abstract and normative, made up of norms some of which are no longer relevant. The study of politics is also descriptive, analytical, historical, comparative, empirical and pragmatic, so the label political science was preferred.",[
+P("It was too narrow in scope",["narrow"]),
+P("It is abstract",["abstract"]),
+P("It is normative, made up of norms",["normative","norms"],1),
+P("Some of its norms are no longer relevant",["relevant","outdated","contemporary"]),
+P("Politics is also descriptive, empirical, historical or comparative",["descriptive","empirical","analytical","historical","comparative"],2)]),
+W("List and explain the five sub-disciplines that make up the scope of political science.","They are political theory or philosophy, which studies the ideas of thinkers on freedom, justice and morality; comparative politics, which compares governments and systems; public administration, which studies how the bureaucracy makes and implements policy; international politics, which studies relations among states; and national politics, which studies the institutions of a specific government at home.",[
+P("Political theory or philosophy: ideas of thinkers on justice, freedom, morality",["theory","philosophy"],1),
+P("Comparative politics: comparing governments and systems",["comparative","compare"],1),
+P("Public administration: bureaucracy and policy implementation",["public administration","bureaucra","implement"],1),
+P("International politics: relations among states",["international","relations between","among states"],1),
+P("National politics: institutions of a specific government at home",["national politics","domestic","institutions"],1)],5),
+W("Explain political theory and comparative politics as sub-disciplines.","Political theory concerns attempts through history to understand politics and solve its problems, drawing on thinkers such as Plato, Aristotle, Rousseau, Locke and Mill, and on issues like freedom, justice, morality and liberty, aiming to judge what is right or wrong. Comparative politics compares, contrasts and evaluates governments and political systems, forms of government, economic development, policies and electoral systems, to form meaningful generalisations.",[
+P("Political theory studies the ideas of great thinkers",["thinker","ideas","plato","aristotle","rousseau","locke","mill"],2),
+P("It deals with issues such as freedom, justice, morality or liberty",["freedom","justice","morality","liberty"],2),
+P("It aims to make judgements of right or wrong",["right or wrong","judgement","judgment","normative"],1),
+P("Comparative politics compares and contrasts governments and political systems",["compare","contrast","evaluate"],1),
+P("It helps in making meaningful generalisations",["generalis","generaliz"],1)]),
+W("Explain public administration and international politics as sub-disciplines.","Public administration focuses on how the bureaucratic system works in government by helping to formulate and implement policies, usually at the national level but also local governments and inter-governmental relations. International politics deals with relations between and among states: diplomacy, international organisations, international law, conflict, economic relations and foreign policy.",[
+P("Public administration focuses on how the bureaucracy works",["bureaucra"]),
+P("It helps formulate and implement policies",["formulate","implement","policy","policies"],1),
+P("It can include local government or inter-governmental relations",["local government","inter-governmental","intergovernmental","national government"],1),
+P("International politics deals with relations among states",["between and among states","relations between","relations among","among states"],1),
+P("Examples of its issues: diplomacy, international law, organisations, foreign policy",["diplomacy","international law","international organi","foreign policy","conflict"],2)]),
+W("What does national politics study, and how does it differ from international politics?","National politics examines the structure and functions of the political institutions of a specific government at the domestic level, such as the state, organs of government, civil society, elections and voting behaviour. International politics instead studies relations between and among states, such as diplomacy and international law.",[
+P("National politics studies political institutions of a specific government",["institution","specific government"],1),
+P("It operates at the domestic level",["domestic","home","within the country","internal"],1),
+P("Areas of interest: state, organs of government, civil society, elections or voting behaviour",["organs","civil society","election","voting","state"],2),
+P("International politics studies relations among states",["between and among states","relations between","relations among","among states","between states"],1),
+P("The difference: inside one country versus between countries",["domestic","between","among","within"],2)]),
+W("Define government, state its origin, and explain its three meanings.","Government comes from a Latin word meaning to steer or pilot a ship, since society must be steered to achieve law and order. Shively defines it as a group of people with ultimate authority to act on behalf of the state by making and enforcing policies. It means the people who wield power (legislature, executive and judiciary), the processes of administering the state, and an academic discipline.",[
+P("Origin: a Latin word meaning to steer or pilot a ship",["steer","pilot","latin","ship"],1),
+P("Aim: law, order, peace and unity",["law and order","order","peace","unity"],1),
+P("Shively: people with ultimate authority making and enforcing policies",["shively","ultimate authority","enforc"],1),
+P("Meaning one: the people or staff who hold power (legislature, executive, judiciary)",["legislature","executive","judiciary","staff","people who"],2),
+P("Meaning two: the processes of administering the state",["process","administration","administering"],1),
+P("Meaning three: an academic discipline",["discipline","academic","subject"],1)],5),
+W("Explain three functions of government mentioned in the book.","Government provides political education to citizens through the media and other agencies. It socialises people to accept national values, norms and practices. It also builds loyalty, without which no state is stable, through national symbols such as anthems and the coat of arms.",[
+P("Political education or enlightenment of citizens",["political education","enlighten","educat"],1),
+P("It does this through the media and agencies of government",["media","agenc"],1),
+P("Socialisation into national values, norms and practices",["sociali","values","norms"],1),
+P("Building loyalty to the state",["loyal"],1),
+P("Loyalty is promoted using national symbols such as anthems or the coat of arms",["anthem","symbol","coat of arms","songs"],1)],4),
+W("Compare the views of Austin and Nnoli on the meaning of politics.","Austin (1958) defines politics simply as the governing of men, stressing the relationship between those who govern and those who are governed. Nnoli (1986) explains politics as all activities directly or indirectly linked to the seizure, consolidation and use of state power. Both focus on power and rule, but Austin stresses the rulers and the ruled, while Nnoli stresses how power is won and used.",[
+P("Austin: politics is the governing of men",["governing of men","austin"],1),
+P("Austin stresses the relationship between rulers and the ruled",["governed","relationship","rulers","ruled"],1),
+P("Nnoli: activities linked to the seizure, consolidation and use of state power",["seizure","consolidation","nnoli"],1),
+P("Nnoli stresses how political actors acquire and use power",["acquire","use of state power","political actors","power"],1),
+P("Both centre on power and rule",["power","rule","authority","govern"],1)]),
+W("“Politics is ubiquitous.” Discuss, with examples at the state and sub-state levels.","Wherever people live together in an association there are differing views and aspirations, so politics is found everywhere. At the state level it appears in elections and the management of the state. At the sub-state level it appears in selecting school prefects, SRC presidents, church leaders, union presidents and even family decisions. People vie for positions with different visions, so the process is political.",[
+P("Politics is found wherever people live together",["wherever","everywhere","anywhere","live together","association"],1),
+P("People differ in views, values or aspirations",["different views","differ","aspirations","values","divergen"],1),
+P("State-level example: elections or national government",["election","national","state level","government"],1),
+P("Sub-state example: school prefect, SRC, union, church or political party",["prefect","src","union","church","party","association"],1),
+P("Even families make decisions in a political way",["family","families"],1),
+P("Contestants have different visions and compete for positions",["vision","compet","vie","position"],1)],5)
+]});
+
+UNITS.find(u=>u.id==="u1").ord=110;UNITS.find(u=>u.id==="u2").ord=111;
+UNITS.sort((a,b)=>a.ord-b.ord);
+UNITS.forEach(u=>{if(!u.written)u.written=[]});
+
+/* ================= Settings you can edit ================= */
+const SUPPORT_EMAIL="letslearn.feedback@gmail.com";
+const EMAILJS={serviceId:"service_letslearn",templateId:"template_r9jkyyl",publicKey:"Wx_hlNG3rfyHJsLpD"}; /* Fill these three from your EmailJS account to turn on automatic emails */
+const IP_LOOKUP=true; /* approximate city for the login confirmation */
+const QUIZ_SECONDS=600,QUIZ_LEN=10,WQ_LEN=5;
+const SYLLABUS=[
+{no:1,t:"Nature and scope of political science",topics:["n1"]},{no:2,t:"The state"},{no:3,t:"Power, influence, authority, legitimacy and sovereignty"},{no:4,t:"Ideology"},{no:5,t:"19th-century ideologies"},{no:6,t:"20th-century ideologies"},{no:7,t:"Forms of government"},{no:8,t:"Systems of government"},{no:9,t:"Trajectory of democracy"},{no:10,t:"Good governance"},
+{no:11,t:"Institutions",topics:["u1","u2"],more:["The executive","Separation of powers","The judiciary","The bureaucracy","Political parties","Interest groups","Electoral systems","Constitutions"]}];
+const TOTAL_ITEMS=10+SYLLABUS[10].topics.length+SYLLABUS[10].more.length;
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const app=$("#app"),rootStyle=document.documentElement.style;
+const hh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const QINDEX={};UNITS.forEach(u=>u.questions.forEach(q=>{q.h=hh(q.q);QINDEX[q.h]={q,u}}));
+const emptyProg=()=>({scores:{},xp:0,streak:0,lastDay:"",badges:{},mistakes:{},quizzes:0,writtens:0,posts:0,attempts:[],plan:{tasks:[],exams:[],goals:[]},daily:{},fc:{},exams:[],cert:{}});
+const UNIVERSITIES=["Academic City University","Accra Technical University","Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (AAMUSTED)","Ashesi University","Catholic University of Ghana","Central University","C. K. Tedam University of Technology and Applied Sciences (CKT-UTAS)","Christian Service University","Cape Coast Technical University","Ghana Communication Technology University (GCTU)","Ghana Institute of Management and Public Administration (GIMPA)","Kumasi Technical University","Kwame Nkrumah University of Science and Technology (KNUST)","Lancaster University Ghana","Methodist University Ghana","Pentecost University","Presbyterian University Ghana","Regent University College of Science and Technology","Simon Diedong Dombo University of Business and Integrated Development Studies (SDD-UBIDS)","Takoradi Technical University","University for Development Studies (UDS)","University of Cape Coast (UCC)","University of Education, Winneba (UEW)","University of Energy and Natural Resources (UENR)","University of Ghana","University of Health and Allied Sciences (UHAS)","University of Media, Arts and Communication (UniMAC)","University of Mines and Technology (UMaT)","University of Professional Studies, Accra (UPSA)","Valley View University","Wisconsin International University College"];
+const uniHTML=cur=>{const inList=UNIVERSITIES.includes(cur||""),val=cur?(inList?cur:"Other"):"";return `<label for="uni">University</label><select id="uni"><option value="">Select your university…</option>${UNIVERSITIES.map(u=>`<option${u===val?" selected":""}>${esc(u)}</option>`).join("")}<option${val==="Other"?" selected":""}>Other</option></select><div id="uow"${val==="Other"?"":" hidden"}><label for="uo">Your university</label><input type="text" id="uo" maxlength="80" value="${esc(cur&&!inList?cur:"")}" placeholder="Type the name of your university"></div>`};
+function bindUni(){const s=$("#uni");if(s)s.onchange=()=>{$("#uow").hidden=s.value!=="Other"}}
+function readUni(){
+ const v=$("#uni").value;if(!v)return{err:"Select your university."};
+ if(v!=="Other")return{university:v,uniOther:false};
+ const t=$("#uo").value.trim().replace(/\s+/g," ");
+ if(t.length<3||t.length>80||!/^[\p{L}0-9 .,'’&()\/-]+$/u.test(t))return{err:"Enter your university name (3 to 80 letters)."};
+ const m=UNIVERSITIES.find(u=>u.toLowerCase()===t.toLowerCase());
+ return m?{university:m,uniOther:false}:{university:t,uniOther:true};
+}
+/* ---------- One shared avatar: initials from the name, fixed colour per student ---------- */
+const AV_COLORS=["#1f6f5c","#2b5fa8","#7b4fb0","#b4482f","#8a6a0f","#1f7385","#ad3560","#4a6a22","#5a4aa5","#b0522a"];
+const initialsFromName=n=>{const p=String(n||"").replace(/[^\p{L}\s]/gu," ").split(/\s+/).filter(Boolean);return p.length?(p[0][0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase():"?"};
+const avColor=key=>AV_COLORS[parseInt(hh(String(key||"x")),36)%AV_COLORS.length];
+const AVC={};
+const avatar=(name,key,size)=>`<div class="avatar" data-uid="${esc(key)}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.4)}px;background:${avColor(key)}" aria-hidden="true">${esc(initialsFromName(name))}${AVC[key]?`<img src="${AVC[key]}" alt="" onerror="this.remove()">`:""}</div>`;
+async function hydrateAvatars(){
+ const need=[...new Set($$(".avatar[data-uid]").map(e=>e.dataset.uid))].filter(k=>!(k in AVC)).slice(0,30);
+ await Promise.all(need.map(async k=>{try{const s=await getDoc(doc(db,"avatars",k));AVC[k]=s.exists()?s.data().photo:null}catch(e){AVC[k]=null}}));
+ $$(".avatar[data-uid]").forEach(e=>{const p=AVC[e.dataset.uid];if(p&&!e.querySelector("img")){const i=document.createElement("img");i.src=p;i.alt="";i.onerror=()=>i.remove();e.appendChild(i)}});
+}
+let syncFail=false,user=null,profile=null,prog=null,run=null,wrun=null,rev=null,timerId=null,cur="loading",curArg,mode="signup",byeName="",loginInfo=null,signingUp=false;
+
+/* ---------- Theme: follows the device unless the student picks one ---------- */
+const mq=matchMedia("(prefers-color-scheme: dark)");
+const themePref=()=>store.get("theme","auto");
+function applyTheme(){const p=themePref(),eff=p==="auto"?(mq.matches?"dark":"light"):p;document.documentElement.dataset.theme=eff;rootStyle.colorScheme=eff;updateThemeUI()}
+function updateThemeUI(){const eff=document.documentElement.dataset.theme,p=themePref();$$("[data-theme-set]").forEach(b=>{const v=b.dataset.themeSet;b.classList.toggle("on",v==="auto"?p==="auto":eff===v)})}
+mq.addEventListener("change",()=>{if(themePref()==="auto")applyTheme()});
+const ICON={
+sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+moon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/></svg>',
+me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+practice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 14v4M8 20h8"/></svg>'};
+const themeSeg=()=>`<div class="seg" role="group" aria-label="Theme"><button data-theme-set="light" aria-label="Light theme" title="Light">${ICON.sun}</button><button data-theme-set="dark" aria-label="Dark theme" title="Dark">${ICON.moon}</button></div>`;
+const setTheme=p=>{store.set("theme",p);applyTheme()};
+
+/* ---------- 3D background motion, tilt, confetti, toast ---------- */
+addEventListener("pointermove",e=>{rootStyle.setProperty("--mx",((e.clientX/innerWidth-.5)*2).toFixed(3));rootStyle.setProperty("--my",((e.clientY/innerHeight-.5)*2).toFixed(3))},{passive:true});
+addEventListener("scroll",()=>rootStyle.setProperty("--sy",Math.min(scrollY/innerHeight,3).toFixed(3)),{passive:true});
+addEventListener("deviceorientation",e=>{if(e.gamma!=null&&e.beta!=null){rootStyle.setProperty("--mx",Math.max(-1,Math.min(1,e.gamma/25)).toFixed(3));rootStyle.setProperty("--my",Math.max(-1,Math.min(1,(e.beta-45)/25)).toFixed(3))}});
+app.addEventListener("pointermove",e=>{const c=e.target.closest(".tilt");if(!c)return;const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateX(${(((e.clientY-r.top)/r.height-.5)*-7).toFixed(2)}deg) rotateY(${(((e.clientX-r.left)/r.width-.5)*7).toFixed(2)}deg)`});
+app.addEventListener("pointerout",e=>{const c=e.target.closest(".tilt");if(c)c.style.transform=""});
+function confetti(){const cols=["#e3b341","#35b394","#ff8b82","#7fb7ff","#fff"];for(let i=0;i<40;i++){const d=document.createElement("i");d.className="cf";d.style.cssText=`left:${Math.random()*100}vw;background:${cols[i%5]};animation-delay:${(Math.random()*.8).toFixed(2)}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+function toast(html){const t=document.createElement("div");t.className="toast";t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
+
+/* ---------- Streaks, XP, badges ---------- */
+const dayStr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dayStr(new Date()),yesterday=()=>dayStr(new Date(Date.now()-864e5));
+const liveStreak=()=>prog&&(prog.lastDay===today()||prog.lastDay===yesterday())?prog.streak:0;
+function recordActivity(){const t=today();if(prog.lastDay!==t){prog.streak=prog.lastDay===yesterday()?prog.streak+1:1;prog.lastDay=t}}
+const level=()=>Math.floor(prog.xp/100)+1;
+const BADGES=[
+{id:"first",i:"🎯",n:"First Steps",d:"Finish your first quiz",ok:p=>p.quizzes>=1},
+{id:"perfect",i:"💯",n:"Perfect Ten",d:"Score full marks on a quiz",ok:p=>Object.values(p.scores).some(s=>s.total&&s.best===s.total)},
+{id:"streak3",i:"🔥",n:"On Fire",d:"Study 3 days in a row",ok:p=>p.streak>=3},
+{id:"streak7",i:"⚡",n:"Week Warrior",d:"Study 7 days in a row",ok:p=>p.streak>=7},
+{id:"five",i:"📚",n:"Quiz Machine",d:"Finish 5 quizzes",ok:p=>p.quizzes>=5},
+{id:"writer",i:"✍️",n:"Wordsmith",d:"Finish a written set",ok:p=>p.writtens>=1},
+{id:"explorer",i:"🧭",n:"Explorer",d:"Try 2 different topics",ok:p=>Object.keys(p.scores).length>=2},
+{id:"helper",i:"🤝",n:"Helper",d:"Answer a community question",ok:p=>p.posts>=1},
+{id:"lvl5",i:"🏆",n:"Level 5",d:"Reach level 5",ok:p=>p.xp>=400},
+{id:"exam",i:"🎓",n:"Exam Ready",d:"Finish a mock exam",ok:p=>(p.exams||[]).length>=1},
+{id:"daily",i:"📅",n:"Daily Habit",d:"Finish a Daily Challenge",ok:p=>!!(p.daily&&p.daily.done)}];
+function checkBadges(){const got=[];for(const b of BADGES)if(!prog.badges[b.id]&&b.ok(prog)){prog.badges[b.id]=today();got.push(b)}if(got.length){toast(got.map(b=>`${b.i} <b>Badge unlocked: ${esc(b.n)}</b>`).join("<br>"));confetti()}return got}
+
+/* ---------- Account data (Firestore, with a local copy as backup) ---------- */
+let pt;
+function pushLB(){const ref=doc(db,"leaderboard",user.uid);if(prog.lbOff)return deleteDoc(ref).catch(()=>{});return setDoc(ref,{name:profile.first+" "+(profile.last||"").charAt(0)+".",username:profile.username,xp:prog.xp,level:level(),streak:liveStreak(),badges:Object.keys(prog.badges).length,updatedAt:serverTimestamp()}).catch(()=>{})}
+function saveProg(){store.set("prog_"+user.uid,prog);clearTimeout(pt);pt=setTimeout(()=>{setDoc(doc(db,"users",user.uid),{progress:prog},{mergeFields:["progress"]}).then(()=>{syncFail=false}).catch(()=>{if(!syncFail)toast("⚠️ Could not save to your account. Your progress is kept on this device for now.");syncFail=true});pushLB()},800)}
+async function pushProfile(){try{await setDoc(doc(db,"users",user.uid),{profile},{mergeFields:["profile"]});await setDoc(doc(db,"usernames",profile.username),{uid:user.uid})}catch(e){}}
+async function saveProfile(p){profile=Object.assign({},p);store.set("profile_"+user.uid,profile);await pushProfile()}
+async function usernameFree(n){try{return !(await getDoc(doc(db,"usernames",n))).exists()}catch(e){return true}}
+async function loadAccount(u){
+ let remote=null;
+ try{const s=await getDoc(doc(db,"users",u.uid));if(s.exists())remote=s.data()}catch(e){}
+ profile=(remote&&remote.profile)||store.get("profile_"+u.uid,null);
+ prog=Object.assign(emptyProg(),(remote&&remote.progress)||store.get("prog_"+u.uid,{}));
+ if(profile&&!(remote&&remote.profile))pushProfile();
+ try{const s=await getDoc(doc(db,"avatars",u.uid));AVC[u.uid]=s.exists()?s.data().photo:null}catch(e){}
+}
+const firstName=()=>(profile&&profile.first)||(user&&user.displayName&&user.displayName.split(" ")[0])||(user&&user.email.split("@")[0])||"friend";
+const fullName=()=>profile?[profile.first,profile.last].filter(Boolean).join(" "):(user.displayName||user.email);
+const greet=()=>{const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"};
+
+/* ---------- Email (EmailJS) and login confirmation ---------- */
+async function sendMail(to,subject,message,replyTo){
+ if(!EMAILJS.serviceId||!EMAILJS.templateId||!EMAILJS.publicKey)return false;
+ try{const r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EMAILJS.serviceId,template_id:EMAILJS.templateId,user_id:EMAILJS.publicKey,template_params:{to_email:to,subject,message,reply_to:replyTo||SUPPORT_EMAIL,from_name:"LET’S LEARN"}})});return r.ok}catch(e){return false}
+}
+function browserName(){const u=navigator.userAgent;return /Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"your browser"}
+async function loginConfirm(u){
+ const when=new Date().toLocaleString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
+ let where="";
+ if(IP_LOOKUP){try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const j=await (await fetch("https://ipapi.co/json/",{signal:c.signal})).json();if(j&&j.city)where=[j.city,j.country_name].filter(Boolean).join(", ")}catch(e){}}
+ loginInfo={when,where,emailed:false};
+ if(!store.get("dev_"+u.uid,false)){
+  store.set("dev_"+u.uid,true);
+  loginInfo.emailed=await sendMail(u.email,"New sign-in to LET’S LEARN",`Hello ${firstName()},\n\nYou signed in to LET’S LEARN.\n\nWhen: ${when}\nApproximate location: ${where||"not available"}\nBrowser: ${browserName()}\n\nIf this was you, no action is needed. If it was not you, open Profile, then Change password, straight away.\n\nStay curious,\nLET’S LEARN`);
+ }
+ if(cur==="home")go("home");
+}
+
+/* ================= Navigation ================= */
+const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,planner,materials,certs,profile:profileView};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",planner:"me",certs:"me",materials:"learn",profile:"me"};
+function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
+function page(inner,nav){
+ const t=TAB[cur];
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Learn","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Me","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}">${ICON[i]}${l}</button>`).join("")}</nav>`:""}`;
+ updateThemeUI();
+}
+function go(view,arg){
+ clearInterval(timerId);
+ if(!user&&view!=="welcome"&&view!=="authView")view="welcome";
+ else if(user&&!user.emailVerified)view="verify";
+ else if(user&&!profile&&view!=="complete")view="complete";
+ else if(user&&profile&&["welcome","authView","verify","complete"].includes(view))view="home";
+ cur=view;curArg=arg;window.scrollTo(0,0);VIEWS[view](arg);
+}
+function logout(){byeName=firstName();signOut(auth)}
+app.addEventListener("click",e=>{
+ const th=e.target.closest("[data-theme-set]");if(th){setTheme(th.dataset.themeSet);return}
+ if(e.target.closest("#out")){logout();return}
+ if(e.target.closest("#closeLogin")){loginInfo=null;go("home");return}
+ const lk=e.target.closest("[data-like]");if(lk){toggleLike(lk.dataset.like);return}
+ const b=e.target.closest("[data-go]");if(b)go(b.dataset.go,b.dataset.arg);
+});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[role=button]"))e.target.click()});
+
+/* ================= Welcome and account screens ================= */
+function fbMsg(e){
+ const m={"auth/email-already-in-use":"That email already has an account. Log in instead.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email. Sign up first.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/popup-closed-by-user":"The Google window was closed before finishing.","auth/unauthorized-domain":"This website is not allowed in Firebase yet. Add it under Authentication, Settings, Authorized domains.","auth/operation-not-allowed":"This sign-in method is not turned on in Firebase yet.","auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Try again.","auth/requires-recent-login":"For safety, log out and log in again, then retry."};
+ return m[e.code]||"Something went wrong. Try again.";
+}
+function welcome(){
+ plain(`${byeName?`<div class="card" style="margin-top:2vh">👋 Bye, <b>${esc(byeName)}</b>! Hope to see you next time.</div>`:""}
+ <div class="hero"><h1>WELCOME TO LET’S LEARN</h1>
+ <p>Short notes, timed quizzes and written practice for your university courses. Build a daily streak, earn badges and learn with your classmates.</p>
+ <div class="chips"><span>⏱️ Timed quizzes</span><span>✍️ Written practice</span><span>🔥 Daily streaks</span><span>🤝 Community</span></div>
+ <div class="row"><button data-go="authView" data-arg="signup">Create your account</button><button class="ghost" data-go="authView" data-arg="login">Log in</button></div></div>`);
+ byeName="";
+}
+function authView(m){
+ mode=m||mode;const su=mode==="signup";
+ plain(`<div class="card" style="margin-top:3vh"><h2 style="text-align:center;letter-spacing:.03em">WELCOME TO LET’S LEARN</h2>
+ <p class="small" style="text-align:center">${su?"Create your account to start learning.":"Log in to pick up where you stopped."}</p>
+ <button class="ghost" type="button" id="g" style="width:100%">Continue with Google</button>
+ <p class="small" style="text-align:center">or use your email${su?". We will send a link to confirm it.":""}</p>
+ <form id="f" novalidate>
+ ${su?`<div class="two"><div><label for="fn">First name</label><input type="text" id="fn" autocomplete="given-name"></div><div><label for="mn">Middle name <span class="small">(optional)</span></label><input type="text" id="mn" autocomplete="additional-name"></div></div>
+ <label for="ln">Last name</label><input type="text" id="ln" autocomplete="family-name">
+ <label for="un">Username</label><input type="text" id="un" autocomplete="username" placeholder="e.g. kofi_learns" autocapitalize="none"><div class="small">3 to 20 letters, numbers or underscores.</div>${uniHTML("")}`:""}
+ <label for="m">Email</label><input type="email" id="m" autocomplete="email">
+ <label for="p">Password</label><input type="password" id="p" autocomplete="${su?"new-password":"current-password"}">
+ <div class="err" id="err" role="alert"></div>
+ <div class="row"><button type="submit" id="sb">${su?"Sign up":"Log in"}</button><button type="button" class="ghost" data-go="welcome">Back</button></div></form>
+ <p class="small">${su?`Already registered? <button class="link" data-go="authView" data-arg="login">Log in</button>`:`New here? <button class="link" data-go="authView" data-arg="signup">Create an account</button> · <button class="link" id="fp">Forgot password?</button>`}</p></div>`);
+ const err=t=>{$("#err").textContent=t};
+ bindUni();
+ $("#g").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){err(fbMsg(e))}};
+ if(!su)$("#fp").onclick=async()=>{const em=$("#m").value.trim();if(!em){err("Enter your email above first.");return}try{await sendPasswordResetEmail(auth,em);err("Password reset email sent. Check your inbox.")}catch(e){err(fbMsg(e))}};
+ $("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const em=$("#m").value.trim(),pw=$("#p").value;
+  if(!em||!pw){err("Enter your email and password.");return}
+  $("#sb").disabled=true;err("");
+  if(!su){try{await signInWithEmailAndPassword(auth,em,pw)}catch(x){err(fbMsg(x));$("#sb").disabled=false}return}
+  const f=$("#fn").value.trim(),mi=$("#mn").value.trim(),l=$("#ln").value.trim(),un=$("#un").value.trim().toLowerCase();
+  if(!f||!l){err("Enter your first and last name.");$("#sb").disabled=false;return}
+  if(!/^[a-z0-9_]{3,20}$/.test(un)){err("Username: 3 to 20 letters, numbers or underscores.");$("#sb").disabled=false;return}
+  const uv=readUni();if(uv.err){err(uv.err);$("#sb").disabled=false;return}
+  signingUp=true;
+  try{
+   if(!(await usernameFree(un))){err("That username is taken. Try another.");$("#sb").disabled=false;signingUp=false;return}
+   const c=await createUserWithEmailAndPassword(auth,em,pw);user=c.user;
+   await updateProfile(c.user,{displayName:f+" "+l});
+   prog=emptyProg();await saveProfile({first:f,middle:mi,last:l,username:un,university:uv.university,uniOther:uv.uniOther});
+   await sendEmailVerification(c.user);signingUp=false;go("verify");
+  }catch(x){signingUp=false;err(fbMsg(x));$("#sb").disabled=false}
+ });
+}
+function complete(){
+ const parts=(user.displayName||"").split(" ").filter(Boolean);
+ plain(`<div class="card" style="margin-top:3vh"><h2>One last step</h2><p class="small">Tell us how to address you and choose a username.</p>
+ <form id="f" novalidate><div class="two"><div><label for="fn">First name</label><input type="text" id="fn" value="${esc(parts[0]||"")}"></div><div><label for="mn">Middle name <span class="small">(optional)</span></label><input type="text" id="mn"></div></div>
+ <label for="ln">Last name</label><input type="text" id="ln" value="${esc(parts.length>1?parts[parts.length-1]:"")}">
+ <label for="un">Username</label><input type="text" id="un" autocapitalize="none" placeholder="e.g. kofi_learns">${uniHTML("")}
+ <div class="err" id="err" role="alert"></div><div class="row"><button type="submit" id="sb">Continue</button><button type="button" class="ghost" id="out">Sign out</button></div></form></div>`);
+ bindUni();
+ $("#f").addEventListener("submit",async e=>{
+  e.preventDefault();const err=t=>{$("#err").textContent=t};
+  const f=$("#fn").value.trim(),mi=$("#mn").value.trim(),l=$("#ln").value.trim(),un=$("#un").value.trim().toLowerCase();
+  if(!f||!l){err("Enter your first and last name.");return}
+  if(!/^[a-z0-9_]{3,20}$/.test(un)){err("Username: 3 to 20 letters, numbers or underscores.");return}
+  const uv=readUni();if(uv.err){err(uv.err);return}
+  $("#sb").disabled=true;
+  if(!(await usernameFree(un))){err("That username is taken. Try another.");$("#sb").disabled=false;return}
+  await saveProfile({first:f,middle:mi,last:l,username:un,university:uv.university,uniOther:uv.uniOther});
+  go("home");loginConfirm(user);
+ });
+}
+function verify(){
+ plain(`<div class="card" style="margin-top:4vh"><h2>Check your inbox</h2>
+ <p>We sent a confirmation link to <b>${esc(user.email)}</b>. Open it, then come back and tap the button below. Check your spam folder if you cannot find it.</p>
+ <div class="err" id="err" role="alert"></div>
+ <div class="row"><button id="ok">I’ve confirmed my email</button><button class="ghost" id="rs">Send the email again</button><button class="ghost" id="out">Use a different account</button></div></div>`);
+ const err=t=>{$("#err").textContent=t};
+ $("#ok").onclick=async()=>{try{await auth.currentUser.reload();user=auth.currentUser;if(user.emailVerified){await loadAccount(user);go("home");loginConfirm(user)}else err("Not confirmed yet. Open the link in the email first.")}catch(e){err(fbMsg(e))}};
+ $("#rs").onclick=async()=>{try{await sendEmailVerification(auth.currentUser);err("Sent again. Check your inbox.")}catch(e){err(fbMsg(e))}};
+}
+
+/* ================= Home, learning, quizzes ================= */
+const sc=u=>(prog.scores[u.id]||{});
+function badges(u){const s=sc(u);return (s.total?`<span class="badge">Quiz ${s.best}/${s.total}</span>`:"")+(s.wtotal?`<span class="badge">Written ${s.wbest}/${s.wtotal}</span>`:"")}
+function recommend(){
+ const tried=UNITS.filter(u=>sc(u).total);
+ if(!tried.length)return{u:UNITS[0],why:"Start here. It is the first topic and builds the base for the rest."};
+ const weak=tried.map(u=>({u,p:sc(u).best/sc(u).total})).sort((a,b)=>a.p-b.p)[0];
+ if(weak.p<.8)return{u:weak.u,why:`Your best quiz score here is ${sc(weak.u).best}/${sc(weak.u).total}. Re-read the notes and lift it.`};
+ const nx=UNITS.find(u=>!sc(u).total);
+ return nx?{u:nx,why:"You are scoring well. Try this topic next."}:{u:weak.u,why:"You have tried every topic. Polish your lowest score."};
+}
+function home(){
+ const r=recommend(),mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length,into=prog.xp%100,st=liveStreak(),nb=Object.keys(prog.badges).length;
+ const tag=prog.lastDay===today()?`🔥 ${st}-day streak, safe for today. Nice work!`:st>0?`🔥 ${st}-day streak. Study today to keep it alive.`:"Do one quiz today to start your streak.";
+ const lb=loginInfo?`<div class="card" style="border-color:var(--ok)"><div class="unit"><div><b class="ok-t">✓ Signed in successfully</b><br><span class="small">${esc(loginInfo.when)}${loginInfo.where?" · near "+esc(loginInfo.where):""}${loginInfo.emailed?" · confirmation emailed to you":""}</span></div><button class="ghost sm" id="closeLogin">Dismiss</button></div></div>`:"";
+ const at=store.get("attempt_"+user.uid,null),rs=at&&at.deadline>Date.now()?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Quiz in progress</b><br><span class="small">${esc(at.u.title)} · ${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button data-go="resume">Resume</button></div></div>`:"",up=profile&&!profile.university?`<div class="card"><div class="unit"><div><b>🎓 Add your university</b><br><span class="small">It takes ten seconds and helps us personalise LET’S LEARN.</span></div><button data-go="profile">Add</button></div></div>`:"";
+ page(`${lb}${rs}${up}<div class="card hello"><div class="small">${greet()},</div><h2>${esc(firstName())} 👋</h2><p style="margin:0 0 12px">${tag}</p><div class="bar"><i style="width:${into}%"></i></div><div class="small" style="margin-top:6px">Level ${level()} · ${prog.xp} XP · ${100-into} XP to level ${level()+1}</div></div>
+ <h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
+ <div class="grid">
+ <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 questions · bonus XP"}</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="ready" data-arg="mistakes"><h3 style="margin:0">🎯 Practise my mistakes</h3><p class="small" style="margin:6px 0 0">${mc?`${mc} question${mc>1?"s":""} waiting for a second try`:"Nothing to fix yet"}</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="leaderboard"><h3 style="margin:0">🏆 Leaderboard</h3><p class="small" style="margin:6px 0 0">See who is on top</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="community"><h3 style="margin:0">🤝 Community</h3><p class="small" style="margin:6px 0 0">Ask questions, help classmates</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="profile"><h3 style="margin:0">🏅 Badges</h3><p class="small" style="margin:6px 0 0">${nb} of ${BADGES.length} unlocked</p></div></div>`,true);
+}
+
+function learn(){
+ page(`<h2>Political Science</h2><p class="small">Eleven units. Read the notes, then take the quiz and the written questions.</p>
+ ${SYLLABUS.map(s=>{
+  if(s.more){const ts=UNITS.filter(u=>s.topics.includes(u.id)),d=ts.filter(u=>sc(u).total).length;return `<div class="card tilt" role="button" tabindex="0" data-go="topics"><div class="unit"><div><span class="badge">Unit ${s.no}</span><h3 style="margin-top:6px">${esc(s.t)}</h3><span class="small">${ts.length} topics ready, ${s.more.length} coming · ${d} attempted</span></div><span>➜</span></div></div>`}
+  if(s.topics){const u=UNITS.find(x=>x.id===s.topics[0]);return `<div class="card tilt" role="button" tabindex="0" data-go="topic" data-arg="${u.id}"><div class="unit"><div><span class="badge">Unit ${s.no}</span><h3 style="margin-top:6px">${esc(s.t)}</h3>${badges(u)||`<span class="small">${u.questions.length} quiz questions · ${u.written.length} written questions</span>`}</div><span>➜</span></div></div>`}
+  return `<div class="card soon"><span class="badge">Unit ${s.no}</span> ${esc(s.t)} <span class="small">· coming soon</span></div>`}).join("")}
+ <div class="row"><button class="ghost" data-go="materials">📚 Study materials</button></div>`,true);
+}
+function topics(){
+ page(`<h2>Unit 11: Institutions</h2><p class="small">All the institution topics from your slides sit in this unit.</p>
+ ${UNITS.filter(u=>SYLLABUS[10].topics.includes(u.id)).map(u=>`<div class="card unit"><div><h3>${esc(u.title)}</h3>${badges(u)}</div><button data-go="topic" data-arg="${u.id}">Open topic</button></div>`).join("")}
+ <h3>Coming next</h3><div class="grid">${SYLLABUS[10].more.map(c=>`<div class="card soon" style="padding:12px 16px;margin:0">${esc(c)}</div>`).join("")}</div>
+ <div class="row"><button class="ghost" data-go="learn">Back to units</button></div>`,true);
+}
+function topic(id){
+ const u=UNITS.find(x=>x.id===id),lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
+ page(`<h2>${esc(u.title)}</h2><div class="card notes">${u.notes}</div>
+ <div class="row"><button data-go="ready" data-arg="${u.id}">Take the quiz (timed)</button><button data-go="written" data-arg="${u.id}">Written questions</button></div>
+ <div class="row">${lq?`<button class="ghost" data-go="review" data-arg="q:${u.id}">Last quiz answers</button>`:""}${lw?`<button class="ghost" data-go="review" data-arg="w:${u.id}">Last written answers</button>`:""}<button class="ghost" data-go="topics">Back</button></div>`,true);
+}
+
+const lenOpts=n=>{const o=[10,20,30].filter(x=>x<=n);return o.length?o:[n]};
+const left=()=>Math.max(0,Math.ceil((run.deadline-Date.now())/1000));
+const AK=()=>"attempt_"+user.uid;
+function saveAttempt(){const r=run;if(r.untimed)return;store.set(AK(),{u:{id:r.u.id,title:r.u.title},qs:r.qs,score:r.score,log:r.log,deadline:r.deadline,total:r.qs.length,startedAt:r.startedAt})}
+function clearAttempt(){try{localStorage.removeItem(AK())}catch(e){}}
+function restoreRun(at){run={u:at.u,qs:at.qs,i:at.log.length,score:at.score,log:at.log,deadline:at.deadline,secs:at.total*60,startedAt:at.startedAt}}
+function resume(){const at=store.get(AK(),null);if(!at){go("home");return}restoreRun(at);if(left()<=0){finish();return}go("quiz")}
+function lengthPicker(title,intro,size,start,backGo,backArg){
+ page(`<div class="card"><h2>${title}</h2><p>${intro}</p><p class="small">You get one minute per question and see the answer after each one. The timer keeps running if you leave or refresh, so finish in one go.</p>
+ <div class="row">${lenOpts(size).map(k=>`<button data-n="${k}">${k} questions · ${k} min</button>`).join("")}</div>
+ <div class="row"><button class="ghost" data-go="${backGo}"${backArg?` data-arg="${backArg}"`:""}>Not yet, go back</button></div></div>`,true);
+ $$("[data-n]").forEach(b=>b.onclick=()=>start(+b.dataset.n));
+}
+function ready(id){
+ if(id==="mistakes"){
+  const list=Object.keys(prog.mistakes).filter(h=>QINDEX[h]);
+  if(!list.length){page(`<div class="card"><h2>No mistakes to practise</h2><p>Questions you miss in quizzes will appear here for a second try.</p><div class="row"><button data-go="learn">Start learning</button></div></div>`,true);return}
+  lengthPicker("Practise my mistakes",`${list.length} question${list.length>1?"s":""} you got wrong before. Get one right and it leaves the list.`,list.length,n=>begin({id:"mistakes",title:"Mistakes practice"},shuffle(list).slice(0,n).map(h=>QINDEX[h].q)),"home");return;
+ }
+ const u=UNITS.find(x=>x.id===id);
+ lengthPicker("Are you ready to start?",`Questions on <b>${esc(u.title)}</b> are picked at random from a bank of ${u.questions.length}, so every attempt is different.`,u.questions.length,n=>begin(u,shuffle(u.questions).slice(0,n)),"topic",u.id);
+}
+function begin(u,pool){
+ const qs=pool.map(q=>({q:q.q,h:q.h,uid:QINDEX[q.h].u.id,opts:shuffle(q.o.map((t,i)=>({t,c:i===q.a}))),e:q.e})),secs=qs.length*60,now=Date.now();
+ run={u,qs,i:0,score:0,log:[],startedAt:now,deadline:now+secs*1000,secs};
+ saveAttempt();go("quiz");
+}
+function quiz(){
+ const r=run;r.i=r.log.length;
+ if(r.i>=r.qs.length){finish();return}
+ const q=r.qs[r.i];
+ page(`<div class="qhead"><span class="small">Question ${r.i+1} of ${r.qs.length}</span>${r.untimed?"":`<span class="timer" id="tmr"></span>`}</div>
+ <div class="bar"><i style="width:${r.i/r.qs.length*100}%"></i></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">${esc(q.q)}</h3>
+ ${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join("")}<div id="fb"></div></div>`,false);
+ if(!r.untimed){tick();timerId=setInterval(()=>{if(left()<=0){clearInterval(timerId);finish()}else tick()},1000)}
+ $$(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function tick(){const t=$("#tmr");if(!t)return;const l=left(),m=Math.floor(l/60),s=String(l%60).padStart(2,"0");t.textContent=`⏱ ${m}:${s}`;t.classList.toggle("low",l<=60)}
+function answer(k){
+ const r=run,q=r.qs[r.i],btns=$$(".opt");
+ btns.forEach((b,idx)=>{b.disabled=true;if(q.opts[idx].c)b.classList.add("ok")});
+ const right=q.opts[k].c;
+ if(right){r.score++;delete prog.mistakes[q.h]}else{btns[k].classList.add("bad");prog.mistakes[q.h]=q.uid}
+ r.log.push({q:q.q,your:q.opts[k].t,right:q.opts.find(o=>o.c).t,ok:right,e:q.e});
+ saveAttempt();
+ const last=r.log.length===r.qs.length;
+ $("#fb").innerHTML=`<div class="fb"><b>${right?"Correct! 🎉":"Not quite."}</b> ${esc(q.e)}</div><div class="row"><button id="nx">${last?"See my score":"Next question"}</button></div>`;
+ $("#nx").onclick=()=>{if(last)finish();else{clearInterval(timerId);quiz()}};
+ $("#nx").focus();
+}
+function finish(){
+ clearInterval(timerId);
+ const r=run,total=r.qs.length;
+ for(let i=r.log.length;i<total;i++){const q=r.qs[i];r.log.push({q:q.q,your:"",right:q.opts.find(o=>o.c).t,ok:false,un:true,e:q.e})}
+ r.answered=r.log.filter(x=>!x.un).length;r.wrong=r.answered-r.score;r.unans=total-r.answered;
+ if(r.daily){r.gain=r.reward?r.score*10+20:0;if(r.reward){prog.xp+=r.gain;prog.daily={day:today(),done:true,score:r.score};recordActivity()}r.newBadges=checkBadges();saveProg();go("result");return}
+ if(r.u.id!=="mistakes"){const s=sc(r.u);prog.scores[r.u.id]=Object.assign({},s,{best:Math.max(s.best||0,r.score),total,last:r.score,qOK:!!(s.qOK||(total>=20&&r.score/total>=.7))})}
+ r.gain=r.score*10;prog.xp+=r.gain;prog.quizzes++;recordActivity();
+ prog.attempts=[{id:r.u.id,t:r.u.title,score:r.score,total,answered:r.answered,at:Date.now(),secs:Math.min(r.secs,Math.round((Date.now()-r.startedAt)/1000))}].concat(prog.attempts||[]).slice(0,30);
+ r.newBadges=checkBadges();saveProg();clearAttempt();
+ store.set("last_"+user.uid+"_q:"+r.u.id,{kind:"q",title:r.u.title,log:r.log,score:r.score,total,at:Date.now()});
+ go("result");
+}
+function result(){
+ const r=run,total=r.qs.length,pct=Math.round(r.score/total*100);
+ const msg=pct>=80?"Excellent work. You are ready for the next topic.":pct>=50?"Good effort. Re-read the notes and try again.":"Go back through the notes slowly, then retake the quiz.";
+ if(r.daily){page(`<div class="card"><h2>Daily Challenge</h2><div class="score">${r.score}/${total}</div><p>${r.reward?`+${r.gain} XP earned · 🔥 ${liveStreak()}-day streak.`:"Practice round: no extra XP today."}</p>${r.newBadges.length?`<p>${r.newBadges.map(b=>`${b.i} <b>${esc(b.n)}</b>`).join(" · ")} unlocked!</p>`:""}<div class="row"><button data-go="review" data-arg="run">Review answers</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>`,true);if(pct>=60)confetti();return}
+ const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length,missed=r.log.filter(x=>!x.ok);
+ page(`<div class="card"><h2>Your score</h2><div class="score">${r.score}/${total}</div><p>${pct}%. ${msg}</p>
+ <div class="stats" style="margin:12px 0"><div><b>${total}</b><span class="small">questions</span></div><div><b class="ok-t">${r.score}</b><span class="small">correct</span></div><div><b class="bad-t">${r.wrong}</b><span class="small">incorrect</span></div><div><b>${r.unans}</b><span class="small">unanswered</span></div></div>
+ <p class="small">+${r.gain} XP · Level ${level()} · 🔥 ${liveStreak()}-day streak</p>
+ ${r.newBadges.length?`<p>${r.newBadges.map(b=>`${b.i} <b>${esc(b.n)}</b>`).join(" · ")} unlocked!</p>`:""}
+ <div class="row"><button data-go="review" data-arg="run">Review all answers</button><button class="ghost" data-go="ready" data-arg="${r.u.id}">New quiz</button>${mc?`<button class="ghost" data-go="ready" data-arg="mistakes">Practise mistakes (${mc})</button>`:""}${r.u.id!=="mistakes"?`<button class="ghost" data-go="written" data-arg="${r.u.id}">Written questions</button>`:""}<button class="ghost" data-go="learn">All units</button></div></div>
+ ${missed.length?`<h3>Questions to revisit (${missed.length})</h3>${missed.map(x=>`<div class="card"><h3 style="margin-top:0" class="q">${esc(x.q)}</h3><div class="bad-t">${x.un?"✗ Not answered":"✗ Your answer: "+esc(x.your)}</div><div class="ok-t">✓ Correct answer: ${esc(x.right)}</div><div class="fb">${esc(x.e)}</div></div>`).join("")}`:""}`,true);
+ if(pct>=80)confetti();
+}
+
+/* ---------- Written questions (not timed, auto-marked) ---------- */
+function hit(p,t){let n=0;for(const k of p.k)if(t.includes(k))n++;return n>=(p.n||1)}
+function written(id){
+ const u=UNITS.find(x=>x.id===id);
+ if(!u.written.length){page(`<div class="card"><h2>${esc(u.title)}</h2><p>Written questions for this topic are coming soon.</p><div class="row"><button data-go="topic" data-arg="${u.id}">Back to notes</button></div></div>`,true);return}
+ wrun={u,qs:shuffle(u.written).slice(0,WQ_LEN),i:0,got:0,max:0,log:[]};wq();
+}
+function wq(){
+ const r=wrun,q=r.qs[r.i];
+ page(`<div class="qhead"><span class="small">Written question ${r.i+1} of ${r.qs.length} · not timed</span></div>
+ <div class="card"><h3 style="margin-top:0">${esc(q.q)}</h3>
+ <textarea id="ans" rows="9" placeholder="Write your answer in full sentences…"></textarea>
+ <div class="err" id="err" role="alert"></div><div id="wfb"></div>
+ <div class="row" id="wact"><button id="chk">Check my answer</button><button class="ghost" data-go="topic" data-arg="${r.u.id}">Leave</button></div></div>`,false);
+ $("#chk").onclick=()=>{
+  const raw=$("#ans").value.trim();
+  if(raw.split(/\s+/).filter(Boolean).length<12){$("#err").textContent="Write a fuller answer first (at least a couple of sentences).";return}
+  const t=" "+raw.toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ")+" ";
+  const res=q.points.map(p=>({t:p.t,ok:hit(p,t)})),cap=q.cap||q.points.length,got=Math.min(res.filter(x=>x.ok).length,cap);
+  r.got+=got;r.max+=cap;r.log.push({q:q.q,ans:raw,res,got,cap,model:q.model});
+  const last=r.i===r.qs.length-1;
+  $("#ans").disabled=true;$("#err").textContent="";
+  $("#wfb").innerHTML=`<div class="fb"><b>Score: ${got}/${cap}</b><div style="margin-top:8px">${res.map(x=>`<div class="pt ${x.ok?"y":"n"}">${x.ok?"✓":"✗"} ${esc(x.t)}</div>`).join("")}</div>
+  <p style="margin-bottom:0"><b>Model answer:</b> ${esc(q.model)}</p>
+  <p class="small">The site looks for key terms in your answer, so a correct answer in very different words can lose a mark. Compare it with the model answer.</p></div>`;
+  $("#wact").innerHTML=`<button id="nx">${last?"See my total":"Next question"}</button>`;
+  $("#nx").onclick=()=>{if(last)wfinish();else{r.i++;wq()}};
+ };
+}
+function wfinish(){
+ const r=wrun,s=sc(r.u);
+ prog.scores[r.u.id]=Object.assign({},s,{wbest:Math.max(s.wbest||0,r.got),wtotal:r.max,wOK:!!(s.wOK||(r.max>=10&&r.got/r.max>=.6))});
+ r.gain=r.got*10;prog.xp+=r.gain;prog.writtens++;recordActivity();r.newBadges=checkBadges();saveProg();
+ store.set("last_"+user.uid+"_w:"+r.u.id,{kind:"w",title:r.u.title,log:r.log,score:r.got,total:r.max,at:Date.now()});
+ go("wresult");
+}
+function wresult(){
+ const r=wrun,pct=Math.round(r.got/r.max*100);
+ page(`<div class="card"><h2>Written total</h2><div class="score">${r.got}/${r.max}</div><p>${pct}%. ${pct>=70?"Strong, well-covered answers.":"Study the model answers and try again."}</p>
+ <p class="small">+${r.gain} XP · Level ${level()}</p>${r.newBadges.length?`<p>${r.newBadges.map(b=>`${b.i} <b>${esc(b.n)}</b>`).join(" · ")} unlocked!</p>`:""}
+ <div class="row"><button data-go="review" data-arg="wrun">Review my answers</button><button class="ghost" data-go="written" data-arg="${r.u.id}">New set</button><button class="ghost" data-go="ready" data-arg="${r.u.id}">Take the quiz</button><button class="ghost" data-go="learn">All units</button></div></div>`,true);
+ if(pct>=70)confetti();
+}
+
+/* ---------- Answer sheets ---------- */
+function review(arg){
+ const d=arg==="run"?{kind:"q",title:run.u.title,log:run.log,score:run.score,total:run.qs.length,at:Date.now()}:arg==="wrun"?{kind:"w",title:wrun.u.title,log:wrun.log,score:wrun.got,total:wrun.max,at:Date.now()}:store.get("last_"+user.uid+"_"+arg,null);
+ if(!d){page(`<div class="card"><h2>No answer sheet yet</h2><p>Finish a quiz first.</p><div class="row"><button data-go="learn">Back</button></div></div>`,true);return}
+ const items=d.log.map((x,i)=>d.kind==="q"
+  ?`<div class="card"><div class="small">Question ${i+1}</div><h3 style="margin-top:2px" class="q">${esc(x.q)}</h3><div class="${x.ok?"ok-t":"bad-t"}">${x.un?"✗ Not answered":(x.ok?"✓ Your answer: ":"✗ Your answer: ")+esc(x.your)}</div>${x.ok?"":`<div class="ok-t">✓ Correct answer: ${esc(x.right)}</div>`}<div class="fb">${esc(x.e)}</div></div>`
+  :`<div class="card"><div class="small">Question ${i+1} · ${x.got}/${x.cap}</div><h3 style="margin-top:2px" class="q">${esc(x.q)}</h3><div class="small">Your answer</div><div class="q">${esc(x.ans)}</div><div style="margin-top:8px">${x.res.map(p=>`<div class="pt ${p.ok?"y":"n"}">${p.ok?"✓":"✗"} ${esc(p.t)}</div>`).join("")}</div><div class="fb"><b>Model answer:</b> ${esc(x.model)}</div></div>`).join("");
+ page(`<h2>Answer sheet</h2><div class="card"><b>${esc(d.title)}</b><br><span class="small">${d.kind==="q"?"Quiz":"Written"} · ${d.score}/${d.total} · ${new Date(d.at).toLocaleString()}</span></div>${items}<div class="row"><button class="ghost" data-go="learn">Back to learning</button></div>`,true);
+}
+
+/* ================= Practice hub, flashcards, daily challenge, exam simulator ================= */
+const ALLQ=UNITS.flatMap(u=>u.questions.map(q=>({q,u}))).sort((a,b)=>a.q.h<b.q.h?-1:1);
+function seedRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seededShuffle(arr,seed){const r=seedRng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function downloadFile(name,mime,content){const b=new Blob([content],{type:mime}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const dailyDone=()=>prog.daily&&prog.daily.day===today()&&prog.daily.done;
+
+function practice(){
+ const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length;
+ page(`<h2>Practice</h2><p class="small">Pick how you want to train today.</p><div class="grid">
+ <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 new questions · bonus XP"}</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="exam"><h3 style="margin:0">📝 Exam Simulator</h3><p class="small" style="margin:6px 0 0">Mock exam under exam conditions</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="flash"><h3 style="margin:0">🗂️ Flashcards</h3><p class="small" style="margin:6px 0 0">Flip and revise by topic</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="ready" data-arg="mistakes"><h3 style="margin:0">🎯 Practise my mistakes</h3><p class="small" style="margin:6px 0 0">${mc?mc+" to fix":"Nothing to fix yet"}</p></div></div>`,true);
+}
+
+/* ---------- Flashcards (made from each topic’s questions and answers) ---------- */
+let fcs=null;
+function flash(id){
+ if(!id){
+  page(`<h2>🗂️ Flashcards</h2><p class="small">Tap a card to flip it. Cards come from each topic’s questions and answers.</p>
+  ${UNITS.map(u=>`<div class="card unit"><div><h3>${esc(u.title)}</h3><span class="small">${u.questions.length} cards · ${(prog.fc&&prog.fc[u.id]||[]).length} known</span></div><button data-go="flash" data-arg="${u.id}">Study</button></div>`).join("")}`,true);return}
+ const u=UNITS.find(x=>x.id===id);
+ fcs={u,cards:shuffle(u.questions.map(q=>({h:q.h,f:q.q,b:q.o[q.a],e:q.e}))),i:0,flip:false};fcRender();
+}
+function fcRender(){
+ const s=fcs,c=s.cards[s.i],known=(prog.fc&&prog.fc[s.u.id]||[]).includes(c.h);
+ page(`<div class="qhead"><span class="small">${esc(s.u.title)} · card ${s.i+1} of ${s.cards.length}</span><span class="small">${(prog.fc&&prog.fc[s.u.id]||[]).length} known</span></div>
+ <div class="bar"><i style="width:${(s.i+1)/s.cards.length*100}%"></i></div>
+ <div class="fcard${s.flip?" flip":""}" id="fcard" role="button" tabindex="0" aria-label="Flip card"><div class="face front"><div><div class="small">Question</div><div class="q" style="font-size:1.15rem">${esc(c.f)}</div><div class="small" style="margin-top:12px">Tap to reveal</div></div></div><div class="face back"><div><div class="small">Answer</div><div class="q" style="font-size:1.15rem"><b>${esc(c.b)}</b></div><div class="small" style="margin-top:10px">${esc(c.e)}</div></div></div></div>
+ <div class="row"><button class="ghost" id="fp">← Previous</button><button id="fk" class="${known?"ghost":""}">${known?"✓ Known":"I know this"}</button><button class="ghost" id="fn">Next →</button></div>
+ <div class="row"><button class="ghost sm" data-go="flash">All decks</button></div>`,true);
+ const flip=()=>{s.flip=!s.flip;$("#fcard").classList.toggle("flip",s.flip)};
+ $("#fcard").onclick=flip;
+ $("#fp").onclick=()=>{s.i=(s.i-1+s.cards.length)%s.cards.length;s.flip=false;fcRender()};
+ $("#fn").onclick=()=>{s.i=(s.i+1)%s.cards.length;s.flip=false;fcRender()};
+ $("#fk").onclick=()=>{prog.fc=prog.fc||{};const l=prog.fc[s.u.id]=prog.fc[s.u.id]||[];const k=l.indexOf(c.h);if(k>=0)l.splice(k,1);else l.push(c.h);saveProg();fcRender()};
+}
+
+/* ---------- Daily challenge ---------- */
+function daily(){
+ const d=prog.daily||{};
+ page(`<h2>📅 Daily Challenge</h2>${dailyDone()?`<div class="card" style="border-color:var(--ok)"><b class="ok-t">✅ Completed today: ${d.score}/5</b><p class="small" style="margin:6px 0 0">New questions arrive tomorrow. You can practise today’s set again, but it earns no extra XP.</p></div>`:`<div class="card"><p style="margin:0">Five new questions every day, the same for everyone. Finish them to earn <b>bonus XP</b> and keep your streak alive. The reward can be claimed once a day.</p></div>`}
+ <div class="row"><button id="go">${dailyDone()?"Practise again (no XP)":"Start today’s challenge"}</button><button class="ghost" data-go="practice">Back</button></div>`,true);
+ $("#go").onclick=startDaily;
+}
+function startDaily(){
+ const picks=seededShuffle(ALLQ,"daily"+today()).slice(0,5);
+ run={u:{id:"daily",title:"Daily Challenge"},daily:true,untimed:true,reward:!dailyDone(),qs:picks.map(x=>({q:x.q.q,h:x.q.h,uid:x.u.id,e:x.q.e,opts:seededShuffle(x.q.o.map((t,i)=>({t,c:i===x.q.a})),"o"+today()+x.q.h)})),i:0,score:0,log:[],startedAt:Date.now(),secs:0};
+ go("quiz");
+}
+
+/* ---------- Exam simulator ---------- */
+const EXAMS=[{n:20,mins:30},{n:40,mins:60}];
+let ex=null,exr=null;
+const exKey=()=>"exam_"+user.uid,exLeft=()=>Math.max(0,Math.ceil((ex.deadline-Date.now())/1000));
+const exSave=()=>store.set(exKey(),ex);
+function exam(){
+ const at=store.get(exKey(),null),live=at&&at.deadline>Date.now();
+ page(`<h2>📝 Exam Simulator</h2>${live?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Exam in progress</b><br><span class="small">${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button id="exr">Resume</button></div></div>`:""}
+ <div class="card"><h3 style="margin-top:0">Instructions</h3><ul><li>Questions are mixed from every topic that is ready.</li><li>You do <b>not</b> see answers until you submit.</li><li>You can move between questions, change answers and flag questions to come back to.</li><li>The timer keeps running if you leave. When time is up, the exam submits itself.</li></ul>
+ <div class="row">${EXAMS.filter(e=>e.n<=ALLQ.length).map(e=>`<button data-ex="${e.n}">${e.n} questions · ${e.mins} min</button>`).join("")}</div></div>
+ <div class="row"><button class="ghost" data-go="practice">Back</button></div>`,true);
+ if(live)$("#exr").onclick=()=>{ex=at;go("exq")};
+ $$("[data-ex]").forEach(b=>b.onclick=()=>{const e=EXAMS.find(x=>x.n===+b.dataset.ex);exStart(e)});
+}
+function exStart(e){
+ const qs=shuffle(ALLQ).slice(0,e.n).map(x=>({q:x.q.q,h:x.q.h,uid:x.u.id,e:x.q.e,opts:shuffle(x.q.o.map((t,i)=>({t,c:i===x.q.a})))}));
+ ex={qs,ans:qs.map(()=>-1),flag:qs.map(()=>false),i:0,mins:e.mins,startedAt:Date.now(),deadline:Date.now()+e.mins*60000};exSave();go("exq");
+}
+function exq(){
+ const s=ex,q=s.qs[s.i],answered=s.ans.filter(a=>a>=0).length;
+ page(`<div class="qhead"><span class="small">Question ${s.i+1} of ${s.qs.length} · ${answered} answered</span><span class="timer" id="tmr"></span></div>
+ <div class="card"><h3 style="margin-top:0">${esc(q.q)}</h3>${q.opts.map((o,k)=>`<button class="opt${s.ans[s.i]===k?" sel":""}" data-k="${k}">${esc(o.t)}</button>`).join("")}
+ <div class="row"><button class="ghost sm" id="xp">← Previous</button><button class="ghost sm" id="xf">${s.flag[s.i]?"🚩 Flagged":"⚐ Flag"}</button><button class="ghost sm" id="xn">Next →</button></div></div>
+ <div class="card"><div class="small" style="margin-bottom:6px">Jump to a question (🚩 flagged, filled = answered)</div><div class="pal">${s.qs.map((_,k)=>`<button data-j="${k}" class="${s.ans[k]>=0?"done":""}${s.flag[k]?" fl":""}${k===s.i?" cur":""}">${k+1}</button>`).join("")}</div></div>
+ <div class="row"><button id="xs">Submit exam</button></div><div id="xc"></div>`,false);
+ const tick=()=>{const l=exLeft(),t=$("#tmr");if(t){t.textContent=`⏱ ${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`;t.classList.toggle("low",l<=300)}if(l<=0){clearInterval(timerId);exSubmit()}};
+ tick();timerId=setInterval(tick,1000);
+ $$(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;s.ans[s.i]=s.ans[s.i]===k?-1:k;exSave();exq()});
+ $("#xp").onclick=()=>{s.i=Math.max(0,s.i-1);exSave();exq()};
+ $("#xn").onclick=()=>{s.i=Math.min(s.qs.length-1,s.i+1);exSave();exq()};
+ $("#xf").onclick=()=>{s.flag[s.i]=!s.flag[s.i];exSave();exq()};
+ $$("[data-j]").forEach(b=>b.onclick=()=>{s.i=+b.dataset.j;exSave();exq()});
+ $("#xs").onclick=()=>{const un=s.ans.filter(a=>a<0).length;$("#xc").innerHTML=`<div class="card" style="border-color:var(--gold)"><p>${un?`You have <b>${un}</b> unanswered question${un>1?"s":""}. `:""}Submit your exam now?</p><div class="row"><button id="xy">Yes, submit</button><button class="ghost" id="xno">Keep going</button></div></div>`;$("#xy").onclick=exSubmit;$("#xno").onclick=()=>{$("#xc").innerHTML=""}};
+}
+function exSubmit(){
+ clearInterval(timerId);
+ const s=ex,n=s.qs.length,by={};let correct=0,wrong=0,un=0;const log=[];
+ s.qs.forEach((q,i)=>{const k=s.ans[i],ok=k>=0&&q.opts[k].c;(by[q.uid]=by[q.uid]||{c:0,t:0}).t++;
+  if(k<0)un++;else if(ok){correct++;by[q.uid].c++;delete prog.mistakes[q.h]}else{wrong++;prog.mistakes[q.h]=q.uid}
+  log.push({q:q.q,your:k>=0?q.opts[k].t:"",right:q.opts.find(o=>o.c).t,ok,un:k<0,e:q.e})});
+ const used=Math.min(s.mins*60,Math.round((Date.now()-s.startedAt)/1000)),gain=correct*5;
+ prog.xp+=gain;recordActivity();prog.exams=[{at:Date.now(),n,score:correct,mins:s.mins,used}].concat(prog.exams||[]).slice(0,10);
+ const nb=checkBadges();saveProg();try{localStorage.removeItem(exKey())}catch(e){}
+ exr={n,correct,wrong,un,by,log,used,gain,nb};ex=null;go("exres");
+}
+function exres(){
+ const r=exr,pct=Math.round(r.correct/r.n*100);
+ const rows=Object.keys(r.by).map(id=>{const u=UNITS.find(x=>x.id===id),p=Math.round(r.by[id].c/r.by[id].t*100);return{u,p,c:r.by[id].c,t:r.by[id].t}}).sort((a,b)=>a.p-b.p);
+ const weak=rows.filter(x=>x.p<60);
+ page(`<div class="card"><h2>Exam result</h2><div class="score">${r.correct}/${r.n}</div><p>${pct}% · time used ${Math.floor(r.used/60)} min ${r.used%60} s</p>
+ <div class="stats"><div><b class="ok-t">${r.correct}</b><span class="small">correct</span></div><div><b class="bad-t">${r.wrong}</b><span class="small">incorrect</span></div><div><b>${r.un}</b><span class="small">unanswered</span></div><div><b>+${r.gain}</b><span class="small">XP</span></div></div>
+ ${r.nb.length?`<p>${r.nb.map(b=>`${b.i} <b>${esc(b.n)}</b>`).join(" · ")} unlocked!</p>`:""}</div>
+ <h3>By topic</h3><div class="card">${rows.map(x=>`<div style="margin:8px 0"><b>${esc(x.u.title)}</b> <span class="small">${x.c}/${x.t} · ${x.p}%</span><div class="bar"><i class="${x.p>=75?"ok":x.p>=60?"warn":"bad"}" style="width:${x.p}%"></i></div></div>`).join("")}</div>
+ <h3>What to revise</h3><div class="card">${weak.length?weak.map(x=>`<div style="margin:6px 0">📘 <b>${esc(x.u.title)}</b> (${x.p}%). Re-read the notes, then take a 20-question quiz.</div>`).join(""):"Well done. No topic fell below 60%. Keep practising to stay sharp."}<div class="row"><button data-go="ready" data-arg="mistakes">Practise my mistakes</button><button class="ghost" data-go="exam">New exam</button><button class="ghost" data-go="practice">Practice</button></div></div>
+ ${r.log.filter(x=>!x.ok).length?`<h3>Questions to revisit</h3>${r.log.filter(x=>!x.ok).map(x=>`<div class="card"><h3 style="margin-top:0" class="q">${esc(x.q)}</h3><div class="bad-t">${x.un?"✗ Not answered":"✗ Your answer: "+esc(x.your)}</div><div class="ok-t">✓ Correct answer: ${esc(x.right)}</div><div class="fb">${esc(x.e)}</div></div>`).join("")}`:""}`,true);
+ if(pct>=70)confetti();
+}
+
+/* ================= Progress dashboard ================= */
+function lineChart(vals){
+ if(vals.length<2)return `<p class="small">Take at least two quizzes to see your trend.</p>`;
+ const W=300,H=120,px=i=>20+i*(W-30)/(vals.length-1),py=v=>H-14-v*(H-28)/100;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Quiz scores over time"><g stroke="var(--line)" stroke-width="1"><line x1="20" y1="${py(0)}" x2="${W-10}" y2="${py(0)}"/><line x1="20" y1="${py(50)}" x2="${W-10}" y2="${py(50)}" stroke-dasharray="3 4"/><line x1="20" y1="${py(100)}" x2="${W-10}" y2="${py(100)}" stroke-dasharray="3 4"/></g>
+ <text x="2" y="${py(100)+4}" font-size="9" fill="var(--muted)">100</text><text x="6" y="${py(50)+4}" font-size="9" fill="var(--muted)">50</text><text x="10" y="${py(0)+4}" font-size="9" fill="var(--muted)">0</text>
+ <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${vals.map((v,i)=>px(i)+","+py(v)).join(" ")}"/>${vals.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="3.5" fill="var(--accent)"/>`).join("")}</svg>`;
+}
+function perf(){
+ const at=(prog.attempts||[]).filter(a=>a.id!=="mistakes"),by={};
+ at.forEach(a=>{(by[a.id]=by[a.id]||[]).push(Math.round(a.score/a.total*100))});
+ const stats=UNITS.filter(u=>by[u.id]).map(u=>({u,avg:Math.round(by[u.id].reduce((s,x)=>s+x,0)/by[u.id].length),n:by[u.id].length,last:by[u.id][0]}));
+ const miss={};Object.values(prog.mistakes).forEach(id=>{miss[id]=(miss[id]||0)+1});
+ return{at,stats,miss};
+}
+function progressView(){
+ const {at,stats,miss}=perf(),all=prog.attempts||[],pcts=all.map(a=>Math.round(a.score/a.total*100)),answered=all.reduce((s,a)=>s+(a.answered||0),0);
+ const avg=pcts.length?Math.round(pcts.reduce((s,x)=>s+x,0)/pcts.length):0,best=pcts.length?Math.max(...pcts):0;
+ const recs=[];
+ stats.filter(x=>x.avg<60).sort((a,b)=>a.avg-b.avg).forEach(x=>recs.push(`📘 Revise <b>${esc(x.u.title)}</b>. You average ${x.avg}% over ${x.n} quiz${x.n>1?"zes":""}. Re-read the notes, then try a 20-question quiz.`));
+ Object.keys(miss).sort((a,b)=>miss[b]-miss[a]).slice(0,2).forEach(id=>{const u=UNITS.find(x=>x.id===id);if(u)recs.push(`🎯 You have <b>${miss[id]}</b> saved mistake${miss[id]>1?"s":""} in <b>${esc(u.title)}</b>. Use Practise my mistakes.`)});
+ UNITS.filter(u=>{const s=sc(u);return s.wtotal&&s.wbest/s.wtotal<.5}).slice(0,1).forEach(u=>recs.push(`✍️ Your written answers on <b>${esc(u.title)}</b> scored under 50%. Study the model answers and try again.`));
+ UNITS.filter(u=>!sc(u).total).slice(0,1).forEach(u=>recs.push(`🆕 You have not tried <b>${esc(u.title)}</b> yet. Start with its notes.`));
+ page(`<h2>My progress</h2>${all.length?"":`<div class="card soon">No quizzes yet. Finish a quiz and your dashboard fills in.</div>`}
+ <div class="card stats"><div><b>${prog.quizzes}</b><span class="small">quizzes</span></div><div><b>${answered}</b><span class="small">questions</span></div><div><b>${avg}%</b><span class="small">average</span></div><div><b>${best}%</b><span class="small">best</span></div></div>
+ <h3>Scores over time</h3><div class="card">${lineChart(pcts.slice(0,12).reverse())}<div class="small">Your last ${Math.min(12,pcts.length)} quizzes, oldest to newest.</div></div>
+ <h3>By topic</h3><div class="card">${stats.length?stats.map(x=>`<div style="margin:10px 0"><b>${esc(x.u.title)}</b> <span class="badge">${x.avg>=75?"Strong":x.avg>=60?"Getting there":"Needs work"}</span><div class="small">Average ${x.avg}% · latest ${x.last}% · ${x.n} quiz${x.n>1?"zes":""}</div><div class="bar" style="margin-top:4px"><i class="${x.avg>=75?"ok":x.avg>=60?"warn":"bad"}" style="width:${x.avg}%"></i></div></div>`).join(""):`<p class="small">Topic results appear after your first quiz.</p>`}</div>
+ <h3>Where you slip most</h3><div class="card">${Object.keys(miss).length?Object.keys(miss).sort((a,b)=>miss[b]-miss[a]).map(id=>{const u=UNITS.find(x=>x.id===id);return u?`<div class="unit" style="margin:6px 0"><span>${esc(u.title)}</span><b>${miss[id]} to fix</b></div>`:""}).join(""):`<p class="small">No saved mistakes right now. Nice.</p>`}</div>
+ <h3>Exams</h3><div class="card">${(prog.exams||[]).length?prog.exams.slice(0,5).map(e=>`<div class="unit" style="margin:6px 0"><span>${new Date(e.at).toLocaleDateString()} · ${e.n} questions</span><b>${e.score}/${e.n}</b></div>`).join(""):`<p class="small">No mock exams yet.</p>`}</div>
+ <h3>What to do next</h3><div class="card">${recs.length?recs.slice(0,4).map(r=>`<p style="margin:8px 0">${r}</p>`).join(""):`<p class="small">Take your first quiz and I will suggest what to study next from your results.</p>`}</div>
+ <div class="row"><button data-go="learn">Go to Learn</button><button class="ghost" data-go="profile">Back to profile</button></div>`,true);
+}
+
+/* ================= Study planner and calendar (.ics) ================= */
+const PL=()=>{const p=prog.plan=prog.plan||{};p.tasks=p.tasks||[];p.exams=p.exams||[];p.goals=p.goals||[];return p};
+const pad2=n=>String(n).padStart(2,"0"),rid=()=>Math.random().toString(36).slice(2,10);
+const icsEsc=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+function icsEvent(it,kind,remind){
+ const d=it.due||it.date,next=dayStr(new Date(new Date(d+"T00:00:00").getTime()+864e5)),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ return ["BEGIN:VEVENT",`UID:${kind}-${it.id}@letslearn`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${d.replace(/-/g,"")}`,`DTEND;VALUE=DATE:${next.replace(/-/g,"")}`,`SUMMARY:${icsEsc((kind==="exam"?"Exam: ":"Study: ")+it.t)}`,`DESCRIPTION:${icsEsc(it.topic?"Topic: "+it.topic:"LET’S LEARN study plan")}`,...(remind?["BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Reminder","END:VALARM"]:[]),"END:VEVENT"];
+}
+const icsFile=evs=>["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LETS LEARN//Planner//EN","CALSCALE:GREGORIAN",...evs.flat(),"END:VCALENDAR"].join("\r\n");
+let calY=null,calM=0,calSel="";
+function planner(){
+ const p=PL(),now=new Date();
+ if(calY===null){calY=now.getFullYear();calM=now.getMonth();calSel=today()}
+ const items=ds=>[...p.tasks.filter(t=>t.due===ds).map(t=>({k:"task",it:t})),...p.exams.filter(e=>e.date===ds).map(e=>({k:"exam",it:e}))];
+ const first=new Date(calY,calM,1),lead=first.getDay(),dim=new Date(calY,calM+1,0).getDate(),done=p.tasks.filter(t=>t.done).length;
+ const cells=[];for(let i=0;i<lead;i++)cells.push("<span></span>");
+ for(let d=1;d<=dim;d++){const ds=`${calY}-${pad2(calM+1)}-${pad2(d)}`,n=items(ds).length;cells.push(`<button data-day="${ds}" class="cd${ds===today()?" td":""}${ds===calSel?" sel":""}">${d}${n?`<i></i>`:""}</button>`)}
+ const sel=items(calSel);
+ const unitOpts=`<option value="">No topic</option>`+UNITS.map(u=>`<option>${esc(u.title)}</option>`).join("");
+ page(`<h2>🗓️ Study planner</h2>
+ <div class="card"><div class="unit"><button class="ghost sm" id="pm">‹</button><b>${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="ghost sm" id="nm">›</button></div>
+ <div class="cal"><small>S</small><small>M</small><small>T</small><small>W</small><small>T</small><small>F</small><small>S</small>${cells.join("")}</div>
+ <h3 style="margin-top:12px">${new Date(calSel+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</h3>
+ ${sel.length?sel.map(x=>`<div class="unit" style="margin:6px 0"><span>${x.k==="exam"?"📝":"✅"} ${esc(x.it.t)}</span><button class="ghost sm" data-ics="${x.k}:${x.it.id}">📅 Add to calendar</button></div>`).join(""):`<p class="small">Nothing planned for this day.</p>`}</div>
+ <h3>Study tasks <span class="small">${done} of ${p.tasks.length} done</span></h3>
+ <div class="card"><div class="bar" style="margin-bottom:10px"><i style="width:${p.tasks.length?Math.round(done/p.tasks.length*100):0}%"></i></div>
+ ${p.tasks.slice().sort((a,b)=>(a.done-b.done)||String(a.due).localeCompare(String(b.due))).map(t=>`<div class="unit" style="margin:8px 0"><label style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" data-t="${t.id}" ${t.done?"checked":""} style="width:auto"><span style="${t.done?"text-decoration:line-through;opacity:.6":""}">${esc(t.t)}<br><span class="small">${esc(t.topic||"")}${t.topic&&t.due?" · ":""}${t.due?"due "+esc(t.due):""}</span></span></label><button class="ghost sm" data-dt="${t.id}" aria-label="Delete task">✕</button></div>`).join("")||`<p class="small">No tasks yet.</p>`}
+ <form id="tf" novalidate><label for="tt">New task</label><input type="text" id="tt" maxlength="80" placeholder="e.g. Revise Unit 1 notes"><div class="two"><div><label for="ttp">Topic</label><select id="ttp">${unitOpts}</select></div><div><label for="td">Due date</label><input type="date" id="td"></div></div><div class="err" id="te"></div><button type="submit">Add task</button></form></div>
+ <h3>Exams</h3><div class="card">${p.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="unit" style="margin:8px 0"><span>📝 ${esc(e.t)}<br><span class="small">${esc(e.date)}</span></span><button class="ghost sm" data-de="${e.id}" aria-label="Delete exam">✕</button></div>`).join("")||`<p class="small">No exams added.</p>`}
+ <form id="ef" novalidate><div class="two"><div><label for="et">Exam</label><input type="text" id="et" maxlength="80" placeholder="e.g. POLI 111 mid-sem"></div><div><label for="ed">Date</label><input type="date" id="ed"></div></div><div class="err" id="ee"></div><button type="submit">Add exam</button></form></div>
+ <h3>Goals</h3><div class="card">${p.goals.map((g,i)=>`<div class="unit" style="margin:6px 0"><span>🎯 ${esc(g)}</span><button class="ghost sm" data-dg="${i}" aria-label="Delete goal">✕</button></div>`).join("")||`<p class="small">Set a goal, like “Score 80% on every quiz this month”.</p>`}
+ <form id="gf2" novalidate><label for="gt">New goal</label><input type="text" id="gt" maxlength="100"><button type="submit" style="margin-top:10px">Add goal</button></form></div>
+ <h3>Calendar file</h3><div class="card"><p class="small" style="margin-top:0">Download a calendar file and open it to add your plan to Apple Calendar, Google Calendar or Outlook. Re-importing updates the same events instead of copying them.</p>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="rm" style="width:auto"> Include a reminder one day before</label><div class="row"><button id="xall">Download all upcoming (.ics)</button></div></div>`,true);
+ const save=()=>{saveProg();planner()};
+ $("#pm").onclick=()=>{calM--;if(calM<0){calM=11;calY--}planner()};$("#nm").onclick=()=>{calM++;if(calM>11){calM=0;calY++}planner()};
+ $$("[data-day]").forEach(b=>b.onclick=()=>{calSel=b.dataset.day;planner()});
+ $$("[data-t]").forEach(b=>b.onchange=()=>{const t=p.tasks.find(x=>x.id===b.dataset.t);if(t){t.done=b.checked;save()}});
+ $$("[data-dt]").forEach(b=>b.onclick=()=>{p.tasks=p.tasks.filter(x=>x.id!==b.dataset.dt);save()});
+ $$("[data-de]").forEach(b=>b.onclick=()=>{p.exams=p.exams.filter(x=>x.id!==b.dataset.de);save()});
+ $$("[data-dg]").forEach(b=>b.onclick=()=>{p.goals.splice(+b.dataset.dg,1);save()});
+ $$("[data-ics]").forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.ics.split(":"),it=(k==="exam"?p.exams:p.tasks).find(x=>x.id===id);if(it)downloadFile((k==="exam"?"exam-":"task-")+id+".ics","text/calendar",icsFile([icsEvent(it,k,$("#rm").checked)]))});
+ $("#xall").onclick=()=>{const t=dayStr(new Date()),evs=[...p.tasks.filter(x=>x.due&&x.due>=t&&!x.done).map(x=>icsEvent(x,"task",$("#rm").checked)),...p.exams.filter(x=>x.date>=t).map(x=>icsEvent(x,"exam",$("#rm").checked))];if(!evs.length){toast("Nothing upcoming to export yet.");return}downloadFile("lets-learn-plan.ics","text/calendar",icsFile(evs))};
+ $("#tf").addEventListener("submit",e=>{e.preventDefault();const t=$("#tt").value.trim(),d=$("#td").value;if(t.length<3){$("#te").textContent="Give the task a short name.";return}p.tasks.push({id:rid(),t,topic:$("#ttp").value,due:d||"",done:false});if(d){calSel=d;const dd=new Date(d+"T00:00:00");calY=dd.getFullYear();calM=dd.getMonth()}save()});
+ $("#ef").addEventListener("submit",e=>{e.preventDefault();const t=$("#et").value.trim(),d=$("#ed").value;if(t.length<3||!d){$("#ee").textContent="Enter the exam name and its date.";return}p.exams.push({id:rid(),t,date:d});calSel=d;const dd=new Date(d+"T00:00:00");calY=dd.getFullYear();calM=dd.getMonth();save()});
+ $("#gf2").addEventListener("submit",e=>{e.preventDefault();const g=$("#gt").value.trim();if(g.length<3)return;p.goals.push(g);save()});
+}
+
+/* ================= Study materials (our own notes only) ================= */
+const notesDoc=u=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(u.title)} · LET’S LEARN</title><style>body{font:16px/1.6 Georgia,serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#14213d}h1,h2,h3{line-height:1.25}li{margin:.3em 0}</style></head><body><h1>${esc(u.title)}</h1><p><i>LET’S LEARN revision notes. Source: ${esc(u.source)}.</i></p>${u.notes}<hr><p><small>A study aid made by LET’S LEARN. It summarises the material and does not replace your lectures or textbooks.</small></p></body></html>`;
+const csvCell=s=>'"'+String(s).replace(/"/g,'""')+'"';
+function materials(){
+ page(`<h2>📚 Study materials</h2><p class="small">Revision notes and flashcards you can save to your phone. These are LET’S LEARN’s own summaries. Lecture slides and textbook pages are not shared here.</p>
+ ${UNITS.map(u=>`<div class="card"><h3 style="margin-top:0">${esc(u.title)}</h3><div class="row" style="margin-top:8px"><button class="sm" data-dn="${u.id}">⬇ Notes (.html)</button><button class="ghost sm" data-dc="${u.id}">⬇ Flashcards (.csv)</button></div></div>`).join("")}
+ ${SYLLABUS.filter(s=>!s.topics).map(s=>`<div class="card soon" style="padding:12px 16px">Unit ${s.no}: ${esc(s.t)} <span class="small">· being prepared</span></div>`).join("")}
+ <div class="card soon">🤖 <b>Ask the Tutor</b> <span class="small">· coming later. It needs a secure server, so it is not part of this version.</span></div>
+ <div class="row"><button class="ghost" data-go="learn">Back to Learn</button></div>`,true);
+ $$("[data-dn]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.dn);downloadFile(u.id+"-notes.html","text/html",notesDoc(u))});
+ $$("[data-dc]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.dc);downloadFile(u.id+"-flashcards.csv","text/csv",["Front,Back"].concat(u.questions.map(q=>csvCell(q.q)+","+csvCell(q.o[q.a]+" — "+q.e))).join("\n"))});
+}
+
+/* ================= Certificates (earned by meeting stated requirements) ================= */
+function drawCert(c,d){
+ c.width=1200;c.height=850;const x=c.getContext("2d");
+ x.fillStyle="#fffdf6";x.fillRect(0,0,1200,850);x.strokeStyle="#1f6f5c";x.lineWidth=14;x.strokeRect(30,30,1140,790);x.strokeStyle="#b98a1e";x.lineWidth=3;x.strokeRect(58,58,1084,734);
+ x.fillStyle="#14213d";x.textAlign="center";
+ x.font="bold 30px Georgia";x.fillText("LET’S LEARN",600,140);
+ x.font="bold 64px Georgia";x.fillText("Certificate of Completion",600,250);
+ x.font="26px Georgia";x.fillText("This certifies that",600,330);
+ x.font="bold 56px Georgia";x.fillStyle="#1f6f5c";x.fillText(d.name,600,415);
+ x.fillStyle="#14213d";x.font="26px Georgia";x.fillText("has met the quiz and written-answer requirements for",600,490);
+ x.font="bold 40px Georgia";x.fillText(d.unit,600,560);
+ x.font="22px Georgia";x.fillText("Political Science · "+d.date,600,625);
+ x.font="18px Georgia";x.fillStyle="#55627a";x.fillText("Certificate ID: "+d.id,600,720);
+ x.fillText("Issued by LET’S LEARN for completing platform requirements. It is not an academic qualification.",600,752);
+}
+function saveCert(u,rec){
+ const c=document.createElement("canvas");drawCert(c,{name:rec.name,unit:u.title,date:rec.date,id:rec.id});
+ c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="certificate-"+u.id+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},"image/png");
+}
+function certs(){
+ prog.cert=prog.cert||{};
+ page(`<h2>🎓 Certificates</h2><div class="card"><p style="margin:0">Earn a unit certificate by meeting <b>both</b> requirements:</p><ul style="margin:8px 0 0"><li>Score <b>70% or more</b> on a 20 or 30 question quiz.</li><li>Score <b>60% or more</b> on a set of written questions.</li></ul><p class="small" style="margin-bottom:0">XP, streaks and time spent do not count. Certificates show completion on LET’S LEARN and are not an academic qualification.</p></div>
+ ${UNITS.map(u=>{const s=sc(u),c=prog.cert[u.id];return `<div class="card"><h3 style="margin-top:0">${esc(u.title)}</h3><div class="${s.qOK?"ok-t":"small"}">${s.qOK?"✓":"○"} Quiz requirement</div><div class="${s.wOK?"ok-t":"small"}">${s.wOK?"✓":"○"} Written requirement</div><div class="row">${c?`<button data-cd="${u.id}">⬇ Download certificate</button>`:s.qOK&&s.wOK?`<button data-cg="${u.id}">🎉 Get my certificate</button>`:`<button class="ghost" data-go="topic" data-arg="${u.id}">Work on this unit</button>`}</div></div>`}).join("")}`,true);
+ $$("[data-cg]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.cg),rec={id:"LL-"+rid().toUpperCase(),date:new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}),name:fullName()};prog.cert[u.id]=rec;saveProg();saveCert(u,rec);confetti();certs()});
+ $$("[data-cd]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.cd);saveCert(u,prog.cert[u.id])});
+}
+
+/* ================= Leaderboard ================= */
+let lbTab="xp";
+async function leaderboard(arg){
+ if(arg==="xp"||arg==="streak")lbTab=arg;
+ page(`<h2>Leaderboard</h2><p class="small">Top learners. Earn XP from quizzes and written answers, and keep your daily streak alive. This is a friendly ranking: scores are reported by each student’s own device, so it is not tamper-proof.</p>
+ <div class="row" style="margin:0 0 12px"><button class="sm ${lbTab==="xp"?"":"ghost"}" data-go="leaderboard" data-arg="xp">⭐ XP</button><button class="sm ${lbTab==="streak"?"":"ghost"}" data-go="leaderboard" data-arg="streak">🔥 Streaks</button></div>
+ ${prog.lbOff?`<div class="card soon">You are hidden from the leaderboard. Turn it back on in Profile.</div>`:""}<div id="lb"><p class="small">Loading…</p></div>`,true);
+ try{
+  const s=await getDocs(query(collection(db,"leaderboard"),orderBy(lbTab,"desc"),limit(20)));
+  const rows=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+  const box=$("#lb");if(!box)return;
+  box.innerHTML=rows.length?rows.map((x,i)=>`<div class="card unit" style="${x.id===user.uid?"border-color:var(--gold)":""}"><div style="display:flex;gap:12px;align-items:center"><b style="width:2rem;text-align:center">${["🥇","🥈","🥉"][i]||i+1}</b>${avatar(x.name,x.id,42)}<div><b>${esc(x.name||"")}</b>${x.id===user.uid?" (you)":""}<br><span class="small">@${esc(x.username||"")} · Level ${x.level||1}</span></div></div><b>${lbTab==="xp"?(x.xp||0)+" XP":"🔥 "+(x.streak||0)}</b></div>`).join(""):`<div class="card soon">No one is on the board yet. Finish a quiz to be the first!</div>`;
+ hydrateAvatars();
+ }catch(e){const box=$("#lb");if(box)box.innerHTML=`<div class="card soon">The leaderboard is not available right now. Please try again later.</div>`}
+}
+
+/* ================= Community ================= */
+const TOPIC_OPTS=()=>`<option>General</option>`+UNITS.map(u=>`<option>${esc(u.title)}</option>`).join("");
+const ago=ts=>{try{const d=ts.toDate?ts.toDate():new Date(ts),s=(Date.now()-d)/1000;return s<60?"just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" d ago"}catch(e){return ""}};
+const who=()=>({uid:user.uid,name:profile.first+" "+(profile.last||"").charAt(0)+".",username:profile.username});
+const num=x=>Number.isFinite(x)?x:0;
+let cmF="new",cmT="All",cmQ="",cmList=[];const LIKED={};
+function community(){
+ page(`<h2>Community</h2><p class="small">Ask a question or help a classmate. Be kind and keep it about studying.</p>
+ <div class="card"><label for="qt">Ask a question</label><textarea id="qt" rows="3" maxlength="500" placeholder="What are you stuck on?"></textarea><label for="qu">Topic</label><select id="qu">${TOPIC_OPTS()}</select><div class="err" id="err" role="alert"></div><div class="row"><button id="qp">Post question</button></div></div>
+ <div class="row" style="margin:0 0 10px">${[["new","🆕 New"],["likes","♥ Most liked"],["views","👁 Most viewed"]].map(([k,l])=>`<button class="sm ${cmF===k?"":"ghost"}" data-cf="${k}">${l}</button>`).join("")}<button class="ghost sm" data-go="leaderboard">🏆 Leaderboard</button></div>
+ <div class="two"><div><input type="text" id="cs" placeholder="Search discussions" value="${esc(cmQ)}" aria-label="Search discussions"></div><div><select id="ct" aria-label="Filter by topic"><option>All</option>${TOPIC_OPTS()}</select></div></div>
+ <div id="ql" style="margin-top:12px"><p class="small">Loading…</p></div>`,true);
+ $("#ct").value=cmT;
+ $("#qp").onclick=async()=>{
+  const text=$("#qt").value.trim();
+  if(text.length<8){$("#err").textContent="Write your question in a little more detail.";return}
+  $("#qp").disabled=true;
+  try{await addDoc(collection(db,"questions"),Object.assign({text,topic:$("#qu").value,views:0,likes:0,createdAt:serverTimestamp()},who()));$("#qt").value="";$("#err").textContent="";toast("✅ Question posted");loadQs()}
+  catch(e){$("#err").textContent="Could not post right now. Try again later."}
+  $("#qp").disabled=false;
+ };
+ $$("[data-cf]").forEach(b=>b.onclick=()=>{cmF=b.dataset.cf;community()});
+ $("#cs").oninput=()=>{cmQ=$("#cs").value;renderQs()};
+ $("#ct").onchange=()=>{cmT=$("#ct").value;renderQs()};
+ loadQs();
+}
+async function loadQs(){
+ const box=$("#ql");if(!box)return;
+ const f={new:"createdAt",likes:"likes",views:"views"}[cmF];
+ try{
+  const s=await getDocs(query(collection(db,"questions"),orderBy(f,"desc"),limit(100)));
+  cmList=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderQs();
+ }catch(e){box.innerHTML=`<div class="card soon">The community is not available right now. Please try again later.</div>`}
+}
+function renderQs(){
+ const box=$("#ql");if(!box)return;
+ const q=cmQ.trim().toLowerCase(),rows=cmList.filter(x=>(cmT==="All"||x.topic===cmT)&&(!q||String(x.text).toLowerCase().includes(q)));
+ box.innerHTML=rows.length?rows.map(x=>`<div class="card tilt" role="button" tabindex="0" data-go="thread" data-arg="${x.id}"><div style="display:flex;gap:12px">${avatar(x.name,x.uid,38)}<div style="min-width:0;flex:1"><div class="q">${esc(x.text)}</div><div class="small" style="margin-top:6px"><span class="badge">${esc(x.topic||"General")}</span>${esc(x.name||"")} · @${esc(x.username||"")} · ${ago(x.createdAt)}</div><div class="small" style="margin-top:6px">👁 ${num(x.views)} · <button class="link" data-like="${x.id}" aria-label="Like or unlike">${LIKED[x.id]?"♥":"♡"} ${num(x.likes)}</button></div></div></div></div>`).join(""):`<div class="card soon">${cmQ||cmT!=="All"?"No discussions match your search.":cmF==="new"?"No questions yet. Be the first to ask!":"Nothing here yet. Posts show up here once they get views or likes."}</div>`;
+ hydrateAvatars();
+}
+async function toggleLike(id){
+ const qref=doc(db,"questions",id),lref=doc(db,"questions",id,"likers",user.uid);
+ try{
+  const had=(await getDoc(lref)).exists(),b=writeBatch(db);
+  if(had){b.delete(lref);b.update(qref,{likes:increment(-1)})}else{b.set(lref,{at:serverTimestamp()});b.update(qref,{likes:increment(1)})}
+  await b.commit();LIKED[id]=!had;
+  const row=cmList.find(x=>x.id===id);if(row)row.likes=num(row.likes)+(had?-1:1);
+  if(cur==="thread")thread(id);else if(cur==="community")renderQs();
+ }catch(e){toast("Could not update the like right now.")}
+}
+async function report(qid,aid){try{await addDoc(collection(db,"reports"),{qid,aid:aid||"",by:user.uid,at:serverTimestamp()});toast("🚩 Thanks. We will review it.")}catch(e){toast("Could not send the report.")}}
+async function thread(id){
+ page(`<div id="th"><p class="small">Loading…</p></div>`,true);
+ try{
+  const qref=doc(db,"questions",id),qd=await getDoc(qref);
+  if(!qd.exists()){$("#th").innerHTML=`<div class="card"><p>This question is no longer there.</p><div class="row"><button data-go="community">Back</button></div></div>`;return}
+  const q=qd.data();let views=num(q.views),liked=false;
+  try{const vref=doc(db,"questions",id,"viewers",user.uid);if(!(await getDoc(vref)).exists()){const b=writeBatch(db);b.set(vref,{at:serverTimestamp()});b.update(qref,{views:increment(1)});await b.commit();views++}}catch(e){}
+  try{liked=(await getDoc(doc(db,"questions",id,"likers",user.uid))).exists();LIKED[id]=liked}catch(e){}
+  const as=await getDocs(query(collection(db,"questions",id,"answers"),orderBy("createdAt","asc"),limit(100)));
+  $("#th").innerHTML=`<div class="card"><div style="display:flex;gap:12px">${avatar(q.name,q.uid,38)}<div style="min-width:0"><div class="q">${esc(q.text)}</div><div class="small" style="margin-top:6px"><span class="badge">${esc(q.topic||"General")}</span>${esc(q.name||"")} · @${esc(q.username||"")} · ${ago(q.createdAt)}</div><div class="small" style="margin-top:6px">👁 ${views} views</div></div></div>
+  <div class="row"><button class="ghost sm" data-like="${id}">${liked?"♥ Liked":"♡ Like"} (${num(q.likes)+(liked&&!q.likes?0:0)})</button><button class="ghost sm" data-rep="">Report</button>${q.uid===user.uid?`<button class="ghost sm" id="dq">Delete</button>`:""}</div></div>
+  <h3>Answers (${as.size})</h3>
+  ${as.docs.map(d=>{const a=d.data();return `<div class="card"><div style="display:flex;gap:12px">${avatar(a.name,a.uid,34)}<div style="min-width:0"><div class="q">${esc(a.text)}</div><div class="small" style="margin-top:6px">${esc(a.name||"")} · @${esc(a.username||"")} · ${ago(a.createdAt)}</div></div></div><div class="row"><button class="ghost sm" data-rep="${d.id}">Report</button>${a.uid===user.uid?`<button class="ghost sm" data-del="${d.id}">Delete</button>`:""}</div></div>`}).join("")||`<div class="card soon">No answers yet. Can you help?</div>`}
+  <div class="card"><label for="at">Your answer</label><textarea id="at" rows="3" maxlength="500" placeholder="Share what you know…"></textarea><div class="err" id="err" role="alert"></div><div class="row"><button id="ap">Post answer</button><button class="ghost" data-go="community">Back</button></div></div>`;
+  hydrateAvatars();
+  $$("[data-rep]").forEach(b=>b.onclick=()=>report(id,b.dataset.rep));
+  $$("[data-del]").forEach(b=>b.onclick=async()=>{try{await deleteDoc(doc(db,"questions",id,"answers",b.dataset.del));thread(id)}catch(e){toast("Could not delete.")}});
+  const dq=$("#dq");if(dq)dq.onclick=async()=>{try{await deleteDoc(doc(db,"questions",id));go("community")}catch(e){toast("Could not delete.")}};
+  $("#ap").onclick=async()=>{
+   const text=$("#at").value.trim();if(text.length<4){$("#err").textContent="Write your answer first.";return}
+   $("#ap").disabled=true;
+   try{await addDoc(collection(db,"questions",id,"answers"),Object.assign({text,createdAt:serverTimestamp()},who()));prog.posts++;checkBadges();saveProg();thread(id)}
+   catch(e){$("#err").textContent="Could not post right now.";$("#ap").disabled=false}
+  };
+ }catch(e){$("#th").innerHTML=`<div class="card soon">The community is not available right now. Please try again later.</div>`}
+}
+
+/* ================= Profile ================= */
+const helpForm=(id,title,intro,extra)=>`<div class="card" id="${id}c"><h3 style="margin-top:0">${title}</h3><p class="small">${intro}</p><form id="${id}" novalidate>${extra}<label>Message</label><textarea rows="4" maxlength="1000"></textarea><div class="err" role="alert"></div><button type="submit">Send</button></form></div>`;
+function bindHelp(id,kind){
+ const f=$("#"+id);
+ f.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const msg=f.querySelector("textarea").value.trim(),sel=f.querySelector("select"),type=sel?sel.value:"",err=f.querySelector(".err"),btn=f.querySelector("button");
+  if(msg.length<10){err.textContent="Please write a little more (at least 10 characters).";return}
+  btn.disabled=true;btn.textContent="Sending…";
+  const label=kind==="support"?"Support request":"Suggestion";
+  const body=`From: ${fullName()} (@${profile.username})\nEmail: ${user.email}\n${type?"Type: "+type+"\n":""}\n${msg}`;
+  const ok=await sendMail(SUPPORT_EMAIL,`[LET’S LEARN] ${label}${type?" - "+type:""}`,body,user.email);
+  if(ok)await sendMail(user.email,"We received your message – LET’S LEARN",`Hello ${firstName()},\n\nThank you for contacting LET’S LEARN. We have received your ${kind==="support"?"support request":"suggestion"} and our team will respond within 24 to 48 hours.\n\nA copy of your message:\n"${msg}"\n\nKind regards,\nLET’S LEARN Support Team\n${SUPPORT_EMAIL}`,SUPPORT_EMAIL);
+  else location.href=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("[LET’S LEARN] "+label)}&body=${encodeURIComponent(body)}`;
+  $("#"+id+"c").innerHTML=`<h3 style="margin-top:0">✅ Thank you, ${esc(firstName())}!</h3><p>${ok?`We received your message and will respond within <b>24 to 48 hours</b>. A confirmation email is on its way to ${esc(user.email)}.`:`Your email app opened with your message ready. Press send, and we will respond within <b>24 to 48 hours</b>.`}</p>`;
+ });
+}
+function profileView(){
+ const pw=user.providerData.some(p=>p.providerId==="password"),nb=Object.keys(prog.badges).length,done=UNITS.filter(u=>sc(u).total).length;
+ const ini=((profile.first||"?")[0]+((profile.last||"")[0]||"")).toUpperCase();
+ const since=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString(undefined,{month:"long",year:"numeric"}):"";
+ page(`<div class="card"><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap">${avatar(fullName(),user.uid,64)}<div><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div></div>
+ <div class="card"><h3 style="margin-top:0">Profile picture</h3><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap"><div style="flex:none">${avatar(fullName(),user.uid,64)}</div><div><input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden><div class="row" style="margin:0"><button class="ghost sm" id="pc">${AVC[user.uid]?"Change picture":"Choose picture"}</button>${AVC[user.uid]?`<button class="ghost sm" id="pr">Remove</button>`:""}</div><div class="small" style="margin-top:6px">Optional. JPG, PNG or WebP up to 5 MB. We shrink it for you. Without one, your initials are shown.</div></div></div><div id="pv"></div></div>
+ <div class="grid" style="margin-bottom:14px"><div class="card tilt" role="button" tabindex="0" data-go="progress" style="margin:0"><b>📈 My progress</b><div class="small">Charts and what to study next</div></div><div class="card tilt" role="button" tabindex="0" data-go="planner" style="margin:0"><b>🗓️ Study planner</b><div class="small">Tasks, exams, calendar</div></div><div class="card tilt" role="button" tabindex="0" data-go="certs" style="margin:0"><b>🎓 Certificates</b><div class="small">Earn them by completing units</div></div><div class="card tilt" role="button" tabindex="0" data-go="leaderboard" style="margin:0"><b>🏆 Leaderboard</b><div class="small">Friendly ranking</div></div></div>
+ <div class="card stats"><div><b>🔥 ${liveStreak()}</b><span class="small">streak</span></div><div><b>Lv ${level()}</b><span class="small">${prog.xp} XP</span></div><div><b>${prog.quizzes}</b><span class="small">quizzes</span></div><div><b>${nb}/${BADGES.length}</b><span class="small">badges</span></div></div>
+ <h3>My progress</h3><div class="card"><div class="small">Overall: ${done} of ${TOTAL_ITEMS} units and topics attempted</div><div class="bar" style="margin:6px 0 14px"><i style="width:${Math.round(done/TOTAL_ITEMS*100)}%"></i></div>
+ ${UNITS.map(u=>{const s=sc(u);return `<div style="margin:10px 0"><b>${esc(u.title)}</b><div class="small">Quiz ${s.total?`${s.best}/${s.total}`:"not tried"} · Written ${s.wtotal?`${s.wbest}/${s.wtotal}`:"not tried"}</div><div class="bar" style="margin-top:4px"><i style="width:${s.total?Math.round(s.best/s.total*100):0}%"></i></div></div>`}).join("")}</div>
+ ${(prog.attempts||[]).length?`<h3>Recent quizzes</h3><div class="card">${prog.attempts.slice(0,5).map(a=>`<div class="unit" style="margin:6px 0"><span>${esc(a.t)}<br><span class="small">${new Date(a.at).toLocaleDateString()} · ${a.answered}/${a.total} answered</span></span><b>${a.score}/${a.total}</b></div>`).join("")}</div>`:""}
+ <h3>Badges</h3><div class="bgrid">${BADGES.map(b=>`<div class="bd ${prog.badges[b.id]?"":"lock"}"><i>${b.i}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`).join("")}</div>
+ <h3>Appearance</h3><div class="card"><div class="unit"><span>Theme</span><div class="row" style="margin:0"><button class="ghost sm" data-theme-set="auto">Match my device</button>${themeSeg()}</div></div><p class="small" style="margin:8px 0 0">☀ light · ◐ dark. “Match my device” follows your phone’s setting.</p></div>
+ <div class="card"><label style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="lbt" ${prog.lbOff?"":"checked"} style="width:auto"> Show me on the leaderboard</label><p class="small" style="margin:6px 0 0">Shows your first name, last initial, username, level and XP to other students.</p></div>
+ <h3>Account</h3><div class="card"><form id="nf" novalidate><div class="two"><div><label for="e1">First name</label><input type="text" id="e1" value="${esc(profile.first||"")}"></div><div><label for="e2">Middle name</label><input type="text" id="e2" value="${esc(profile.middle||"")}"></div></div><label for="e3">Last name</label><input type="text" id="e3" value="${esc(profile.last||"")}">${uniHTML(profile.university||"")}<div class="err" id="er1" role="alert"></div><button type="submit">Save details</button></form></div>
+ ${pw?`<div class="card"><form id="pf" novalidate><label for="cp">Current password</label><input type="password" id="cp" autocomplete="current-password"><label for="np">New password</label><input type="password" id="np" autocomplete="new-password"><div class="err" id="er2" role="alert"></div><button type="submit">Change password</button></form></div>`:`<div class="card small">You signed in with Google, so your password is managed in your Google account.</div>`}
+ <h3>Help and feedback</h3>
+ ${helpForm("sf","Support","Something not working? Tell us and we will reply within 24 to 48 hours.","")}
+ ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
+ <div class="row"><button class="ghost" id="out">Sign out</button></div>`,true);
+ $("#nf").addEventListener("submit",async e=>{
+  e.preventDefault();const f=$("#e1").value.trim(),m=$("#e2").value.trim(),l=$("#e3").value.trim();
+  if(!f||!l){$("#er1").textContent="First and last name are needed.";return}
+  const uv=readUni();if(uv.err){$("#er1").textContent=uv.err;return}
+  await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));
+  try{await updateProfile(auth.currentUser,{displayName:f+" "+l})}catch(x){}
+  toast("✅ Details saved");profileView();
+ });
+ if(pw)$("#pf").addEventListener("submit",async e=>{
+  e.preventDefault();const c=$("#cp").value,n=$("#np").value,er=$("#er2");
+  if(!c||n.length<6){er.textContent="Enter your current password and a new one of at least 6 characters.";return}
+  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,n);er.textContent="";$("#cp").value="";$("#np").value="";toast("🔒 Password updated")}catch(x){er.textContent=fbMsg(x)}
+ });
+ bindUni();bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
+ $("#lbt").onchange=()=>{prog.lbOff=!$("#lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
+}
+
+function bindPic(){
+ const inp=$("#pf"),prev=$("#pv");
+ $("#pc").onclick=()=>inp.click();
+ const rm=$("#pr");if(rm)rm.onclick=async()=>{try{await deleteDoc(doc(db,"avatars",user.uid))}catch(e){}AVC[user.uid]=null;toast("Picture removed. Your initials are back.");profileView()};
+ inp.onchange=()=>{
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){prev.innerHTML=`<div class="err">Choose a JPG, PNG or WebP picture.</div>`;return}
+  if(f.size>5*1024*1024){prev.innerHTML=`<div class="err">That picture is over 5 MB. Choose a smaller one.</div>`;return}
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{
+   const c=document.createElement("canvas");c.width=c.height=160;const x=c.getContext("2d"),s=Math.min(img.width,img.height);
+   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(url);
+   const data=c.toDataURL("image/jpeg",.82);
+   prev.innerHTML=`<div class="unit" style="justify-content:flex-start;margin-top:10px"><img src="${data}" alt="Preview" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><div class="row" style="margin:0"><button id="ps" class="sm">Save picture</button><button id="pcx" class="ghost sm">Cancel</button></div></div>`;
+   $("#pcx").onclick=()=>{prev.innerHTML="";inp.value=""};
+   $("#ps").onclick=async()=>{try{await setDoc(doc(db,"avatars",user.uid),{photo:data,updatedAt:serverTimestamp()});AVC[user.uid]=data;toast("✅ Picture saved");profileView()}catch(e){prev.innerHTML=`<div class="err">Could not save the picture right now. Try again later.</div>`}};
+  };
+  img.onerror=()=>{prev.innerHTML=`<div class="err">That file could not be read as a picture.</div>`};
+  img.src=url;
+ };
+}
+
+/* ================= Start ================= */
+applyTheme();
+app.innerHTML=`<p class="small" style="margin-top:20vh;text-align:center">Loading…</p>`;
+onAuthStateChanged(auth,async u=>{
+ if(signingUp)return;
+ const was=cur;user=u;
+ if(!u){profile=null;prog=null;loginInfo=null;go("welcome");return}
+ if(!u.emailVerified){go("verify");return}
+ await loadAccount(u);
+ if(!profile){go("complete");return}
+ const at=store.get("attempt_"+u.uid,null);
+ if(at&&at.deadline<=Date.now()){restoreRun(at);cur="home";finish();return}
+ go(["loading","welcome","authView","verify","complete"].includes(cur)?"home":cur);
+ if(was==="welcome"||was==="authView")loginConfirm(u);
+});
+
+</script>
+</body>
+</html>
