@@ -81,7 +81,7 @@ export default {
    if(task==="mark") {
     let marking;
     try {
-     const match=answer.match(/\\{[\\s\\S]*\\}/);
+     const first=answer.indexOf("{"),last=answer.lastIndexOf("}"); const match=first>=0&&last>first?[answer.slice(first,last+1)]:null;
      if(!match) throw new Error("No JSON object");
      marking=JSON.parse(match[0]);
      const score=Number(marking.score),maximum=Number(marking.maximum);
