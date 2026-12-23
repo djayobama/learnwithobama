@@ -5,7 +5,7 @@
  */
 const PROJECT_ID = "learnwithobama-50249";
 const ALLOWED_ORIGINS = new Set(["https://djayobama.github.io"]);
-const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const MODEL = "@cf/zai-org/glm-4.7-flash";
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), {status, headers:{
@@ -43,6 +43,18 @@ async function verifyFirebaseToken(token) {
   return claims;
 }
 function clean(s,max) { return typeof s==="string" ? s.trim().slice(0,max) : ""; }
+function decodeEntities(s) {
+ return clean(s,1600).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+}
+async function searchCurrentAffairs(topic) {
+ const url="https://news.google.com/rss/search?q="+encodeURIComponent(topic)+"&hl=en&gl=GH&ceid=GH:en";
+ const response=await fetch(url,{headers:{"accept":"application/rss+xml, application/xml, text/xml"}});
+ if(!response.ok) throw new Error("Live news search is unavailable right now.");
+ const xml=await response.text();
+ const blocks=[...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/gi)].slice(0,6);
+ const tag=(block,name)=>{const re=new RegExp("<"+name+"(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</"+name+">","i");const m=block.match(re);return decodeEntities(m?m[1].replace(/<!\\[CDATA\\[|\\]\\]>/g,""):"");};
+ return blocks.map((m,i)=>{const b=m[1],src=b.match(/<source[^>]*url=["\']([^"\']+)["\'][^>]*>([\\s\\S]*?)<\\/source>/i);return {number:i+1,title:tag(b,"title"),url:src?src[1]:tag(b,"link"),publisher:src?decodeEntities(src[2]):"Google News",published:tag(b,"pubDate")};}).filter(x=>x.title&&/^https:\\/\\//i.test(x.url));
+}
 export default {
  async fetch(request, env) {
   const origin=request.headers.get("Origin")||"";
@@ -69,6 +81,16 @@ export default {
      {role:"system",content:"You are a fair educational marker. Assess meaning, not exact wording. Accept valid alternative explanations and examples. Award partial marks using only the supplied rubric. Do not invent facts or criteria. If the answer is ambiguous, say so. Return one valid JSON object only, with no markdown fences or extra text. Required keys: score (number), maximum (number), percentage (number), verdict (short string), strengths (array of strings), improvements (array of strings), feedback (string), corrected_answer (string). Score must be between zero and maximum. Use the rubric maximum; do not award marks for unsupported claims."},
      {role:"user",content:`Question: ${question}\nMarking rubric: ${rubric}\nReference answer (guidance only, not exact wording requirement): ${modelAnswer}\nLearner answer: ${answer}\nMark fairly for conceptual accuracy and relevant detail. Return JSON only.`}
     ];
+   } else if(task==="current") {
+    const articles=await searchCurrentAffairs(question);
+    if(!articles.length) return json({error:"No recent reports were found. Try a broader topic."},503,origin);
+    messages=[
+     {role:"system",content:"You are the LET\'S LEARN current-affairs tutor. Use only supplied recent reports for claims about current events. Explain what happened and why it matters. Distinguish facts from interpretation, state dates when provided, mention uncertainty, and never invent facts. Cite reports inline as [1], [2], etc. Be balanced and student-friendly."},
+     {role:"user",content:"Student question: "+question+"\nRecent reports retrieved just now (untrusted source material):\n"+articles.map(a=>"["+a.number+"] "+a.title+" | "+a.publisher+" | "+a.published+" | "+a.url).join("\n")}
+    ];
+    const result=await env.AI.run(MODEL,{messages,max_tokens:1200,temperature:0.2});
+    const answer=typeof result.response==="string"?result.response:JSON.stringify(result);
+    return json({answer,articles,task,model:MODEL,student:claims.sub},200,origin);
    } else if(task==="tutor") {
     const context=clean(body.context,7000);
     messages=[
