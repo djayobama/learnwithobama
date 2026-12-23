@@ -1052,26 +1052,50 @@ function written(id){
  if(!u.written.length){page(`<div class="card"><h2>${esc(u.title)}</h2><p>Written questions for this topic are coming soon.</p><div class="row"><button data-go="topic" data-arg="${u.id}">Back to notes</button></div></div>`,true);return}
  wrun={u,qs:shuffle(u.written).slice(0,WQ_LEN),i:0,got:0,max:0,log:[]};wq();
 }
+async function requestAIMarking(q,raw){
+ if(!AI_API_URL)throw new Error("AI marking is not connected yet. You can still use the quick keyword check.");
+ if(!auth.currentUser||!auth.currentUser.emailVerified)throw new Error("Please sign in with your verified LET’S LEARN account.");
+ const rubric=q.points.map((p,i)=>`${i+1}. ${p.t}`).join("\n");
+ const token=await auth.currentUser.getIdToken();
+ const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization:"Bearer "+token},body:JSON.stringify({task:"mark",question:q.q,rubric,modelAnswer:q.model,answer:raw})});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||"AI marking is temporarily unavailable.");
+ const m=data.marking||(()=>{try{return JSON.parse(data.answer)}catch(e){const match=String(data.answer||"").match(/\{[\s\S]*\}/);if(match)return JSON.parse(match[0]);throw new Error("The AI returned an unreadable mark. Please use the quick check.");}})();
+ const maximum=Number(m.maximum),score=Number(m.score);
+ const cap=q.cap||q.points.length;
+ if(!Number.isFinite(score)||!Number.isFinite(maximum)||maximum<=0||score<0||score>maximum)throw new Error("The AI returned an invalid score. Please use the quick check.");
+ return {got:Math.round(Math.max(0,Math.min(cap,score/maximum*cap))*100)/100,cap,feedback:String(m.feedback||""),verdict:String(m.verdict||""),strengths:Array.isArray(m.strengths)?m.strengths:[],improvements:Array.isArray(m.improvements)?m.improvements:[],corrected_answer:String(m.corrected_answer||""),method:"AI"};
+}
 function wq(){
- const r=wrun,q=r.qs[r.i];
+ const r=wrun,q=r.qs[r.i],cap=q.cap||q.points.length;
  page(`<div class="qhead"><span class="small">Written question ${r.i+1} of ${r.qs.length} · not timed</span></div>
  <div class="card"><h3 style="margin-top:0">${esc(q.q)}</h3>
  <textarea id="ans" rows="9" placeholder="Write your answer in full sentences…"></textarea>
  <div class="err" id="err" role="alert"></div><div id="wfb"></div>
- <div class="row" id="wact"><button id="chk">Check my answer</button><button class="ghost" data-go="topic" data-arg="${r.u.id}">Leave</button></div></div>`,false);
+ <div class="row" id="wact"><button id="aiMark" class="ghost">Mark with AI</button><button id="chk">Quick keyword check</button><button class="ghost" data-go="topic" data-arg="${r.u.id}">Leave</button></div></div>`,false);
+ const finish=(got,details,res=[])=>{
+  r.got+=got;r.max+=cap;
+  r.log.push({q:q.q,ans:$("#ans").value.trim(),res,got,cap,model:q.model,...details});
+  const last=r.i===r.qs.length-1;
+  $("#ans").disabled=true;$("#err").textContent="";
+  const detail=details.method==="AI"?`<p><b>${esc(details.verdict)}</b></p><p>${esc(details.feedback)}</p>${details.strengths.length?`<p><b>What you did well</b><br>${details.strengths.map(esc).join("<br>")}</p>`:""}${details.improvements.length?`<p><b>To improve</b><br>${details.improvements.map(esc).join("<br>")}</p>`:""}${details.corrected_answer?`<p><b>Suggested answer:</b> ${esc(details.corrected_answer)}</p>`:""}<p class="small">AI guidance · review feedback before relying on the mark.</p>`: `<div style="margin-top:8px">${res.map(x=>`<div class="pt ${x.ok?"y":"n"}">${x.ok?"✓":"✗"} ${esc(x.t)}</div>`).join("")}</div><p><b>Model answer:</b> ${esc(q.model)}</p><p class="small">Quick keyword check only. A correct answer in different words may need AI or teacher review.</p>`;
+  $("#wfb").innerHTML=`<div class="fb"><b>Score: ${got}/${cap}</b>${detail}</div>`;
+  $("#wact").innerHTML=`<button id="nx">${last?"See my total":"Next question"}</button>`;
+  $("#nx").onclick=()=>{if(last)wfinish();else{r.i++;wq()}};
+ };
  $("#chk").onclick=()=>{
   const raw=$("#ans").value.trim();
   if(raw.split(/\s+/).filter(Boolean).length<12){$("#err").textContent="Write a fuller answer first (at least a couple of sentences).";return}
   const t=" "+raw.toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ")+" ";
-  const res=q.points.map(p=>({t:p.t,ok:hit(p,t)})),cap=q.cap||q.points.length,got=Math.min(res.filter(x=>x.ok).length,cap);
-  r.got+=got;r.max+=cap;r.log.push({q:q.q,ans:raw,res,got,cap,model:q.model});
-  const last=r.i===r.qs.length-1;
-  $("#ans").disabled=true;$("#err").textContent="";
-  $("#wfb").innerHTML=`<div class="fb"><b>Score: ${got}/${cap}</b><div style="margin-top:8px">${res.map(x=>`<div class="pt ${x.ok?"y":"n"}">${x.ok?"✓":"✗"} ${esc(x.t)}</div>`).join("")}</div>
-  <p style="margin-bottom:0"><b>Model answer:</b> ${esc(q.model)}</p>
-  <p class="small">The site looks for key terms in your answer, so a correct answer in very different words can lose a mark. Compare it with the model answer.</p></div>`;
-  $("#wact").innerHTML=`<button id="nx">${last?"See my total":"Next question"}</button>`;
-  $("#nx").onclick=()=>{if(last)wfinish();else{r.i++;wq()}};
+  const res=q.points.map(p=>({t:p.t,ok:hit(p,t)})),got=Math.min(res.filter(x=>x.ok).length,cap);
+  finish(got,{method:"keyword"},res);
+ };
+ $("#aiMark").onclick=async()=>{
+  const raw=$("#ans").value.trim(),btn=$("#aiMark");
+  if(raw.split(/\s+/).filter(Boolean).length<12){$("#err").textContent="Write a fuller answer first (at least a couple of sentences).";return}
+  btn.disabled=true;$("#chk").disabled=true;$("#err").textContent="AI is marking your answer…";
+  try{const result=await requestAIMarking(q,raw);finish(result.got,result)}catch(e){$("#err").textContent=e.message||"AI marking failed. You can use Quick keyword check instead."}
+  finally{if($("#aiMark"))$("#aiMark").disabled=false;if($("#chk"))$("#chk").disabled=false}
  };
 }
 function wfinish(){
