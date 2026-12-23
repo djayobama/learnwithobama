@@ -707,6 +707,7 @@ learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/></svg>',
 me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
 practice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+aiTutor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>',
 trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 14v4M8 20h8"/></svg>'};
 const themeSeg=()=>`<div class="seg" role="group" aria-label="Theme"><button data-theme-set="light" aria-label="Light theme" title="Light">${ICON.sun}</button><button data-theme-set="dark" aria-label="Dark theme" title="Dark">${ICON.moon}</button></div>`;
 const setTheme=p=>{store.set("theme",p);applyTheme()};
@@ -812,11 +813,11 @@ async function loginConfirm(u){
 
 /* ================= Navigation ================= */
 const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,aiCentre,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"aiTutor",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["aiCentre","AI Tutor","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["aiCentre","AI Tutor","aiTutor"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
@@ -935,7 +936,7 @@ function home(){
  const lb=loginInfo?`<div class="card" style="border-color:var(--ok)"><div class="unit"><div><b class="ok-t">✓ Signed in successfully</b><br><span class="small">${esc(loginInfo.when)}${loginInfo.where?" · near "+esc(loginInfo.where):""}${loginInfo.emailed?" · confirmation emailed to you":""}</span></div><button class="ghost sm" id="closeLogin">Dismiss</button></div></div>`:"";
  const at=store.get("attempt_"+user.uid,null),rs=at&&at.deadline>Date.now()?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Quiz in progress</b><br><span class="small">${esc(at.u.title)} · ${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button data-go="resume">Resume</button></div></div>`:"",up=profile&&!profile.university?`<div class="card"><div class="unit"><div><b>🎓 Add your university</b><br><span class="small">It takes ten seconds and helps us personalise LET’S LEARN.</span></div><button data-go="profile">Add</button></div></div>`:"";
  page(`${lb}${rs}${up}<div class="card hello"><div class="small">${greet()},</div><h2>${esc(firstName())} 👋</h2><p style="margin:0 0 12px">${tag}</p><div class="bar"><i style="width:${into}%"></i></div><div class="small" style="margin-top:6px">Level ${level()} · ${prog.xp} XP · ${100-into} XP to level ${level()+1}</div></div>
- <div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><button data-go="aiCentre">Open AI</button></div>
+ <div class="card unit"><div><b>✦ AI Tutor</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><button data-go="aiCentre">Open AI Tutor</button></div>
  <h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
  <div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 questions · bonus XP"}</p></div>
@@ -1179,7 +1180,8 @@ function buildAIContext(question,notes,unit,chunks){
 /* ================= Built-in AI Learning Centre ================= */
 const AI_API_URL="https://learnwithobama.letslearn-feedback.workers.dev"; // Cloudflare Workers AI free-first endpoint.
 function aiCentre(){
- page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">A personal study conversation, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">AI tutor</span></div>
+ page(`<div class="unit"><div><h2>✦ AI Tutor</h2><p class="small">Your study companion for lessons, revision and current affairs.</p></div><span class="badge">AI tutor</span></div>
+ <details class="card" id="aiHistoryPanel" style="margin-bottom:12px"><summary><b>🕘 Conversation history</b> <span class="small">— saved on this device</span></summary><div id="aiChatHistory" style="margin-top:10px"></div></details>
  <div class="chat-shell">
   <header class="chat-head"><div class="chat-avatar">✦</div><div class="chat-person"><b>LET’S LEARN AI Tutor</b><span>Ask questions and follow up naturally</span></div><button class="ghost" id="newAIChat" type="button" style="margin-left:auto">New chat</button></header>
   <div class="chat-messages" id="aiChatMessages" aria-live="polite"><div class="chat-line theirs"><div class="chat-bubble"><div class="chat-text">Hello! I’m your LET’S LEARN tutor. Ask me about your lessons, upload study documents, or ask a general question. We can keep talking and build on your previous questions.</div></div></div></div>
@@ -1195,6 +1197,9 @@ function aiCentre(){
  <div class="err" id="aiError" role="alert"></div>
  <div class="card"><h3>AI written-answer marking</h3><p class="small">Open a course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
  let uploadedAIDocChunks=[],conversation=[];
+ const historyKey="aiTutorHistory_"+(auth.currentUser?.uid||user?.uid||"account");
+ let savedChats=store.get(historyKey,[]).filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages));
+ let currentChatId=null;
  const messagesEl=$("#aiChatMessages"),field=$("#aiQuestion"),form=$("#aiChatForm"),err=$("#aiError"),sources=$("#aiSources");
  const renderConversation=()=>{
   messagesEl.innerHTML="";
@@ -1202,8 +1207,27 @@ function aiCentre(){
   all.forEach(m=>{const line=document.createElement("div"),bubble=document.createElement("div"),body=document.createElement("div");line.className="chat-line "+(m.role==="user"?"mine":"theirs");bubble.className="chat-bubble";body.className="chat-text";body.innerHTML=esc(m.content).replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");bubble.appendChild(body);line.appendChild(bubble);messagesEl.appendChild(line)});
   messagesEl.scrollTop=messagesEl.scrollHeight;
  };
+ const historyEl=$("#aiChatHistory");
+ const saveChat=()=>{
+  if(!conversation.length){if(currentChatId)savedChats=savedChats.filter(x=>x.id!==currentChatId);store.set(historyKey,savedChats);renderHistory();return;}
+  if(!currentChatId)currentChatId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);
+  const first=conversation.find(m=>m.role==="user")?.content||"New conversation";
+  const chat={id:currentChatId,title:first.slice(0,56)+(first.length>56?"…":""),updatedAt:Date.now(),messages:conversation.map(m=>({role:m.role,content:m.content}))};
+  savedChats=[chat,...savedChats.filter(x=>x.id!==currentChatId)].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,40);
+  store.set(historyKey,savedChats);renderHistory();
+ };
+ const renderHistory=()=>{
+  if(!savedChats.length){historyEl.innerHTML='<p class="small">Your conversations will appear here automatically.</p>';return;}
+  historyEl.innerHTML=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).map(x=>`<div class="unit" style="gap:8px;margin:8px 0"><button class="ghost" data-ai-open="${esc(x.id)}" style="flex:1;text-align:left;white-space:normal"><b>${esc(x.title||"Conversation")}</b><br><span class="small">${new Date(x.updatedAt||Date.now()).toLocaleString()}</span></button><button class="ghost sm" data-ai-delete="${esc(x.id)}" aria-label="Delete conversation">✕</button></div>`).join("");
+ };
+ historyEl.addEventListener("click",e=>{
+  const del=e.target.closest("[data-ai-delete]");
+  if(del){const id=del.dataset.aiDelete;savedChats=savedChats.filter(x=>x.id!==id);if(currentChatId===id){currentChatId=null;conversation=[];renderConversation()}store.set(historyKey,savedChats);renderHistory();return;}
+  const open=e.target.closest("[data-ai-open]");
+  if(open){saveChat();const item=savedChats.find(x=>x.id===open.dataset.aiOpen);if(!item)return;currentChatId=item.id;conversation=item.messages.map(m=>({role:m.role,content:m.content}));renderConversation();err.textContent="";sources.innerHTML="";field.focus();}
+ });
  const addTyping=()=>{const line=document.createElement("div"),bubble=document.createElement("div");line.id="aiTyping";line.className="chat-line theirs";bubble.className="chat-bubble";bubble.textContent="Thinking…";line.appendChild(bubble);messagesEl.appendChild(line);messagesEl.scrollTop=messagesEl.scrollHeight};
- $("#newAIChat").onclick=()=>{conversation=[];renderConversation();err.textContent="";sources.innerHTML="";field.focus()};
+ $("#newAIChat").onclick=()=>{saveChat();currentChatId=null;conversation=[];renderConversation();err.textContent="";sources.innerHTML="";field.focus()};
  $("#aiFiles").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
   if(!files.length){uploadedAIDocChunks=[];status.textContent="No documents selected.";return;}
@@ -1217,17 +1241,20 @@ function aiCentre(){
   if(question.length<3){err.textContent="Enter a question first.";return}
   if(!AI_API_URL){err.textContent="The secure AI service is not connected.";return}
   const send=$("#aiAsk");send.disabled=true;field.disabled=true;
-  conversation.push({role:"user",content:question});renderConversation();field.value="";addTyping();
+  conversation.push({role:"user",content:question});renderConversation();saveChat();field.value="";addTyping();
   try{
    const unit=UNITS.find(u=>u.id===$("#aiUnit").value),context=buildAIContext(question,$("#aiContext").value.trim(),unit,uploadedAIDocChunks),token=await auth.currentUser.getIdToken();
    const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-6)})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
    $("#aiTyping")?.remove();const answer=typeof data.answer==="string"?data.answer:"The tutor could not produce a readable answer. Please try again.";
-   conversation.push({role:"assistant",content:answer});renderConversation();
+   conversation.push({role:"assistant",content:answer});renderConversation();saveChat();
    if(Array.isArray(data.articles)&&data.articles.length){sources.innerHTML="";const h=document.createElement("h4");h.textContent="Live reports used";sources.appendChild(h);data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;p.appendChild(link);sources.appendChild(p)})}
-  }catch(e){$("#aiTyping")?.remove();conversation.pop();renderConversation();err.textContent=e.message||"The request failed. Please try again."}
+  }catch(e){$("#aiTyping")?.remove();conversation.pop();saveChat();renderConversation();err.textContent=e.message||"The request failed. Please try again."}
   finally{send.disabled=false;field.disabled=false;field.focus()}
  };
+ renderHistory();
+ if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];currentChatId=latest.id;conversation=latest.messages.map(m=>({role:m.role,content:m.content}));}
+ renderConversation();
  form.onsubmit=e=>{e.preventDefault();askTutor()};
  field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
  $("#newsAsk").onclick=async()=>{
@@ -1248,7 +1275,7 @@ const dailyDone=()=>prog.daily&&prog.daily.day===today()&&prog.daily.done;
 
 function practice(){
  const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length;
- page(`<h2>Practice</h2><div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Get help understanding lessons and marking written answers.</span></div><button data-go="aiCentre">Open AI</button></div><p class="small">Pick how you want to train today.</p><div class="grid">
+ page(`<h2>Practice</h2><p class="small">Pick how you want to train today.</p><div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 new questions · bonus XP"}</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="exam"><h3 style="margin:0">📝 Exam Simulator</h3><p class="small" style="margin:6px 0 0">Mock exam under exam conditions</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="flash"><h3 style="margin:0">🗂️ Flashcards</h3><p class="small" style="margin:6px 0 0">Flip and revise by topic</p></div>
