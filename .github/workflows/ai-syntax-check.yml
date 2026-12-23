@@ -1,0 +1,50 @@
+name: AI feature syntax checks
+on:
+  push:
+    branches:
+      - feature/ai-learning-centre
+  pull_request:
+    branches:
+      - main
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check AI Worker syntax
+        run: node --check ai-worker/src/index.js
+      - name: Check inline browser scripts
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.items=[]
+                  self.current=None
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      attrs=dict(attrs)
+                      if "src" not in attrs:
+                          self.current=[]
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.current is not None:
+                      self.items.append("".join(self.current))
+                      self.current=None
+          for filename in ("index.html", "ai.html"):
+              parser=Scripts()
+              parser.feed(Path(filename).read_text())
+              for i, script in enumerate(parser.items):
+                  if script.strip():
+                      Path("/tmp/check.js").write_text(script)
+                      import subprocess
+                      subprocess.run(["node", "--check", "/tmp/check.js"], check=True)
+              print(f"Checked {filename}: {len(parser.items)} inline script(s)")
+          PY
