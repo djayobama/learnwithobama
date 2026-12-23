@@ -19,7 +19,7 @@ The Worker uses the open model @cf/meta/llama-3.1-8b-instruct-fast. Confirm it r
    - `npx wrangler login`
    - `npx wrangler deploy`
 3. Copy the Worker URL. Do not change any paid plan settings.
-4. Set `AI_API_URL` in `ai.html` to that exact Worker URL ending in `/`.
+4. Set `AI_API_URL` in the main `index.html` AI integration to that exact Worker URL. The legacy `ai.html` preview is not the main learner entry point.
 5. Publish the GitHub development branch to a preview for testing only. Do not merge to main yet.
 
 No Firebase database schema or Firestore rules changes are required by this first AI version. The Worker verifies Firebase ID tokens and does not read or write Firestore.
