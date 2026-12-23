@@ -124,7 +124,7 @@ button.on.ghost{background:var(--btn);color:#fff}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendEmailVerification,sendPasswordResetEmail,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,addDoc,query,orderBy,limit,serverTimestamp,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,addDoc,query,orderBy,limit,serverTimestamp,writeBatch,increment,where,updateDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const fbApp=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
 const auth=getAuth(fbApp),db=getFirestore(fbApp);
 const UNITS=[
@@ -799,8 +799,8 @@ async function loginConfirm(u){
 }
 
 /* ================= Navigation ================= */
-const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
+const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
@@ -1401,7 +1401,7 @@ const who=()=>({uid:user.uid,name:profile.first+" "+(profile.last||"").charAt(0)
 const num=x=>Number.isFinite(x)?x:0;
 let cmF="new",cmT="All",cmQ="",cmList=[];const LIKED={};
 function community(){
- page(`<h2>Community</h2><p class="small">Ask a question or help a classmate. Be kind and keep it about studying.</p>
+ page(`<h2>Community</h2><p class="small">Ask a question or help a classmate. Be kind and keep it about studying.</p><div class="card unit"><div><b>👥 Friends, messages &amp; study groups</b><div class="small">Connect, chat and share study resources.</div></div><button class="sm" data-go="socialHub">Open</button></div>
  <div class="card"><label for="qt">Ask a question</label><textarea id="qt" rows="3" maxlength="500" placeholder="What are you stuck on?"></textarea><label for="qu">Topic</label><select id="qu">${TOPIC_OPTS()}</select><div class="err" id="err" role="alert"></div><div class="row"><button id="qp">Post question</button></div></div>
  <div class="row" style="margin:0 0 10px">${[["new","🆕 New"],["likes","♥ Most liked"],["views","👁 Most viewed"]].map(([k,l])=>`<button class="sm ${cmF===k?"":"ghost"}" data-cf="${k}">${l}</button>`).join("")}<button class="ghost sm" data-go="leaderboard">🏆 Leaderboard</button></div>
  <div class="two"><div><input type="text" id="cs" placeholder="Search discussions" value="${esc(cmQ)}" aria-label="Search discussions"></div><div><select id="ct" aria-label="Filter by topic"><option>All</option>${TOPIC_OPTS()}</select></div></div>
@@ -1516,9 +1516,9 @@ function accountSettings(){
   <div class="card"><div class="unit"><h3 style="margin:0">Profile picture</h3><span class="small">Edit your photo</span></div><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap"><div style="flex:none">${avatar(fullName(),user.uid,64)}</div><div><input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden><div class="row" style="margin:0"><button class="ghost sm" id="pc">${AVC[user.uid]?"Change picture":"Choose picture"}</button>${AVC[user.uid]?`<button class="ghost sm" id="pr">Remove</button>`:""}</div><div class="small" style="margin-top:6px">Optional. JPG, PNG or WebP up to 5 MB. We shrink it for you. Without one, your initials are shown.</div></div></div><div id="pv"></div></div>
  
  <div class="card"><h3 style="margin-top:0">Personal details</h3><form id="nf" novalidate><div class="two"><div><label for="e1">First name</label><input type="text" id="e1" value="${esc(profile.first||"")}"></div><div><label for="e2">Middle name</label><input type="text" id="e2" value="${esc(profile.middle||"")}"></div></div><label for="e3">Last name</label><input type="text" id="e3" value="${esc(profile.last||"")}">${uniHTML(profile.university||"")}<div class="err" id="er1" role="alert"></div><button type="submit">Save profile</button></form></div>
- <div class="card"><h3 style="margin-top:0">Password &amp; security</h3>${pw?`<form id="pwForm" novalidate><p class="small">We’ll verify your identity before changing your password.</p><label for="cp">Current password</label><input type="password" id="cp" autocomplete="current-password"><label for="np">New password</label><input type="password" id="np" autocomplete="new-password"><div class="err" id="er2" role="alert"></div><button type="submit">Continue</button></form>`:`<p class="small">Your account uses Google sign-in. Manage its password through your Google account.</p>`}</div>`,true);
+ <div class="card"><h3 style="margin-top:0">Password &amp; security</h3>${pw?`<p class="small">For your security, Firebase will email a private password-reset link to <b>${esc(user.email||"your account email")}</b>. Open that link to choose a new password. The link expires automatically.</p><button type="button" id="resetPw">Send password-reset email</button><div class="err" id="er2" role="alert"></div>`:`<p class="small">Your account uses Google sign-in. Manage its password and security through your Google account.</p>`}</div>`,true);
  $("#nf").addEventListener("submit",async e=>{e.preventDefault();const f=$("#e1").value.trim(),m=$("#e2").value.trim(),l=$("#e3").value.trim();if(!f||!l){$("#er1").textContent="First and last name are needed.";return}const uv=readUni();if(uv.err){$("#er1").textContent=uv.err;return}try{await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));await updateProfile(auth.currentUser,{displayName:f+" "+l}).catch(()=>{});toast("Profile updated");accountSettings()}catch(x){$("#er1").textContent=fbMsg(x)}});
- if(pw)$("#pwForm").addEventListener("submit",async e=>{e.preventDefault();const c=$("#cp").value,v=$("#np").value,er=$("#er2");if(!c||v.length<8){er.textContent="Enter your current password and a new password of at least 8 characters.";return}try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,v);await logUserActivity("Security","Password changed","Your password was changed from Account settings.");toast("Password updated");accountSettings()}catch(x){er.textContent=fbMsg(x)}});
+ if(pw)$("#resetPw").onclick=async()=>{const btn=$("#resetPw"),er=$("#er2");btn.disabled=true;er.textContent="";try{await sendPasswordResetEmail(auth,user.email);await logUserActivity("Security","Password reset email requested","A Firebase password-reset link was requested from Account settings.");toast("Password-reset email sent. Check your inbox and spam folder.")}catch(x){er.textContent=fbMsg(x)}finally{btn.disabled=false}};
  bindUni();bindPic();hydrateAvatars();
 }
 
@@ -1551,6 +1551,62 @@ function bindPic(){
   img.onerror=()=>{URL.revokeObjectURL(url);prev.innerHTML=`<div class="err">That file could not be read as a picture.</div>`};
   img.src=url;
  };
+}
+
+
+/* ================= Friends, messaging, groups and shared resources ================= */
+let socialTab="friends",activeChat=null,activeGroup=null;
+const pairId=(a,b)=>[a,b].sort().join("_");
+const socialName=()=>profile.first+" "+(profile.last||"").charAt(0)+".";
+async function socialHub(){
+ page(`<h2>👥 Study community</h2><p class="small">Connect with classmates, message friends, study in groups and share useful links or notes.</p>
+ <div class="row" style="margin:0 0 12px">${[["friends","Friends"],["requests","Requests"],["messages","Messages"],["groups","Groups"],["resources","Resources"]].map(([k,v])=>`<button class="sm ${socialTab===k?"":"ghost"}" data-stab="${k}">${v}</button>`).join("")}</div><div id="socialContent"><p class="small">Loading…</p></div>`,true);
+ Array.from(app.querySelectorAll("[data-stab]")).forEach(b=>b.onclick=()=>{socialTab=b.dataset.stab;socialHub()});
+ const root=$("#socialContent");
+ try{
+  if(socialTab==="friends"){
+   const snap=await getDocs(query(collection(db,"friendships"),where("members","array-contains",user.uid),limit(100)));
+   root.innerHTML=`<div class="card"><h3 style="margin-top:0">Find a classmate</h3><label for="friendUser">Username</label><input id="friendUser" maxlength="20" placeholder="Enter their username"><div class="err" id="socialErr"></div><button id="sendFriend">Send friend request</button></div><h3>Your friends (${snap.size})</h3>${snap.docs.map(d=>{const x=d.data(),other=x.members.find(v=>v!==user.uid);return `<div class="card unit"><div><b>@${esc(x.names?.[other]||"Student")}</b><div class="small">Connected study friend</div></div><button class="sm" data-chat="${other}">Message</button></div>`}).join("")||`<div class="card soon">No friends yet. Search by username above.</div>`}`;
+   $("#sendFriend").onclick=async()=>{const name=$("#friendUser").value.trim().toLowerCase().replace(/^@/,""),err=$("#socialErr");if(!/^[a-z0-9_]{3,20}$/.test(name)){err.textContent="Enter a valid username.";return}try{const us=await getDoc(doc(db,"usernames",name));if(!us.exists()){err.textContent="No student found with that username.";return}const to=us.data().uid;if(to===user.uid){err.textContent="You cannot add yourself.";return}await addDoc(collection(db,"friendRequests"),{from:user.uid,to,fromName:socialName(),fromUsername:profile.username,status:"pending",createdAt:serverTimestamp()});err.textContent="Friend request sent.";$("#friendUser").value=""}catch(e){err.textContent="Could not send request. Please try again."}};
+   Array.from(app.querySelectorAll("[data-chat]")).forEach(b=>b.onclick=()=>go("friendChat",b.dataset.chat));
+  } else if(socialTab==="requests"){
+   const snap=await getDocs(query(collection(db,"friendRequests"),where("to","==",user.uid),limit(50)));
+   root.innerHTML=snap.docs.filter(d=>d.data().status==="pending").map(d=>{const x=d.data();return `<div class="card unit"><div><b>${esc(x.fromName||"Student")}</b><div class="small">@${esc(x.fromUsername||"")}</div></div><button class="sm" data-accept="${d.id}" data-from="${x.from}" data-from-name="${esc(x.fromName||"Student")}">Accept</button></div>`}).join("")||`<div class="card soon">No pending friend requests.</div>`;
+   Array.from(app.querySelectorAll("[data-accept]")).forEach(b=>b.onclick=async()=>{try{const members=[user.uid,b.dataset.from].sort(),names={[user.uid]:socialName(),[b.dataset.from]:b.dataset.fromName||"Student"};await setDoc(doc(db,"friendships",pairId(...members)),{members,names,requestId:b.dataset.accept,createdAt:serverTimestamp()});await updateDoc(doc(db,"friendRequests",b.dataset.accept),{status:"accepted"});socialHub()}catch(e){toast("Could not accept this request.")}});
+  } else if(socialTab==="messages"){
+   const snap=await getDocs(query(collection(db,"friendships"),where("members","array-contains",user.uid),limit(100)));
+   root.innerHTML=snap.docs.map(d=>{const x=d.data(),other=x.members.find(v=>v!==user.uid);return `<div class="card unit"><b>${esc(x.names?.[other]||"Study friend")}</b><button class="sm" data-chat="${other}">Open chat</button></div>`}).join("")||`<div class="card soon">Add a friend to start messaging.</div>`;
+   Array.from(app.querySelectorAll("[data-chat]")).forEach(b=>b.onclick=()=>go("friendChat",b.dataset.chat));
+  } else if(socialTab==="groups"){
+   const snap=await getDocs(query(collection(db,"studyGroups"),limit(100)));
+   root.innerHTML=`<div class="card"><h3 style="margin-top:0">Create a study group</h3><label for="groupName">Group name</label><input id="groupName" maxlength="50" placeholder="e.g. POLI 111 Study Circle"><label for="groupAbout">What are you studying?</label><input id="groupAbout" maxlength="160" placeholder="Short description"><button id="makeGroup">Create group</button><div class="err" id="groupErr"></div></div>`+snap.docs.map(d=>{const x=d.data(),joined=(x.members||[]).includes(user.uid);return `<div class="card unit"><div><b>${esc(x.name)}</b><div class="small">${esc(x.about||"Study group")} · ${(x.members||[]).length} member(s)</div></div>${joined?`<button class="sm" data-group="${d.id}">Open</button>`:`<button class="sm" data-join-group="${d.id}">Join</button>`}</div>`}).join("")||`<div class="card soon">Your groups will appear here.</div>`;
+   $("#makeGroup").onclick=async()=>{const n=$("#groupName").value.trim(),a=$("#groupAbout").value.trim();if(n.length<3){$("#groupErr").textContent="Give your group a name.";return}try{const g=await addDoc(collection(db,"studyGroups"),{name:n,about:a,owner:user.uid,members:[user.uid],createdAt:serverTimestamp()});go("groupRoom",g.id)}catch(e){$("#groupErr").textContent="Could not create the group. Check your connection."}};
+   Array.from(app.querySelectorAll("[data-group]")).forEach(b=>b.onclick=()=>go("groupRoom",b.dataset.group));
+   Array.from(app.querySelectorAll("[data-join-group]")).forEach(b=>b.onclick=async()=>{try{await updateDoc(doc(db,"studyGroups",b.dataset.joinGroup),{members:arrayUnion(user.uid)});toast("You joined the study group.");socialHub()}catch(e){toast("Could not join this group.")}});
+  } else {
+   const snap=await getDocs(query(collection(db,"sharedResources"),orderBy("createdAt","desc"),limit(50)));
+   root.innerHTML=`<div class="card"><h3 style="margin-top:0">Share a study resource</h3><label for="resTitle">Title</label><input id="resTitle" maxlength="80" placeholder="Resource title"><label for="resBody">Notes or description</label><textarea id="resBody" rows="3" maxlength="800" placeholder="Write a short note or explain the link"></textarea><label for="resUrl">Web link (optional)</label><input id="resUrl" type="text" maxlength="500" placeholder="https://…"><button id="shareResource">Share resource</button><div class="err" id="resErr"></div></div>`+snap.docs.map(d=>{const x=d.data();return `<div class="card"><b>${esc(x.title)}</b><p class="small">${esc(x.body||"")}</p>${x.url&&/^https:\/\//i.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open resource</a>`:""}<div class="small">Shared by ${esc(x.name||"Student")}</div></div>`}).join("")||`<div class="card soon">No shared resources yet.</div>`;
+   $("#shareResource").onclick=async()=>{const title=$("#resTitle").value.trim(),body=$("#resBody").value.trim(),url=$("#resUrl").value.trim(),err=$("#resErr");if(title.length<3||(!body&&!url)){err.textContent="Add a title and some notes or a link.";return}if(url&&!/^https:\/\//i.test(url)){err.textContent="Use a secure https:// link.";return}try{await addDoc(collection(db,"sharedResources"),{title,body,url,name:socialName(),uid:user.uid,createdAt:serverTimestamp()});socialHub()}catch(e){err.textContent="Could not share this resource."}};
+  }
+ }catch(e){root.innerHTML=`<div class="card soon">This section is not available yet. Check the connection and try again.</div>`}
+}
+async function friendChat(other){
+ const chatId=pairId(user.uid,other);
+ try{
+  const fs=await getDoc(doc(db,"friendships",chatId));if(!fs.exists()){toast("You can message confirmed friends only.");socialTab="friends";go("socialHub");return}
+  await setDoc(doc(db,"chats",chatId),{members:[user.uid,other].sort(),updatedAt:serverTimestamp()},{merge:true});
+  const ms=await getDocs(query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","desc"),limit(50)));
+  page(`<div class="row"><button class="ghost sm" data-go="socialHub">← Friends</button></div><h2>Private messages</h2><div class="card" id="chatMessages" style="max-height:52vh;overflow:auto">${ms.docs.reverse().map(d=>{const m=d.data();return `<div class="fb"><b>${m.uid===user.uid?"You": "Friend"}</b><p class="q">${esc(m.text)}</p></div>`}).join("")||"Start a friendly study conversation."}</div><div class="card"><label for="chatText">Message</label><textarea id="chatText" rows="2" maxlength="1000" placeholder="Write a message…"></textarea><button id="sendChat">Send message</button><div class="err" id="chatErr"></div></div>`,true);
+  $("#sendChat").onclick=async()=>{const text=$("#chatText").value.trim();if(!text)return;try{await addDoc(collection(db,"chats",chatId,"messages"),{uid:user.uid,text,createdAt:serverTimestamp()});await updateDoc(doc(db,"chats",chatId),{updatedAt:serverTimestamp()});friendChat(other)}catch(e){$("#chatErr").textContent="Message could not be sent."}};
+ }catch(e){toast("Could not open this chat.");socialHub()}
+}
+async function groupRoom(id){
+ try{
+  const ref=doc(db,"studyGroups",id),g=await getDoc(ref);if(!g.exists()||!g.data().members.includes(user.uid)){toast("You are not a member of this group.");socialHub();return}
+  const ms=await getDocs(query(collection(db,"studyGroups",id,"messages"),orderBy("createdAt","desc"),limit(50)));
+  page(`<div class="row"><button class="ghost sm" data-go="socialHub">← Groups</button></div><h2>${esc(g.data().name)}</h2><p class="small">${esc(g.data().about||"Study together")}</p><div class="card" style="max-height:50vh;overflow:auto">${ms.docs.reverse().map(d=>`<div class="fb"><b>${esc(d.data().name||"Student")}</b><p class="q">${esc(d.data().text)}</p></div>`).join("")||"Be the first to share something with the group."}</div><div class="card"><label for="groupMsg">Group message</label><textarea id="groupMsg" rows="2" maxlength="1000"></textarea><button id="sendGroup">Send</button><div class="err" id="groupMsgErr"></div></div>`,true);
+  $("#sendGroup").onclick=async()=>{const text=$("#groupMsg").value.trim();if(!text)return;try{await addDoc(collection(db,"studyGroups",id,"messages"),{uid:user.uid,name:socialName(),text,createdAt:serverTimestamp()});groupRoom(id)}catch(e){$("#groupMsgErr").textContent="Could not send this message."}};
+ }catch(e){toast("Could not load the group.");socialHub()}
 }
 
 /* ================= Start ================= */
