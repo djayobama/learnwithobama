@@ -1502,7 +1502,6 @@ function profileView(){
  <h3>Badges</h3><div class="bgrid">${BADGES.map(b=>`<div class="bd ${prog.badges[b.id]?"":"lock"}"><i>${b.i}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`).join("")}</div>
  <h3>Appearance</h3><div class="card"><div class="unit"><span>Theme</span><div class="row" style="margin:0"><button class="ghost sm" data-theme-set="auto">Match my device</button>${themeSeg()}</div></div><p class="small" style="margin:8px 0 0">☀ light · ◐ dark. “Match my device” follows your phone’s setting.</p></div>
  <div class="card"><label style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="lbt" ${prog.lbOff?"":"checked"} style="width:auto"> Show me on the leaderboard</label><p class="small" style="margin:6px 0 0">Shows your first name, last initial, username, level and XP to other students.</p></div>
- <div class="card unit"><div><b>👤 Account &amp; personal details</b><div class="small">Edit your name, university, profile photo and password.</div></div><button class="sm" data-go="accountSettings">Manage</button></div>
  <h3>Help and feedback</h3>
  ${helpForm("sf","Support","Something not working? Tell us and we will reply within 24 to 48 hours.","")}
  ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
