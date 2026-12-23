@@ -116,6 +116,7 @@ input[type=text],input[type=email],input[type=password],textarea,select{width:10
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--gold)}.bar i.bad{background:var(--bad)}
 button.on.ghost{background:var(--btn);color:#fff}
 </style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#176b57">
 </head>
 <body>
 <div class="stage" aria-hidden="true"><div class="drift"><div class="layer bg"></div></div><div class="veil"></div><i class="fl" style="left:6%;top:16%;width:90px;height:90px;--d:26"></i><i class="fl" style="right:8%;top:30%;width:60px;height:60px;--d:-34"></i><i class="fl" style="left:20%;top:62%;width:120px;height:120px;--d:14"></i><i class="fl" style="right:18%;top:74%;width:80px;height:80px;--d:40"></i><i class="fl" style="left:55%;top:8%;width:44px;height:44px;--d:-20"></i><i class="fl" style="right:40%;top:48%;width:70px;height:70px;--d:-12"></i></div>
@@ -1536,6 +1537,9 @@ onAuthStateChanged(auth,async u=>{
  if(was==="welcome"||was==="authView")loginConfirm(u);
 });
 
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
+window.addEventListener("online",()=>{const n=$("#offlineNotice");if(n)n.remove()});
+window.addEventListener("offline",()=>{if(!$("#offlineNotice")){const n=document.createElement("div");n.id="offlineNotice";n.className="card";n.textContent="You are offline. Saved device data may still be available; sign-in and account syncing need internet.";app.prepend(n)}});
 </script>
 </body>
 </html>
