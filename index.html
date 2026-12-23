@@ -728,9 +728,32 @@ function checkBadges(){const got=[];for(const b of BADGES)if(!prog.badges[b.id]&
 let pt;
 function pushLB(){const ref=doc(db,"leaderboard",user.uid);if(prog.lbOff)return deleteDoc(ref).catch(()=>{});return setDoc(ref,{name:profile.first+" "+(profile.last||"").charAt(0)+".",username:profile.username,xp:prog.xp,level:level(),streak:liveStreak(),badges:Object.keys(prog.badges).length,updatedAt:serverTimestamp()}).catch(()=>{})}
 function saveProg(){store.set("prog_"+user.uid,prog);clearTimeout(pt);pt=setTimeout(()=>{setDoc(doc(db,"users",user.uid),{progress:prog},{mergeFields:["progress"]}).then(()=>{syncFail=false}).catch(()=>{if(!syncFail)toast("⚠️ Could not save to your account. Your progress is kept on this device for now.");syncFail=true});pushLB()},800)}
-async function pushProfile(){try{await setDoc(doc(db,"users",user.uid),{profile},{mergeFields:["profile"]});await setDoc(doc(db,"usernames",profile.username),{uid:user.uid})}catch(e){}}
-async function saveProfile(p){profile=Object.assign({},p);store.set("profile_"+user.uid,profile);await pushProfile()}
-async function usernameFree(n){try{return !(await getDoc(doc(db,"usernames",n))).exists()}catch(e){return true}}
+async function pushProfile(){
+ const ref=doc(db,"usernames",profile.username);
+ const existing=await getDoc(ref);
+ if(!existing.exists())await setDoc(ref,{uid:user.uid});
+ else if(existing.data().uid!==user.uid)throw new Error("That username is already in use.");
+ await setDoc(doc(db,"users",user.uid),{profile},{mergeFields:["profile"]});
+}
+async function saveProfile(p){
+ const next=Object.assign({},p),oldName=profile&&profile.username,newName=next.username;
+ let createdAlias=false;
+ try{
+  if(newName&&newName!==oldName){
+   const ref=doc(db,"usernames",newName),snap=await getDoc(ref);
+   if(snap.exists()&&snap.data().uid!==user.uid)throw new Error("That username is already in use.");
+   if(!snap.exists()){await setDoc(ref,{uid:user.uid});createdAlias=true;}
+  }
+  await setDoc(doc(db,"users",user.uid),{profile:next},{mergeFields:["profile"]});
+  profile=next;store.set("profile_"+user.uid,profile);
+  if(oldName&&newName!==oldName)await deleteDoc(doc(db,"usernames",oldName)).catch(()=>{});
+  return true;
+ }catch(e){
+  if(createdAlias)await deleteDoc(doc(db,"usernames",newName)).catch(()=>{});
+  throw e;
+ }
+}
+async function usernameFree(n){try{return !(await getDoc(doc(db,"usernames",n))).exists()}catch(e){return null}}
 async function loadAccount(u){
  let remote=null;
  try{const s=await getDoc(doc(db,"users",u.uid));if(s.exists())remote=s.data()}catch(e){}
@@ -832,7 +855,7 @@ function authView(m){
   const uv=readUni();if(uv.err){err(uv.err);$("#sb").disabled=false;return}
   signingUp=true;
   try{
-   if(!(await usernameFree(un))){err("That username is taken. Try another.");$("#sb").disabled=false;signingUp=false;return}
+   const available=await usernameFree(un);if(available!==true){err(available===null?"Could not verify username availability. Check your connection and try again.":"That username is taken. Try another.");$("#sb").disabled=false;signingUp=false;return}
    const c=await createUserWithEmailAndPassword(auth,em,pw);user=c.user;
    await updateProfile(c.user,{displayName:f+" "+l});
    prog=emptyProg();await saveProfile({first:f,middle:mi,last:l,username:un,university:uv.university,uniOther:uv.uniOther});
@@ -855,9 +878,8 @@ function complete(){
   if(!/^[a-z0-9_]{3,20}$/.test(un)){err("Username: 3 to 20 letters, numbers or underscores.");return}
   const uv=readUni();if(uv.err){err(uv.err);return}
   $("#sb").disabled=true;
-  if(!(await usernameFree(un))){err("That username is taken. Try another.");$("#sb").disabled=false;return}
-  await saveProfile({first:f,middle:mi,last:l,username:un,university:uv.university,uniOther:uv.uniOther});
-  go("home");loginConfirm(user);
+  const available=await usernameFree(un);if(available!==true){err(available===null?"Could not verify username availability. Check your connection and try again.":"That username is taken. Try another.");$("#sb").disabled=false;return}
+  try{await saveProfile({first:f,middle:mi,last:l,username:un,university:uv.university,uniOther:uv.uniOther});go("home");loginConfirm(user)}catch(x){err(fbMsg(x));$("#sb").disabled=false}
  });
 }
 function verify(){
@@ -1415,9 +1437,7 @@ function profileView(){
   e.preventDefault();const f=$("#e1").value.trim(),m=$("#e2").value.trim(),l=$("#e3").value.trim();
   if(!f||!l){$("#er1").textContent="First and last name are needed.";return}
   const uv=readUni();if(uv.err){$("#er1").textContent=uv.err;return}
-  await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));
-  try{await updateProfile(auth.currentUser,{displayName:f+" "+l})}catch(x){}
-  toast("✅ Details saved");profileView();
+  try{await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));await updateProfile(auth.currentUser,{displayName:f+" "+l}).catch(()=>{});toast("✅ Details saved");profileView()}catch(x){$("#er1").textContent=fbMsg(x)}
  });
  if(pw)$("#pf").addEventListener("submit",async e=>{
   e.preventDefault();const c=$("#cp").value,n=$("#np").value,er=$("#er2");
