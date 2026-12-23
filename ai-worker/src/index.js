@@ -79,7 +79,7 @@ export default {
    if(raw.length>18000) return json({error:"That request is too long. Shorten it and try again."},413,origin);
    const body=JSON.parse(raw);
    const task=clean(body.task,20),question=clean(body.question,5000);
-    const history=Array.isArray(body.history)?body.history.slice(-12).map(m=>({role:m?.role==="assistant"?"assistant":"user",content:clean(m?.content,3500)})).filter(m=>m.content):[];
+    const history=Array.isArray(body.history)?body.history.slice(-6).map(m=>({role:m?.role==="assistant"?"assistant":"user",content:clean(m?.content,1200)})).filter(m=>m.content):[];
    if(!question) return json({error:"Write a question or answer first."},400,origin);
    let messages,tutorArticles=[];
    if(task==="mark") {
@@ -110,7 +110,7 @@ export default {
     ];
    } else return json({error:"This learning task is not available yet."},400,origin);
    const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?1200:1100,temperature:0.2});
-   const answer=typeof result.response==="string"?result.response:JSON.stringify(result);
+   const answer=modelText(result);
    if(task==="mark") {
     let marking;
     try {
