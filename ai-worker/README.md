@@ -1,8 +1,9 @@
 # LET'S LEARN AI Learning Centre — development setup
 
 ## What's included
-- Firebase-authenticated AI study tutor, grounded in course text supplied by the page.
+- Firebase-authenticated AI study tutor, automatically grounded in the selected built-in LET'S LEARN unit notes, with optional extra learner notes.
 - AI written-answer marking that scores meaning rather than exact keywords, awards partial marks, and returns feedback.
+- Live current-affairs research through a Google News RSS search localized to Ghana, with report dates and publisher links returned alongside the explanation.
 - Cloudflare Workers AI backend. No API key is placed in browser code.
 - Requests require a verified Firebase account. The Worker only accepts the GitHub Pages origin.
 
@@ -11,7 +12,7 @@ Use Cloudflare Workers Free only. Workers AI currently documents a 10,000-Neuron
 https://developers.cloudflare.com/workers-ai/platform/pricing/
 https://developers.cloudflare.com/workers/platform/pricing/
 
-The Worker uses the open model @cf/meta/llama-3.1-8b-instruct-fast. Confirm it remains available on the Free plan before deployment. If Cloudflare asks for billing or an upgrade, stop and do not proceed.
+The Worker uses `@cf/zai-org/glm-4.7-flash`, which Cloudflare's July 28, 2026 Workers AI update lists among models available on Workers Free. The Free allocation is 10,000 Neurons per day; requests stop when the allowance is exhausted. Never upgrade or add billing.
 
 ## Deploy only after review
 1. Create/sign in to a Cloudflare account using the Free plan.
@@ -25,7 +26,7 @@ The Worker uses the open model @cf/meta/llama-3.1-8b-instruct-fast. Confirm it r
 No Firebase database schema or Firestore rules changes are required by this first AI version. The Worker verifies Firebase ID tokens and does not read or write Firestore.
 
 ## Not yet included
-Live current-affairs search and uploaded-PDF retrieval need separate source/retrieval work. The tutor must not pretend it has live news access. Do not treat this first build as a complete AI system until those are implemented and tested.
+Automatic PDF/Word document ingestion is not yet included. Built-in LET'S LEARN unit notes are passed automatically to the tutor; learners may add pasted notes. Uploaded programme files need a separate secure upload and document-extraction design.
 
 
 ## Current integration status
@@ -34,6 +35,7 @@ Live current-affairs search and uploaded-PDF retrieval need separate source/retr
 - Existing written quizzes now offer **Mark with AI** and **Quick keyword check**. AI results are added to the learner's written score and answer sheet; the quick check remains available as a fallback.
 - The worker validates the model's JSON score before returning it to the app.
 - The AI endpoint URL is intentionally blank in the front end until a verified free-plan deployment is configured. The AI buttons will explain that the service is not connected; they will not silently call a paid service.
-- Live current-affairs search and automatic retrieval of uploaded programme documents are not yet implemented.
+- Live current-affairs search is implemented in the Worker and the in-app interface, but has not been deployed or live-tested.
+- Built-in course notes can be selected and sent automatically to the tutor. Automatic PDF/Word uploads and retrieval remain outstanding.
 - No Firestore data is written by this AI flow, so this change does not require Firestore rules or database schema changes.
 - Deployment, free-model eligibility verification, and real Firebase/browser testing remain outstanding. Do not upgrade to a paid Cloudflare plan or add billing.
