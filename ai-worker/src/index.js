@@ -1,0 +1,88 @@
+/**
+ * LET'S LEARN AI endpoint
+ * Free-plan-first: Cloudflare Workers AI binding only; no paid fallback.
+ * Requires Firebase ID-token authentication.
+ */
+const PROJECT_ID = "learnwithobama-50249";
+const ALLOWED_ORIGINS = new Set(["https://djayobama.github.io"]);
+const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+
+function json(data, status=200, origin="") {
+  return new Response(JSON.stringify(data), {status, headers:{
+    "content-type":"application/json; charset=utf-8",
+    "cache-control":"no-store",
+    "access-control-allow-origin":origin,
+    "vary":"Origin",
+    "access-control-allow-headers":"authorization, content-type",
+    "access-control-allow-methods":"POST, OPTIONS"
+  }});
+}
+function decode64url(s) {
+  const b=atob(s.replace(/-/g,"+").replace(/_/g,"/"));
+  return Uint8Array.from(b,c=>c.charCodeAt(0));
+}
+async function verifyFirebaseToken(token) {
+  const parts=token.split(".");
+  if(parts.length!==3) throw new Error("Sign in again to use the AI tutor.");
+  const header=JSON.parse(new TextDecoder().decode(decode64url(parts[0])));
+  const claims=JSON.parse(new TextDecoder().decode(decode64url(parts[1])));
+  if(header.alg!=="RS256" || !header.kid) throw new Error("Invalid sign-in token.");
+  const now=Math.floor(Date.now()/1000);
+  if(claims.aud!==PROJECT_ID || claims.iss!==`https://securetoken.google.com/${PROJECT_ID}` ||
+     !claims.sub || claims.exp<now || claims.iat>now+60 || !claims.email_verified) {
+    throw new Error("A verified LET'S LEARN account is required.");
+  }
+  const certs=await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
+  if(!certs.ok) throw new Error("Could not verify your sign-in. Try again.");
+  const keys=(await certs.json()).keys;
+  const jwk=keys.find(k=>k.kid===header.kid);
+  if(!jwk) throw new Error("Sign-in expired. Sign in again.");
+  const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+  const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decode64url(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));
+  if(!valid) throw new Error("Invalid sign-in token.");
+  return claims;
+}
+function clean(s,max) { return typeof s==="string" ? s.trim().slice(0,max) : ""; }
+export default {
+ async fetch(request, env) {
+  const origin=request.headers.get("Origin")||"";
+  if(!ALLOWED_ORIGINS.has(origin)) return json({error:"This website is not allowed."},403,"https://djayobama.github.io");
+  if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{
+   "access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS",
+   "access-control-allow-headers":"authorization, content-type","vary":"Origin"
+  }});
+  if(request.method!=="POST") return json({error:"Use POST."},405,origin);
+  try {
+   const auth=request.headers.get("Authorization")||"";
+   if(!auth.startsWith("Bearer ")) return json({error:"Please sign in first."},401,origin);
+   const claims=await verifyFirebaseToken(auth.slice(7));
+   const raw=await request.text();
+   if(raw.length>18000) return json({error:"That request is too long. Shorten it and try again."},413,origin);
+   const body=JSON.parse(raw);
+   const task=clean(body.task,20),question=clean(body.question,5000);
+   if(!question) return json({error:"Write a question or answer first."},400,origin);
+   let messages;
+   if(task==="mark") {
+    const answer=clean(body.answer,8000),rubric=clean(body.rubric,5000),modelAnswer=clean(body.modelAnswer,5000);
+    if(!answer || !rubric) return json({error:"A learner answer and marking guide are required."},400,origin);
+    messages=[
+     {role:"system",content:"You are a fair educational marker. Assess meaning, not exact wording. Accept valid alternative explanations and examples. Award partial marks using only the supplied rubric. Do not invent facts or criteria. If the answer is ambiguous, say so. Return valid JSON only with keys: score (number), maximum (number), percentage (number), verdict (short string), strengths (array of strings), improvements (array of strings), feedback (string), corrected_answer (string)."},
+     {role:"user",content:`Question: ${question}\nMarking rubric: ${rubric}\nReference answer (guidance only, not exact wording requirement): ${modelAnswer}\nLearner answer: ${answer}\nMark fairly for conceptual accuracy and relevant detail. Return JSON only.`}
+    ];
+   } else if(task==="tutor") {
+    const context=clean(body.context,7000);
+    messages=[
+     {role:"system",content:"You are the LET'S LEARN study tutor. Teach clearly, accurately and patiently. Prefer the learner's supplied course material when present; identify when you are using general knowledge. Explain unfamiliar terms, use examples, and never invent citations or claim to have checked live news. Help learners understand rather than submit work dishonestly."},
+     {role:"user",content:`Learner question: ${question}\nCourse material (may be empty): ${context||"No course material supplied."}`}
+    ];
+   } else return json({error:"This learning task is not available yet."},400,origin);
+   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?900:1100,temperature:0.2});
+   const answer=typeof result.response==="string"?result.response:JSON.stringify(result);
+   return json({answer,task,model:MODEL,student:claims.sub},200,origin);
+  } catch(e) {
+   const message=String(e&&e.message||"AI is temporarily unavailable.");
+   const status=/sign|verified|token/i.test(message)?401:503;
+   return json({error:message.includes("quota")||message.includes("limit")?"The free AI allowance may be exhausted. Try again after it resets; no paid upgrade will be made.":message},status,origin);
+  }
+ }
+};
