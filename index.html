@@ -815,7 +815,7 @@ function go(view,arg){
  else if(user&&profile&&["welcome","authView","verify","complete"].includes(view))view="home";
  cur=view;curArg=arg;window.scrollTo(0,0);VIEWS[view](arg);
 }
-function logout(){byeName=firstName();logUserActivity("Account","Signed out","You signed out of LET’S LEARN.");signOut(auth)}
+async function logout(){byeName=firstName();await logUserActivity("Account","Signed out","You signed out of LET’S LEARN.");await signOut(auth)}
 app.addEventListener("click",e=>{
  const th=e.target.closest("[data-theme-set]");if(th){setTheme(th.dataset.themeSet);return}
  if(e.target.closest("#out")){logout();return}
@@ -1245,7 +1245,8 @@ async function notifications(){
   const snap=await getDocs(query(collection(db,"users",user.uid,"activity"),orderBy("createdAt","desc"),limit(100)));
   snap.forEach(d=>boxItems.push(d.data()));
  }catch(e){console.warn("Could not load activity history",e)}
- const quizItems=(prog.attempts||[]).map(a=>({category:"Learning",title:"Quiz completed",details:`${a.id==="mistakes"?"Mistake practice":(UNITS.find(u=>u.id===a.id)||{}).title||"Course quiz"} · ${a.score}/${a.total} · ${a.date||"Recent"}`,createdAt:null,source:"progress"}));
+ const loggedQuizKeys=new Set(boxItems.filter(x=>x.title==="Quiz completed").map(x=>String(x.details||"").split(" · ").slice(0,2).join(" · ")));
+ const quizItems=(prog.attempts||[]).map(a=>({category:"Learning",title:"Quiz completed",details:`${a.id==="mistakes"?"Mistake practice":(UNITS.find(u=>u.id===a.id)||{}).title||"Course quiz"} · ${a.score}/${a.total} · ${a.date||"Recent"}`,createdAt:null,source:"progress"})).filter(a=>!loggedQuizKeys.has(a.details.split(" · ").slice(0,2).join(" · ")));
  const items=[...boxItems,...quizItems].sort((a,b)=>{
   const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
   const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
