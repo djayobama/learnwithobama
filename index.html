@@ -1131,7 +1131,7 @@ function splitAIDocument(text,source){
  for(const paragraph of cleanText.split(/\n\s*\n/)){
   const p=paragraph.trim();if(!p)continue;
   if((buffer+"\n\n"+p).length>1100&&buffer){chunks.push({source,text:buffer.trim(),part:++part});buffer="";}
-  if(p.length>1100){for(let i=0;i<p.length;i+=1000)chunks.push({source,text:p.slice(i,i+1000),part:++part});}
+  if(p.length>1100){if(buffer){chunks.push({source,text:buffer.trim(),part:++part});buffer="";}for(let i=0;i<p.length;i+=1000)chunks.push({source,text:p.slice(i,i+1000),part:++part});}
   else buffer+=(buffer?"\n\n":"")+p;
  }
  if(buffer)chunks.push({source,text:buffer,part:++part});
