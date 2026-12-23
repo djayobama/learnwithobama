@@ -1130,7 +1130,7 @@ function aiCentre(){
  <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="4" maxlength="5000" placeholder="Ask about a lesson, concept or general knowledge topic…"></textarea>
  <label for="aiContext">Course notes (optional)</label><textarea id="aiContext" rows="4" maxlength="7000" placeholder="Paste notes to keep the explanation aligned with your material…"></textarea>
  <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" data-go="practice">Back to Practice</button></div><div class="err" id="aiError" role="alert"></div><div class="fb" id="aiAnswer" hidden></div></div>
- <div class="card"><h3>Written-answer marking</h3><p class="small">AI marking will be available directly inside written quizzes when the secure free service is connected.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
+ <div class="card"><h3>AI written-answer marking</h3><p class="small">Open any course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements. The secure AI service must be connected before it can run.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
  $("#aiAsk").onclick=async()=>{
   const question=$("#aiQuestion").value.trim(),context=$("#aiContext").value.trim(),btn=$("#aiAsk"),err=$("#aiError"),out=$("#aiAnswer");
   err.textContent="";out.hidden=true;
