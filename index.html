@@ -1220,7 +1220,7 @@ function aiCentre(){
   conversation.push({role:"user",content:question});renderConversation();field.value="";addTyping();
   try{
    const unit=UNITS.find(u=>u.id===$("#aiUnit").value),context=buildAIContext(question,$("#aiContext").value.trim(),unit,uploadedAIDocChunks),token=await auth.currentUser.getIdToken();
-   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-12)})});
+   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-6)})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
    $("#aiTyping")?.remove();const answer=typeof data.answer==="string"?data.answer:"The tutor could not produce a readable answer. Please try again.";
    conversation.push({role:"assistant",content:answer});renderConversation();
