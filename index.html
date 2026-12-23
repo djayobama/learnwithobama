@@ -83,6 +83,9 @@ input[type=text],input[type=email],input[type=password],textarea,select{width:10
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:rise .4s both;max-width:90vw;text-align:center}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--flb);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{border-radius:12px;transition:background .18s,color .18s}
+.nav button.on{background:var(--soon);color:var(--accent)}
+.nav button span{line-height:1.2}
 .nav button{background:none;border:0;color:var(--sub);flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;padding:6px 4px;min-height:50px}
 .nav button svg{width:24px;height:24px}
 .nav button.on{color:var(--accent);font-weight:700}
@@ -790,7 +793,7 @@ const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Learn","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Me","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}">${ICON[i]}${l}</button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Profile","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
