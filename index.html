@@ -1123,17 +1123,84 @@ function review(arg){
  page(`<h2>Answer sheet</h2><div class="card"><b>${esc(d.title)}</b><br><span class="small">${d.kind==="q"?"Quiz":"Written"} · ${d.score}/${d.total} · ${new Date(d.at).toLocaleString()}</span></div>${items}<div class="row"><button class="ghost" data-go="learn">Back to learning</button></div>`,true);
 }
 
+/* ---------- Local programme-document reader and retrieval ---------- */
+const AI_DOC_MAX_FILES=3,AI_DOC_MAX_BYTES=20*1024*1024,AI_DOC_MAX_CHARS=120000;
+function splitAIDocument(text,source){
+ const cleanText=String(text||"").replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,AI_DOC_MAX_CHARS);
+ const chunks=[];let buffer="",part=0;
+ for(const paragraph of cleanText.split(/\n\s*\n/)){
+  const p=paragraph.trim();if(!p)continue;
+  if((buffer+"\n\n"+p).length>1100&&buffer){chunks.push({source,text:buffer.trim(),part:++part});buffer="";}
+  if(p.length>1100){for(let i=0;i<p.length;i+=1000)chunks.push({source,text:p.slice(i,i+1000),part:++part});}
+  else buffer+=(buffer?"\n\n":"")+p;
+ }
+ if(buffer)chunks.push({source,text:buffer,part:++part});
+ return chunks;
+}
+async function extractAIUpload(file){
+ if(file.size>AI_DOC_MAX_BYTES)throw new Error(file.name+" is larger than 20 MB.");
+ const name=file.name.toLowerCase();let text="";
+ if(name.endsWith(".pdf")){
+  const pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages=Math.min(pdf.numPages,60),parts=[];
+  for(let i=1;i<=pages;i++){
+   const page=await pdf.getPage(i),content=await page.getTextContent();
+   parts.push(content.items.map(x=>x.str||"").join(" "));
+   if(parts.join("\n").length>=AI_DOC_MAX_CHARS)break;
+  }
+  text=parts.join("\n\n");
+  if(pdf.numPages>pages)text+="\n[Only the first 60 pages were extracted.]";
+ }else if(name.endsWith(".docx")){
+  const mammoth=await import("https://cdn.jsdelivr.net/npm/mammoth@1.9.0/+esm");
+  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||"";
+ }else throw new Error("Unsupported file: "+file.name+". Upload a PDF or Word .docx file.");
+ if(!text.trim())throw new Error("No selectable text was found in "+file.name+". Scanned PDFs need OCR before they can be read.");
+ return splitAIDocument(text,file.name);
+}
+function buildAIContext(question,notes,unit,chunks){
+ let course="";
+ if(unit){const holder=document.createElement("div");holder.innerHTML=unit.notes;course="LET'S LEARN course: "+unit.title+"\n"+holder.innerText;}
+ const base=[course,notes?"Learner's additional notes:\n"+notes:""].filter(Boolean).join("\n\n");
+ const hasDocs=chunks&&chunks.length;
+ let context=base.slice(0,hasDocs?2600:6900);
+ if(hasDocs){
+  const terms=String(question||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[];
+  const ranked=chunks.map((chunk,index)=>{const body=chunk.text.toLowerCase();let score=0;for(const term of terms){const matches=body.split(term).length-1;if(matches)score+=Math.min(matches,4)*(term.length>6?2:1);}return{chunk,index,score};});
+  ranked.sort((a,b)=>b.score-a.score||a.index-b.index);
+  const chosen=[];let used=0,budget=Math.max(0,6900-context.length-80);
+  for(const item of ranked){const label="[Uploaded document: "+item.chunk.source+"; excerpt "+item.chunk.part+"]\n";const block=label+item.chunk.text;if(used+block.length>budget)continue;chosen.push({index:item.index,block});used+=block.length+2;if(used>=budget)break;}
+  chosen.sort((a,b)=>a.index-b.index);
+  if(chosen.length)context+=(context?"\n\n":"")+"Relevant uploaded programme-document excerpts:\n"+chosen.map(x=>x.block).join("\n\n");
+ }
+ return context.slice(0,6900);
+}
 /* ================= Built-in AI Learning Centre ================= */
 const AI_API_URL=""; // Connect only after the free backend is reviewed and deployed.
 function aiCentre(){
  page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">Tutoring, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">Built in</span></div>
  <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="3" maxlength="3000" placeholder="Ask about a concept, lesson or general knowledge topic…"></textarea>
  <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
+ <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
  <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
  <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>
  <div class="card"><h3>🌍 Current affairs</h3><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk">Research current affairs</button></div>
  <div class="err" id="aiError" role="alert"></div><div class="card" id="aiOutput" hidden><h3 id="aiOutputTitle">AI response</h3><div id="aiAnswer" style="white-space:pre-wrap"></div><div id="aiSources"></div></div>
  <div class="card"><h3>AI written-answer marking</h3><p class="small">Open a course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
+ let uploadedAIDocChunks=[];
+ $("#aiFiles").addEventListener("change",async event=>{
+  const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
+  if(!files.length){uploadedAIDocChunks=[];status.textContent="No documents selected.";return;}
+  if(files.length>AI_DOC_MAX_FILES){event.target.value="";status.textContent="Choose no more than 3 files at a time.";return;}
+  status.textContent="Reading "+files.length+" document(s) in this browser…";
+  try{
+   const extracted=[];
+   for(const file of files)extracted.push(...await extractAIUpload(file));
+   uploadedAIDocChunks=extracted;
+   status.textContent="Ready: "+files.map(x=>x.name).join(", ")+". "+extracted.length+" searchable text sections. The original files remain on this device.";
+  }catch(error){uploadedAIDocChunks=[];status.textContent=error.message||"Could not read that document.";}
+ });
  const ask=async(task)=>{
   const question=(task==="current"?$("#newsQuestion").value:$("#aiQuestion").value).trim(),err=$("#aiError"),out=$("#aiOutput"),answer=$("#aiAnswer"),sources=$("#aiSources");
   err.textContent="";out.hidden=true;sources.innerHTML="";
@@ -1143,7 +1210,7 @@ function aiCentre(){
   try{
    let context=$("#aiContext").value.trim();
    const unit=UNITS.find(u=>u.id===$("#aiUnit").value);
-   if(task==="tutor"&&unit){const holder=document.createElement("div");holder.innerHTML=unit.notes;context="LET'S LEARN course: "+unit.title+"\\n"+holder.innerText+"\\n"+context}
+   if(task==="tutor")context=buildAIContext(question,context,unit,uploadedAIDocChunks);
    const token=await auth.currentUser.getIdToken();
    const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,question,context})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
