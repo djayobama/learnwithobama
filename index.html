@@ -799,8 +799,8 @@ async function loginConfirm(u){
 }
 
 /* ================= Navigation ================= */
-const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me"};
+const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
@@ -1490,10 +1490,10 @@ function bindHelp(id,kind){
  });
 }
 function profileView(){
- const pw=user.providerData.some(p=>p.providerId==="password"),nb=Object.keys(prog.badges).length,done=UNITS.filter(u=>sc(u).total).length;
+ const nb=Object.keys(prog.badges).length,done=UNITS.filter(u=>sc(u).total).length;
  const ini=((profile.first||"?")[0]+((profile.last||"")[0]||"")).toUpperCase();
  const since=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString(undefined,{month:"long",year:"numeric"}):"";
- page(`<h2>Settings</h2><div class="card"><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap">${avatar(fullName(),user.uid,64)}<div><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div></div>
+ page(`<h2>Settings</h2><div class="card" style="position:relative;padding:22px"><button class="ghost sm" data-go="accountSettings" aria-label="Edit account profile" title="Edit profile" style="position:absolute;right:14px;top:14px;border-radius:50%;width:42px;height:42px;padding:0;font-size:1.15rem">✎</button><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap;padding-right:42px">${avatar(fullName(),user.uid,76)}<div style="min-width:0"><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div><div class="small" style="margin-top:12px">Your profile</div></div>
  <div class="card"><div class="unit"><h3 style="margin:0">Profile picture</h3><span class="small">Edit your photo</span></div><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap"><div style="flex:none">${avatar(fullName(),user.uid,64)}</div><div><input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden><div class="row" style="margin:0"><button class="ghost sm" id="pc">${AVC[user.uid]?"Change picture":"Choose picture"}</button>${AVC[user.uid]?`<button class="ghost sm" id="pr">Remove</button>`:""}</div><div class="small" style="margin-top:6px">Optional. JPG, PNG or WebP up to 5 MB. We shrink it for you. Without one, your initials are shown.</div></div></div><div id="pv"></div></div>
  <div class="card unit"><div><b>🔔 Activity &amp; Notifications</b><div class="small">See your recent activity and learning reminders</div></div><button class="sm" data-go="notifications">View</button></div><div class="grid" style="margin-bottom:14px"><div class="card tilt" role="button" tabindex="0" data-go="progress" style="margin:0"><b>📈 My progress</b><div class="small">Charts and what to study next</div></div><div class="card tilt" role="button" tabindex="0" data-go="planner" style="margin:0"><b>🗓️ Study planner</b><div class="small">Tasks, exams, calendar</div></div><div class="card tilt" role="button" tabindex="0" data-go="certs" style="margin:0"><b>🎓 Certificates</b><div class="small">Earn them by completing units</div></div><div class="card tilt" role="button" tabindex="0" data-go="leaderboard" style="margin:0"><b>🏆 Leaderboard</b><div class="small">Friendly ranking</div></div></div>
  <div class="card stats"><div><b>🔥 ${liveStreak()}</b><span class="small">streak</span></div><div><b>Lv ${level()}</b><span class="small">${prog.xp} XP</span></div><div><b>${prog.quizzes}</b><span class="small">quizzes</span></div><div><b>${nb}/${BADGES.length}</b><span class="small">badges</span></div></div>
@@ -1503,24 +1503,26 @@ function profileView(){
  <h3>Badges</h3><div class="bgrid">${BADGES.map(b=>`<div class="bd ${prog.badges[b.id]?"":"lock"}"><i>${b.i}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`).join("")}</div>
  <h3>Appearance</h3><div class="card"><div class="unit"><span>Theme</span><div class="row" style="margin:0"><button class="ghost sm" data-theme-set="auto">Match my device</button>${themeSeg()}</div></div><p class="small" style="margin:8px 0 0">☀ light · ◐ dark. “Match my device” follows your phone’s setting.</p></div>
  <div class="card"><label style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="lbt" ${prog.lbOff?"":"checked"} style="width:auto"> Show me on the leaderboard</label><p class="small" style="margin:6px 0 0">Shows your first name, last initial, username, level and XP to other students.</p></div>
- <h3>Account</h3><div class="card"><form id="nf" novalidate><div class="two"><div><label for="e1">First name</label><input type="text" id="e1" value="${esc(profile.first||"")}"></div><div><label for="e2">Middle name</label><input type="text" id="e2" value="${esc(profile.middle||"")}"></div></div><label for="e3">Last name</label><input type="text" id="e3" value="${esc(profile.last||"")}">${uniHTML(profile.university||"")}<div class="err" id="er1" role="alert"></div><button type="submit">Save details</button></form></div>
- ${pw?`<div class="card"><form id="pf" novalidate><label for="cp">Current password</label><input type="password" id="cp" autocomplete="current-password"><label for="np">New password</label><input type="password" id="np" autocomplete="new-password"><div class="err" id="er2" role="alert"></div><button type="submit">Change password</button></form></div>`:`<div class="card small">You signed in with Google, so your password is managed in your Google account.</div>`}
+ <div class="card unit"><div><b>👤 Account &amp; personal details</b><div class="small">Edit your name, university, profile photo and password.</div></div><button class="sm" data-go="accountSettings">Manage</button></div>
  <h3>Help and feedback</h3>
  ${helpForm("sf","Support","Something not working? Tell us and we will reply within 24 to 48 hours.","")}
  ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
  <div class="row"><button class="ghost" id="out">Sign out</button></div>`,true);
- $("#nf").addEventListener("submit",async e=>{
-  e.preventDefault();const f=$("#e1").value.trim(),m=$("#e2").value.trim(),l=$("#e3").value.trim();
-  if(!f||!l){$("#er1").textContent="First and last name are needed.";return}
-  const uv=readUni();if(uv.err){$("#er1").textContent=uv.err;return}
-  try{await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));await updateProfile(auth.currentUser,{displayName:f+" "+l}).catch(()=>{});toast("✅ Details saved");profileView()}catch(x){$("#er1").textContent=fbMsg(x)}
- });
- if(pw)$("#pf").addEventListener("submit",async e=>{
-  e.preventDefault();const c=$("#cp").value,n=$("#np").value,er=$("#er2");
-  if(!c||n.length<6){er.textContent="Enter your current password and a new one of at least 6 characters.";return}
-  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,n);await logUserActivity("Security","Password changed","Your account password was changed successfully.");er.textContent="";$("#cp").value="";$("#np").value="";toast("🔒 Password updated")}catch(x){er.textContent=fbMsg(x)}
- });
- bindUni();bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
+ bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
+ $("#lbt").onchange=()=>{prog.lbOff=!$(" #lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
+}
+
+function accountSettings(){
+ const pw=user.providerData.some(p=>p.providerId==="password");
+ page(`<div class="row"><button class="ghost sm" data-go="profile">← Back to Settings</button></div><h2>Account</h2><p class="small">Manage your personal information and account security in one place.</p>
+ <div class="card"><h3 style="margin-top:0">Personal details</h3><form id="nf" novalidate><div class="two"><div><label for="e1">First name</label><input type="text" id="e1" value="${esc(profile.first||"")}"></div><div><label for="e2">Middle name</label><input type="text" id="e2" value="${esc(profile.middle||"")}"></div></div><label for="e3">Last name</label><input type="text" id="e3" value="${esc(profile.last||"")}">${uniHTML(profile.university||"")}<div class="err" id="er1" role="alert"></div><button type="submit">Save profile</button></form></div>
+ <div class="card"><h3 style="margin-top:0">Password &amp; security</h3>${pw?`<form id="pwForm" novalidate><p class="small">We’ll verify your identity before changing your password.</p><label for="cp">Current password</label><input type="password" id="cp" autocomplete="current-password"><label for="np">New password</label><input type="password" id="np" autocomplete="new-password"><div class="err" id="er2" role="alert"></div><button type="submit">Continue</button></form>`:`<p class="small">Your account uses Google sign-in. Manage its password through your Google account.</p>`}</div>`,true);
+ $("#nf").addEventListener("submit",async e=>{e.preventDefault();const f=$("#e1").value.trim(),m=$("#e2").value.trim(),l=$("#e3").value.trim();if(!f||!l){$("#er1").textContent="First and last name are needed.";return}const uv=readUni();if(uv.err){$("#er1").textContent=uv.err;return}try{await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));await updateProfile(auth.currentUser,{displayName:f+" "+l}).catch(()=>{});toast("Profile updated");accountSettings()}catch(x){$("#er1").textContent=fbMsg(x)}});
+ if(pw)$("#pwForm").addEventListener("submit",async e=>{e.preventDefault();const c=$("#cp").value,v=$("#np").value,er=$("#er2");if(!c||v.length<8){er.textContent="Enter your current password and a new password of at least 8 characters.";return}try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,v);await logUserActivity("Security","Password changed","Your password was changed from Account settings.");toast("Password updated");accountSettings()}catch(x){er.textContent=fbMsg(x)}});
+ bindUni();
+}
+
+bindUni();bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
  $("#lbt").onchange=()=>{prog.lbOff=!$("#lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
 }
 
