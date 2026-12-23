@@ -1568,6 +1568,10 @@ function bindPic(){
 /* ================= Friends, messaging, groups and shared resources ================= */
 let socialTab="friends",activeChat=null,activeGroup=null;
 const pairId=(a,b)=>[a,b].sort().join("_");
+let presenceTimer=null,presenceUid=null;
+async function updateMyPresence(){if(!user?.uid||!user.emailVerified)return;try{await setDoc(doc(db,"presence",user.uid),{lastSeen:serverTimestamp()},{merge:true})}catch(e){}}
+function startMyPresence(){if(!user?.uid)return;if(presenceUid===user.uid&&presenceTimer)return;if(presenceTimer)clearInterval(presenceTimer);presenceUid=user.uid;updateMyPresence();presenceTimer=setInterval(updateMyPresence,45000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updateMyPresence()});window.addEventListener("pagehide",()=>{updateMyPresence()})}
+function stopMyPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceUid=null}
 const socialName=()=>profile.first+" "+(profile.last||"").charAt(0)+".";
 async function socialHub(){
  page(`<h2>👥 Study community</h2><p class="small">Connect with classmates, message friends, study in groups and share useful links or notes.</p>
@@ -1634,8 +1638,9 @@ app.innerHTML=`<p class="small" style="margin-top:20vh;text-align:center">Loadin
 onAuthStateChanged(auth,async u=>{
  if(signingUp)return;
  const was=cur;user=u;
- if(!u){profile=null;prog=null;loginInfo=null;go("welcome");return}
+ if(!u){stopMyPresence();profile=null;prog=null;loginInfo=null;go("welcome");return}
  if(!u.emailVerified){go("verify");return}
+ startMyPresence();
  await loadAccount(u);
  if(!profile){go("complete");return}
  const at=store.get("attempt_"+u.uid,null);
