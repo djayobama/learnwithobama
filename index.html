@@ -1235,7 +1235,7 @@ function aiCentre(){
   finally{button.disabled=false;}
  });
  renderLibrary();renderReminders();paintFocus();
- const reminderCheck=setInterval(()=>{const due=reminders.filter(r=>!r.notified&&r.at<=Date.now());if(due.length){due.forEach(r=>{r.notified=true;toast("Study reminder: "+esc(r.text));});store.set(reminderKey,reminders);renderReminders();}},15000);
+ const reminderCheck=setInterval(()=>{if(!$("#aiReminderList")){clearInterval(reminderCheck);if(focusTimer)clearInterval(focusTimer);return;}const due=reminders.filter(r=>!r.notified&&r.at<=Date.now());if(due.length){due.forEach(r=>{r.notified=true;toast("Study reminder: "+esc(r.text));});store.set(reminderKey,reminders);renderReminders();}},15000);
 
  let savedChats=store.get(historyKey,[]).filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages));
  let currentChatId=null;
