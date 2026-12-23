@@ -26,7 +26,7 @@ The Worker uses `@cf/zai-org/glm-4.7-flash`, which Cloudflare's July 28, 2026 Wo
 No Firebase database schema or Firestore rules changes are required by this first AI version. The Worker verifies Firebase ID tokens and does not read or write Firestore.
 
 ## Not yet included
-Automatic PDF/Word document ingestion is not yet included. Built-in LET'S LEARN unit notes are passed automatically to the tutor; learners may add pasted notes. Uploaded programme files need a separate secure upload and document-extraction design.
+PDF and Word `.docx` upload is implemented in the main app using browser-side extraction (PDF.js and Mammoth). Extracted text is split into sections and question-relevant excerpts are selected locally before being sent to the Worker. Original files are not uploaded or stored by the service. Scanned PDFs without selectable text are not supported yet; OCR is not included. The current in-memory document selection lasts only while the AI Learning Centre page remains open.
 
 
 ## Current integration status
