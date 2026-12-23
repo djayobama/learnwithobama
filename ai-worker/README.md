@@ -39,3 +39,4 @@ PDF and Word `.docx` upload is implemented in the main app using browser-side ex
 - Built-in course notes and uploaded PDF/Word `.docx` text can be combined for tutoring. Document extraction and question-relevant excerpt retrieval happen in the browser; the Worker receives only extracted text, not the original file.
 - No Firestore data is written by this AI flow, so this change does not require Firestore rules or database schema changes.
 - Deployment and real Firebase/browser testing remain outstanding. Cloudflare currently lists GLM-4.7-Flash as a Workers Free model; the account's plan and remaining daily allowance still need to be confirmed at deployment. The main app's `AI_API_URL` is intentionally blank until the owner deploys and verifies the Worker on the Free plan. Do not upgrade to a paid Cloudflare plan or add billing.
+
