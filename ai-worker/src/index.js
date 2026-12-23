@@ -51,9 +51,9 @@ async function searchCurrentAffairs(topic) {
  const response=await fetch(url,{headers:{"accept":"application/rss+xml, application/xml, text/xml"}});
  if(!response.ok) throw new Error("Live news search is unavailable right now.");
  const xml=await response.text();
- const blocks=[...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/gi)].slice(0,6);
- const tag=(block,name)=>{const re=new RegExp("<"+name+"(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</"+name+">","i");const m=block.match(re);return decodeEntities(m?m[1].replace(/<!\\[CDATA\\[|\\]\\]>/g,""):"");};
- return blocks.map((m,i)=>{const b=m[1],src=b.match(/<source[^>]*url=["\']([^"\']+)["\'][^>]*>([\\s\\S]*?)<\\/source>/i);return {number:i+1,title:tag(b,"title"),url:src?src[1]:tag(b,"link"),publisher:src?decodeEntities(src[2]):"Google News",published:tag(b,"pubDate")};}).filter(x=>x.title&&/^https:\\/\\//i.test(x.url));
+ const blocks=[...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0,6);
+ const tag=(block,name)=>{const patterns={title:/<title[^>]*>([\s\S]*?)<\/title>/i,link:/<link[^>]*>([\s\S]*?)<\/link>/i,pubDate:/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i};const m=block.match(patterns[name]);return decodeEntities(m?m[1].replace(/<!\[CDATA\[|\]\]>/g,""):"");};
+ return blocks.map((m,i)=>{const b=m[1],src=b.match(/<source[^>]*url="([^"]+)"[^>]*>([\s\S]*?)<\/source>/i);return {number:i+1,title:tag(b,"title"),url:src?src[1]:tag(b,"link"),publisher:src?decodeEntities(src[2]):"Google News",published:tag(b,"pubDate")};}).filter(x=>x.title&&/^https:\/\//i.test(x.url));
 }
 export default {
  async fetch(request, env) {
