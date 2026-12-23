@@ -5,7 +5,7 @@
  */
 const PROJECT_ID = "learnwithobama-50249";
 const ALLOWED_ORIGINS = new Set(["https://djayobama.github.io"]);
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 
 function json(data, status=200, origin="") {
   return new Response(JSON.stringify(data), {status, headers:{
