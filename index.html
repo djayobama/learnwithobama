@@ -1199,7 +1199,7 @@ function aiCentre(){
  const renderConversation=()=>{
   messagesEl.innerHTML="";
   const all=[{role:"assistant",content:"Hello! I’m your LET’S LEARN tutor. Ask me about your lessons, upload study documents, or ask a general question. We can keep talking and build on your previous questions."},...conversation];
-  all.forEach(m=>{const line=document.createElement("div"),bubble=document.createElement("div"),body=document.createElement("div");line.className="chat-line "+(m.role==="user"?"mine":"theirs");bubble.className="chat-bubble";body.className="chat-text";body.innerHTML=esc(m.content).replace(/\\*\\*(.*?)\\*\\*/g,"<strong>$1</strong>").replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>").replace(/\\n/g,"<br>");bubble.appendChild(body);line.appendChild(bubble);messagesEl.appendChild(line)});
+  all.forEach(m=>{const line=document.createElement("div"),bubble=document.createElement("div"),body=document.createElement("div");line.className="chat-line "+(m.role==="user"?"mine":"theirs");bubble.className="chat-bubble";body.className="chat-text";body.innerHTML=esc(m.content).replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");bubble.appendChild(body);line.appendChild(bubble);messagesEl.appendChild(line)});
   messagesEl.scrollTop=messagesEl.scrollHeight;
  };
  const addTyping=()=>{const line=document.createElement("div"),bubble=document.createElement("div");line.id="aiTyping";line.className="chat-line theirs";bubble.className="chat-bubble";bubble.textContent="Thinking…";line.appendChild(bubble);messagesEl.appendChild(line);messagesEl.scrollTop=messagesEl.scrollHeight};
