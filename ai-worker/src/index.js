@@ -66,7 +66,7 @@ export default {
     const answer=clean(body.answer,8000),rubric=clean(body.rubric,5000),modelAnswer=clean(body.modelAnswer,5000);
     if(!answer || !rubric) return json({error:"A learner answer and marking guide are required."},400,origin);
     messages=[
-     {role:"system",content:"You are a fair educational marker. Assess meaning, not exact wording. Accept valid alternative explanations and examples. Award partial marks using only the supplied rubric. Do not invent facts or criteria. If the answer is ambiguous, say so. Return valid JSON only with keys: score (number), maximum (number), percentage (number), verdict (short string), strengths (array of strings), improvements (array of strings), feedback (string), corrected_answer (string)."},
+     {role:"system",content:"You are a fair educational marker. Assess meaning, not exact wording. Accept valid alternative explanations and examples. Award partial marks using only the supplied rubric. Do not invent facts or criteria. If the answer is ambiguous, say so. Return one valid JSON object only, with no markdown fences or extra text. Required keys: score (number), maximum (number), percentage (number), verdict (short string), strengths (array of strings), improvements (array of strings), feedback (string), corrected_answer (string). Score must be between zero and maximum. Use the rubric maximum; do not award marks for unsupported claims."},
      {role:"user",content:`Question: ${question}\nMarking rubric: ${rubric}\nReference answer (guidance only, not exact wording requirement): ${modelAnswer}\nLearner answer: ${answer}\nMark fairly for conceptual accuracy and relevant detail. Return JSON only.`}
     ];
    } else if(task==="tutor") {
@@ -76,8 +76,20 @@ export default {
      {role:"user",content:`Learner question: ${question}\nCourse material (may be empty): ${context||"No course material supplied."}`}
     ];
    } else return json({error:"This learning task is not available yet."},400,origin);
-   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?900:1100,temperature:0.2});
+   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?1200:1100,temperature:0.2});
    const answer=typeof result.response==="string"?result.response:JSON.stringify(result);
+   if(task==="mark") {
+    let marking;
+    try {
+     const match=answer.match(/\\{[\\s\\S]*\\}/);
+     if(!match) throw new Error("No JSON object");
+     marking=JSON.parse(match[0]);
+     const score=Number(marking.score),maximum=Number(marking.maximum);
+     if(!Number.isFinite(score)||!Number.isFinite(maximum)||maximum<=0||score<0||score>maximum) throw new Error("Invalid score");
+     marking={score,maximum,percentage:Math.round(score/maximum*100),verdict:clean(marking.verdict,160),strengths:Array.isArray(marking.strengths)?marking.strengths.slice(0,8).map(x=>clean(x,300)):[],improvements:Array.isArray(marking.improvements)?marking.improvements.slice(0,8).map(x=>clean(x,300)):[],feedback:clean(marking.feedback,2500),corrected_answer:clean(marking.corrected_answer,3500)};
+    } catch(e) { return json({error:"The marker could not produce a reliable score. Please try again or use the quick keyword check."},502,origin); }
+    return json({marking,task,model:MODEL,student:claims.sub},200,origin);
+   }
    return json({answer,task,model:MODEL,student:claims.sub},200,origin);
   } catch(e) {
    const message=String(e&&e.message||"AI is temporarily unavailable.");
