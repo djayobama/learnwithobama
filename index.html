@@ -947,7 +947,8 @@ function topics(){
  <div class="row"><button class="ghost" data-go="learn">Back to units</button></div>`,true);
 }
 function topic(id){
- const u=UNITS.find(x=>x.id===id),lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
+ const u=UNITS.find(x=>x.id===id);if(u)logUserActivity("Learning","Topic opened",u.title);
+ const lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
  page(`<h2>${esc(u.title)}</h2><div class="card notes">${u.notes}</div>
  <div class="row"><button data-go="ready" data-arg="${u.id}">Take the quiz (timed)</button><button data-go="written" data-arg="${u.id}">Written questions</button></div>
  <div class="row">${lq?`<button class="ghost" data-go="review" data-arg="q:${u.id}">Last quiz answers</button>`:""}${lw?`<button class="ghost" data-go="review" data-arg="w:${u.id}">Last written answers</button>`:""}<button class="ghost" data-go="topics">Back</button></div>`,true);
@@ -1211,6 +1212,7 @@ function perf(){
  return{at,stats,miss};
 }
 function mistakeNotebook(){
+ logUserActivity("Revision","Mistake Notebook opened",`${Object.keys(prog.mistakes||{}).length} saved mistakes`);
  const list=Object.keys(prog.mistakes||{}).filter(h=>QINDEX[h]);
  const groups={};list.forEach(h=>{const item=QINDEX[h];(groups[item.u.id]=groups[item.u.id]||[]).push({h,q:item.q,u:item.u})});
  const body=list.length?Object.keys(groups).map(id=>{
@@ -1409,7 +1411,7 @@ function community(){
   const text=$("#qt").value.trim();
   if(text.length<8){$("#err").textContent="Write your question in a little more detail.";return}
   $("#qp").disabled=true;
-  try{await addDoc(collection(db,"questions"),Object.assign({text,topic:$("#qu").value,views:0,likes:0,createdAt:serverTimestamp()},who()));$("#qt").value="";$("#err").textContent="";toast("✅ Question posted");loadQs()}
+  try{await addDoc(collection(db,"questions"),Object.assign({text,topic:$("#qu").value,views:0,likes:0,createdAt:serverTimestamp()},who()));await logUserActivity("Community","Question posted",$("#qu").value);$("#qt").value="";$("#err").textContent="";toast("✅ Question posted");loadQs()}
   catch(e){$("#err").textContent="Could not post right now. Try again later."}
   $("#qp").disabled=false;
  };
@@ -1437,7 +1439,7 @@ async function toggleLike(id){
  try{
   const had=(await getDoc(lref)).exists(),b=writeBatch(db);
   if(had){b.delete(lref);b.update(qref,{likes:increment(-1)})}else{b.set(lref,{at:serverTimestamp()});b.update(qref,{likes:increment(1)})}
-  await b.commit();LIKED[id]=!had;
+  await b.commit();await logUserActivity("Community",had?"Question unliked":"Question liked","Community question interaction");LIKED[id]=!had;
   const row=cmList.find(x=>x.id===id);if(row)row.likes=num(row.likes)+(had?-1:1);
   if(cur==="thread")thread(id);else if(cur==="community")renderQs();
  }catch(e){toast("Could not update the like right now.")}
@@ -1464,7 +1466,7 @@ async function thread(id){
   $("#ap").onclick=async()=>{
    const text=$("#at").value.trim();if(text.length<4){$("#err").textContent="Write your answer first.";return}
    $("#ap").disabled=true;
-   try{await addDoc(collection(db,"questions",id,"answers"),Object.assign({text,createdAt:serverTimestamp()},who()));prog.posts++;checkBadges();saveProg();thread(id)}
+   try{await addDoc(collection(db,"questions",id,"answers"),Object.assign({text,createdAt:serverTimestamp()},who()));await logUserActivity("Community","Answer posted","You replied to a community question.");prog.posts++;checkBadges();saveProg();thread(id)}
    catch(e){$("#err").textContent="Could not post right now.";$("#ap").disabled=false}
   };
  }catch(e){$("#th").innerHTML=`<div class="card soon">The community is not available right now. Please try again later.</div>`}
