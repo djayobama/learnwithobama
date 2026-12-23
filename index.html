@@ -1507,7 +1507,7 @@ function profileView(){
  ${helpForm("sf","Support","Something not working? Tell us and we will reply within 24 to 48 hours.","")}
  ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
  <div class="row"><button class="ghost" id="out">Sign out</button></div>`,true);
- bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
+ hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
  $("#lbt").onchange=()=>{prog.lbOff=!$(" #lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
 }
 
@@ -1521,10 +1521,6 @@ function accountSettings(){
  $("#nf").addEventListener("submit",async e=>{e.preventDefault();const f=$("#e1").value.trim(),m=$("#e2").value.trim(),l=$("#e3").value.trim();if(!f||!l){$("#er1").textContent="First and last name are needed.";return}const uv=readUni();if(uv.err){$("#er1").textContent=uv.err;return}try{await saveProfile(Object.assign({},profile,{first:f,middle:m,last:l,university:uv.university,uniOther:uv.uniOther}));await updateProfile(auth.currentUser,{displayName:f+" "+l}).catch(()=>{});toast("Profile updated");accountSettings()}catch(x){$("#er1").textContent=fbMsg(x)}});
  if(pw)$("#pwForm").addEventListener("submit",async e=>{e.preventDefault();const c=$("#cp").value,v=$("#np").value,er=$("#er2");if(!c||v.length<8){er.textContent="Enter your current password and a new password of at least 8 characters.";return}try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,v);await logUserActivity("Security","Password changed","Your password was changed from Account settings.");toast("Password updated");accountSettings()}catch(x){er.textContent=fbMsg(x)}});
  bindUni();bindPic();hydrateAvatars();
-}
-
-bindUni();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
- $("#lbt").onchange=()=>{prog.lbOff=!$("#lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
 }
 
 function bindPic(){
