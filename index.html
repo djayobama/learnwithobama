@@ -948,7 +948,7 @@ function topics(){
 }
 function topic(id){
  const u=UNITS.find(x=>x.id===id);if(u)logUserActivity("Learning","Topic opened",u.title);
- const lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
+ const lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
  page(`<h2>${esc(u.title)}</h2><div class="card notes">${u.notes}</div>
  <div class="row"><button data-go="ready" data-arg="${u.id}">Take the quiz (timed)</button><button data-go="written" data-arg="${u.id}">Written questions</button></div>
  <div class="row">${lq?`<button class="ghost" data-go="review" data-arg="q:${u.id}">Last quiz answers</button>`:""}${lw?`<button class="ghost" data-go="review" data-arg="w:${u.id}">Last written answers</button>`:""}<button class="ghost" data-go="topics">Back</button></div>`,true);
