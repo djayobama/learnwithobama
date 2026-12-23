@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - feature/ai-learning-centre
+      - ai-studio-upgrade
   pull_request:
     branches:
       - main
