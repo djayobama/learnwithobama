@@ -8,6 +8,7 @@ const crypto=require("node:crypto");
 initializeApp();
 const db=getFirestore();
 const resendApiKey=defineSecret("RESEND_API_KEY");
+const otpHashSecret=defineSecret("OTP_HASH_SECRET");
 const mailFrom=defineString("MAIL_FROM");
 
 function requireRecentVerifiedUser(request){
@@ -18,13 +19,13 @@ function requireRecentVerifiedUser(request){
   return request.auth.uid;
 }
 function digest(uid,code){
-  return crypto.createHmac("sha256",process.env.FUNCTIONS_CONFIG_SECRET||"lets-learn-otp-v1").update(uid+":"+code).digest("hex");
+  return crypto.createHmac("sha256",otpHashSecret.value()).update(uid+":"+code).digest("hex");
 }
 async function sendEmail(to,subject,html){
   const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+resendApiKey.value(),"Content-Type":"application/json"},body:JSON.stringify({from:mailFrom.value(),to:[to],subject,html})});
   if(!response.ok) throw new Error("Email provider rejected the message ("+response.status+").");
 }
-exports.requestPasswordChangeCode=onCall({secrets:[resendApiKey],maxInstances:5},async request=>{
+exports.requestPasswordChangeCode=onCall({secrets:[resendApiKey,otpHashSecret],maxInstances:5},async request=>{
   const uid=requireRecentVerifiedUser(request);
   const user=await getAuth().getUser(uid);
   if(!user.email||!user.emailVerified) throw new HttpsError("failed-precondition","A verified email address is required.");
