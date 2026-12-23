@@ -26,3 +26,14 @@ No Firebase database schema or Firestore rules changes are required by this firs
 
 ## Not yet included
 Live current-affairs search and uploaded-PDF retrieval need separate source/retrieval work. The tutor must not pretend it has live news access. Do not treat this first build as a complete AI system until those are implemented and tested.
+
+
+## Current integration status
+
+- The AI Tutor is a first-class page inside the main LET'S LEARN app.
+- Existing written quizzes now offer **Mark with AI** and **Quick keyword check**. AI results are added to the learner's written score and answer sheet; the quick check remains available as a fallback.
+- The worker validates the model's JSON score before returning it to the app.
+- The AI endpoint URL is intentionally blank in the front end until a verified free-plan deployment is configured. The AI buttons will explain that the service is not connected; they will not silently call a paid service.
+- Live current-affairs search and automatic retrieval of uploaded programme documents are not yet implemented.
+- No Firestore data is written by this AI flow, so this change does not require Firestore rules or database schema changes.
+- Deployment, free-model eligibility verification, and real Firebase/browser testing remain outstanding. Do not upgrade to a paid Cloudflare plan or add billing.
