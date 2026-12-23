@@ -11,7 +11,7 @@ Use Cloudflare Workers Free only. Workers AI currently documents a 10,000-Neuron
 https://developers.cloudflare.com/workers-ai/platform/pricing/
 https://developers.cloudflare.com/workers/platform/pricing/
 
-The Worker uses the open model @cf/meta/llama-3.1-8b-instruct. Confirm it remains available on the Free plan before deployment. If Cloudflare asks for billing or an upgrade, stop and do not proceed.
+The Worker uses the open model @cf/meta/llama-3.1-8b-instruct-fast. Confirm it remains available on the Free plan before deployment. If Cloudflare asks for billing or an upgrade, stop and do not proceed.
 
 ## Deploy only after review
 1. Create/sign in to a Cloudflare account using the Free plan.
