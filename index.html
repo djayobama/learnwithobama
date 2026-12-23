@@ -1177,7 +1177,7 @@ function buildAIContext(question,notes,unit,chunks){
  return context.slice(0,6900);
 }
 /* ================= Built-in AI Learning Centre ================= */
-const AI_API_URL=""; // Connect only after the free backend is reviewed and deployed.
+const AI_API_URL="https://learnwithobama.letslearn-feedback.workers.dev"; // Cloudflare Workers AI free-first endpoint.
 function aiCentre(){
  page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">Tutoring, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">Built in</span></div>
  <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="3" maxlength="3000" placeholder="Ask about a concept, lesson or general knowledge topic…"></textarea>
