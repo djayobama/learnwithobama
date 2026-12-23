@@ -1254,7 +1254,7 @@ function aiCentre(){
   const open=e.target.closest("[data-ai-open]");
   if(open){saveChat();const item=savedChats.find(x=>x.id===open.dataset.aiOpen);if(!item)return;currentChatId=item.id;conversation=item.messages.map(m=>({role:m.role,content:m.content}));renderConversation();err.textContent="";sources.innerHTML="";field.focus();}
  });
- const addTyping=()=>{const line=document.createElement("div"),bubble=document.createElement("div");line.id="aiTyping";line.className="chat-line theirs";bubble.className="chat-bubble";bubble.textContent="Thinking…";line.appendChild(bubble);messagesEl.appendChild(line);messagesEl.scrollTop=messagesEl.scrollHeight};
+ const addTyping=(label="Thinking…")=>{const line=document.createElement("div"),bubble=document.createElement("div");line.id="aiTyping";line.className="chat-line theirs";bubble.className="chat-bubble";bubble.textContent=label;line.appendChild(bubble);messagesEl.appendChild(line);messagesEl.scrollTop=messagesEl.scrollHeight};
  $("#newAIChat").onclick=()=>{saveChat();currentChatId=null;conversation=[];renderConversation();err.textContent="";sources.innerHTML="";field.focus()};
  $("#aiFiles").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
@@ -1269,7 +1269,7 @@ function aiCentre(){
   if(question.length<3){err.textContent="Enter a question first.";return}
   if(!AI_API_URL){err.textContent="The secure AI service is not connected.";return}
   const send=$("#aiAsk");send.disabled=true;field.disabled=true;
-  conversation.push({role:"user",content:question});renderConversation();saveChat();field.value="";addTyping();
+  conversation.push({role:"user",content:question});renderConversation();saveChat();field.value="";addTyping(/\\b(current|today|latest|president|minister|research|sources)\\b/i.test(question)?"Checking live sources…":"Preparing your answer…");
   try{
    const unit=UNITS.find(u=>u.id===$("#aiUnit").value),context=buildAIContext(question,$("#aiContext").value.trim(),unit,uploadedAIDocChunks),token=await auth.currentUser.getIdToken();
    const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-6),preferences})});
