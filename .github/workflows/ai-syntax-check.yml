@@ -1,4 +1,4 @@
-name: AI feature syntax checks
+name: AI feature syntax checks (current build)
 on:
   push:
     branches:
