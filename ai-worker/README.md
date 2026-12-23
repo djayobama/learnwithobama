@@ -25,7 +25,7 @@ The Worker uses `@cf/zai-org/glm-4.7-flash`, which Cloudflare's July 28, 2026 Wo
 
 No Firebase database schema or Firestore rules changes are required by this first AI version. The Worker verifies Firebase ID tokens and does not read or write Firestore.
 
-## Not yet included
+## Document-reader limitations
 PDF and Word `.docx` upload is implemented in the main app using browser-side extraction (PDF.js and Mammoth). Extracted text is split into sections and question-relevant excerpts are selected locally before being sent to the Worker. Original files are not uploaded or stored by the service. Scanned PDFs without selectable text are not supported yet; OCR is not included. The current in-memory document selection lasts only while the AI Learning Centre page remains open.
 
 
@@ -38,4 +38,4 @@ PDF and Word `.docx` upload is implemented in the main app using browser-side ex
 - Live current-affairs search is implemented in the Worker and the in-app interface, but has not been deployed or live-tested.
 - Built-in course notes and uploaded PDF/Word `.docx` text can be combined for tutoring. Document extraction and question-relevant excerpt retrieval happen in the browser; the Worker receives only extracted text, not the original file.
 - No Firestore data is written by this AI flow, so this change does not require Firestore rules or database schema changes.
-- Deployment, free-model eligibility verification, and real Firebase/browser testing remain outstanding. The main app's `AI_API_URL` is intentionally blank until the owner deploys and verifies the Worker on the Free plan. Do not upgrade to a paid Cloudflare plan or add billing.
+- Deployment and real Firebase/browser testing remain outstanding. Cloudflare currently lists GLM-4.7-Flash as a Workers Free model; the account's plan and remaining daily allowance still need to be confirmed at deployment. The main app's `AI_API_URL` is intentionally blank until the owner deploys and verifies the Worker on the Free plan. Do not upgrade to a paid Cloudflare plan or add billing.
