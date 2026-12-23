@@ -110,7 +110,13 @@ export default {
     const history=Array.isArray(body.history)?body.history.slice(-6).map(m=>({role:m?.role==="assistant"?"assistant":"user",content:clean(m?.content,1200)})).filter(m=>m.content):[];
    if(!question) return json({error:"Write a question or answer first."},400,origin);
    let messages,tutorArticles=[];
-   if(task==="mark") {
+   if(task==="image") {
+    const prompt=clean(body.prompt||question,1800);
+    if(!prompt) return json({error:"Describe the image you want to create."},400,origin);
+    const generated=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt,steps:4});
+    if(typeof generated?.image!=="string" || !generated.image) throw new Error("The image model did not return an image. Please try again.");
+    return json({image:generated.image,mimeType:"image/jpeg",task,model:"@cf/black-forest-labs/flux-1-schnell",student:claims.sub},200,origin);
+   } else if(task==="mark") {
     const answer=clean(body.answer,8000),rubric=clean(body.rubric,5000),modelAnswer=clean(body.modelAnswer,5000);
     if(!answer || !rubric) return json({error:"A learner answer and marking guide are required."},400,origin);
     messages=[
