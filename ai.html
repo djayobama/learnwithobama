@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10213b"><title>AI Learning Centre · LET'S LEARN</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1626;--card:#15243d;--line:#30415f;--txt:#f1f5fb;--muted:#b5c3d8;--accent:#35b394}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:18px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 24px}
+a{color:#7edfc3}h1,h2{font-family:Georgia,serif;line-height:1.2}h1{font-size:clamp(2rem,7vw,3rem)}.muted{color:var(--muted);font-size:.94rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+label{display:block;font-weight:650;margin:12px 0 5px}textarea,input{width:100%;font:inherit;color:var(--txt);background:#0d1a2e;border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:110px;resize:vertical}button{font:inherit;background:#1f8f74;color:white;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer}button.secondary{background:transparent;border:1px solid var(--line);color:var(--txt)}button:disabled{opacity:.5;cursor:wait}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{background:transparent;border:1px solid var(--line)}.tab.active{background:#1f8f74;border-color:#1f8f74}
+.hidden{display:none}.status{padding:12px;border-radius:10px;background:#0d1a2e;color:var(--muted);white-space:pre-wrap}.result{white-space:pre-wrap;overflow-wrap:anywhere}.score{font-size:2rem;font-weight:800;color:#7edfc3}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+</style></head><body><main>
+<div class="top"><a href="./index.html">← LET'S LEARN</a><span class="muted" id="account">Checking account…</span></div>
+<h1>AI Learning Centre</h1><p class="muted">A study partner for understanding lessons, practising answers and improving your writing.</p>
+<div class="card"><b>Free-first preview</b><p class="muted">AI is available only after the secure service is configured. It will not ask you to pay or upgrade. Live current affairs and programme-document search are still being built.</p><div id="status" class="status">Checking sign-in…</div></div>
+<div class="tabs"><button class="tab active" data-tab="tutor">Ask the tutor</button><button class="tab" data-tab="mark">Mark my written answer</button></div>
+<section id="tutor" class="card">
+<h2>Ask the tutor</h2><p class="muted">Ask for an explanation, example, summary, translation or study help. Add course notes to help the tutor stay on topic.</p>
+<label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
+<label for="context">Course notes or learning material (optional)</label><textarea id="context" maxlength="7000" placeholder="Paste the relevant lesson notes here…"></textarea>
+<div class="row"><button id="ask">Ask AI tutor</button></div><div id="tutorResult" class="status result hidden"></div>
+</section>
+<section id="mark" class="card hidden">
+<h2>AI written-quiz marker</h2><p class="muted">The marker should accept correct ideas in different words and award partial marks. Review its feedback; AI marks are guidance, not an infallible official grade.</p>
+<label for="mq">Question</label><textarea id="mq" maxlength="5000" placeholder="Write the written quiz question…"></textarea>
+<label for="rubric">Marking guide / points to look for</label><textarea id="rubric" maxlength="5000" placeholder="List the key concepts or marking criteria…"></textarea>
+<label for="model">Reference answer (optional)</label><textarea id="model" maxlength="5000" placeholder="Paste a model answer if available…"></textarea>
+<label for="answer">Learner's answer</label><textarea id="answer" maxlength="8000" placeholder="Paste or write the learner's full answer…"></textarea>
+<div class="row"><button id="markBtn">Mark my answer</button></div><div id="markResult" class="status result hidden"></div>
+</section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
+const auth=getAuth(app);
+const AI_API_URL=""; // Add the deployed Free-plan Worker URL only after owner review.
+let currentUser=null;
+const $=id=>document.getElementById(id);
+onAuthStateChanged(auth,u=>{currentUser=u&&u.emailVerified?u:null;$("account").textContent=currentUser?("Signed in: "+(currentUser.email||"student")):"Not signed in";$("status").textContent=currentUser?(AI_API_URL?"Ready when you are.":"AI service is not connected yet. The development preview is safe; no request will be sent."):"Please sign in to LET'S LEARN with a verified account, then return here.";});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("tutor").classList.toggle("hidden",b.dataset.tab!=="tutor");$("mark").classList.toggle("hidden",b.dataset.tab!=="mark")}));
+async function send(task,fields,resultId,buttonId){
+ const out=$(resultId),btn=$(buttonId);out.classList.remove("hidden");out.textContent="";if(!currentUser){out.textContent="Sign in with a verified LET'S LEARN account first.";return}
+ if(!AI_API_URL){out.textContent="AI is not connected yet. This is intentional: no secret key is exposed and no paid service is being used.";return}
+ btn.disabled=true;out.textContent="Thinking…";
+ try{const token=await currentUser.getIdToken();const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,...fields})});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI request failed.");out.textContent=data.answer||"No answer returned.";}catch(e){out.textContent=e.message||"AI is unavailable. Try again later."}finally{btn.disabled=false}
+}
+$("ask").addEventListener("click",()=>send("tutor",{question:$("tq").value,context:$("context").value},"tutorResult","ask"));
+$("markBtn").addEventListener("click",()=>send("mark",{question:$("mq").value,rubric:$("rubric").value,modelAnswer:$("model").value,answer:$("answer").value},"markResult","markBtn"));
+</script></body></html>

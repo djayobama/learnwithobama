@@ -53,6 +53,7 @@ button.ghost:hover{background:var(--soon)}
 button.sm{padding:6px 12px;min-height:36px;font-size:.9rem}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[role=button]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.5;cursor:not-allowed}
+.button-link{display:inline-flex;align-items:center;padding:9px 14px;border-radius:9px;background:var(--btn);color:#fff;text-decoration:none;font-weight:650}.button-link:hover{background:var(--btnh)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 label{display:block;font-weight:600;margin:12px 0 4px}
 input[type=text],input[type=email],input[type=password],textarea,select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--inp);color:var(--ink)}
@@ -810,12 +811,12 @@ async function loginConfirm(u){
 }
 
 /* ================= Navigation ================= */
-const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
+const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,aiCentre,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["aiCentre","AI Tutor","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
@@ -934,6 +935,7 @@ function home(){
  const lb=loginInfo?`<div class="card" style="border-color:var(--ok)"><div class="unit"><div><b class="ok-t">✓ Signed in successfully</b><br><span class="small">${esc(loginInfo.when)}${loginInfo.where?" · near "+esc(loginInfo.where):""}${loginInfo.emailed?" · confirmation emailed to you":""}</span></div><button class="ghost sm" id="closeLogin">Dismiss</button></div></div>`:"";
  const at=store.get("attempt_"+user.uid,null),rs=at&&at.deadline>Date.now()?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Quiz in progress</b><br><span class="small">${esc(at.u.title)} · ${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button data-go="resume">Resume</button></div></div>`:"",up=profile&&!profile.university?`<div class="card"><div class="unit"><div><b>🎓 Add your university</b><br><span class="small">It takes ten seconds and helps us personalise LET’S LEARN.</span></div><button data-go="profile">Add</button></div></div>`:"";
  page(`${lb}${rs}${up}<div class="card hello"><div class="small">${greet()},</div><h2>${esc(firstName())} 👋</h2><p style="margin:0 0 12px">${tag}</p><div class="bar"><i style="width:${into}%"></i></div><div class="small" style="margin-top:6px">Level ${level()} · ${prog.xp} XP · ${100-into} XP to level ${level()+1}</div></div>
+ <div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><button data-go="aiCentre">Open AI</button></div>
  <h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
  <div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 questions · bonus XP"}</p></div>
@@ -1050,26 +1052,50 @@ function written(id){
  if(!u.written.length){page(`<div class="card"><h2>${esc(u.title)}</h2><p>Written questions for this topic are coming soon.</p><div class="row"><button data-go="topic" data-arg="${u.id}">Back to notes</button></div></div>`,true);return}
  wrun={u,qs:shuffle(u.written).slice(0,WQ_LEN),i:0,got:0,max:0,log:[]};wq();
 }
+async function requestAIMarking(q,raw){
+ if(!AI_API_URL)throw new Error("AI marking is not connected yet. You can still use the quick keyword check.");
+ if(!auth.currentUser||!auth.currentUser.emailVerified)throw new Error("Please sign in with your verified LET’S LEARN account.");
+ const rubric=q.points.map((p,i)=>`${i+1}. ${p.t}`).join("\n");
+ const token=await auth.currentUser.getIdToken();
+ const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"mark",question:q.q,rubric,modelAnswer:q.model,answer:raw})});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||"AI marking is temporarily unavailable.");
+ const m=data.marking||(()=>{try{return JSON.parse(data.answer)}catch(e){const match=String(data.answer||"").match(/\{[\s\S]*\}/);if(match)return JSON.parse(match[0]);throw new Error("The AI returned an unreadable mark. Please use the quick check.");}})();
+ const maximum=Number(m.maximum),score=Number(m.score);
+ const cap=q.cap||q.points.length;
+ if(!Number.isFinite(score)||!Number.isFinite(maximum)||maximum<=0||score<0||score>maximum)throw new Error("The AI returned an invalid score. Please use the quick check.");
+ return {got:Math.round(Math.max(0,Math.min(cap,score/maximum*cap))*100)/100,cap,feedback:String(m.feedback||""),verdict:String(m.verdict||""),strengths:Array.isArray(m.strengths)?m.strengths:[],improvements:Array.isArray(m.improvements)?m.improvements:[],corrected_answer:String(m.corrected_answer||""),method:"AI"};
+}
 function wq(){
- const r=wrun,q=r.qs[r.i];
+ const r=wrun,q=r.qs[r.i],cap=q.cap||q.points.length;
  page(`<div class="qhead"><span class="small">Written question ${r.i+1} of ${r.qs.length} · not timed</span></div>
  <div class="card"><h3 style="margin-top:0">${esc(q.q)}</h3>
  <textarea id="ans" rows="9" placeholder="Write your answer in full sentences…"></textarea>
  <div class="err" id="err" role="alert"></div><div id="wfb"></div>
- <div class="row" id="wact"><button id="chk">Check my answer</button><button class="ghost" data-go="topic" data-arg="${r.u.id}">Leave</button></div></div>`,false);
+ <div class="row" id="wact"><button id="aiMark" class="ghost">Mark with AI</button><button id="chk">Quick keyword check</button><button class="ghost" data-go="topic" data-arg="${r.u.id}">Leave</button></div></div>`,false);
+ const finish=(got,details,res=[])=>{
+  r.got+=got;r.max+=cap;
+  r.log.push({q:q.q,ans:$("#ans").value.trim(),res,got,cap,model:q.model,...details});
+  const last=r.i===r.qs.length-1;
+  $("#ans").disabled=true;$("#err").textContent="";
+  const detail=details.method==="AI"?`<p><b>${esc(details.verdict)}</b></p><p>${esc(details.feedback)}</p>${details.strengths.length?`<p><b>What you did well</b><br>${details.strengths.map(esc).join("<br>")}</p>`:""}${details.improvements.length?`<p><b>To improve</b><br>${details.improvements.map(esc).join("<br>")}</p>`:""}${details.corrected_answer?`<p><b>Suggested answer:</b> ${esc(details.corrected_answer)}</p>`:""}<p class="small">AI guidance · review feedback before relying on the mark.</p>`: `<div style="margin-top:8px">${res.map(x=>`<div class="pt ${x.ok?"y":"n"}">${x.ok?"✓":"✗"} ${esc(x.t)}</div>`).join("")}</div><p><b>Model answer:</b> ${esc(q.model)}</p><p class="small">Quick keyword check only. A correct answer in different words may need AI or teacher review.</p>`;
+  $("#wfb").innerHTML=`<div class="fb"><b>Score: ${got}/${cap}</b>${detail}</div>`;
+  $("#wact").innerHTML=`<button id="nx">${last?"See my total":"Next question"}</button>`;
+  $("#nx").onclick=()=>{if(last)wfinish();else{r.i++;wq()}};
+ };
  $("#chk").onclick=()=>{
   const raw=$("#ans").value.trim();
   if(raw.split(/\s+/).filter(Boolean).length<12){$("#err").textContent="Write a fuller answer first (at least a couple of sentences).";return}
   const t=" "+raw.toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ")+" ";
-  const res=q.points.map(p=>({t:p.t,ok:hit(p,t)})),cap=q.cap||q.points.length,got=Math.min(res.filter(x=>x.ok).length,cap);
-  r.got+=got;r.max+=cap;r.log.push({q:q.q,ans:raw,res,got,cap,model:q.model});
-  const last=r.i===r.qs.length-1;
-  $("#ans").disabled=true;$("#err").textContent="";
-  $("#wfb").innerHTML=`<div class="fb"><b>Score: ${got}/${cap}</b><div style="margin-top:8px">${res.map(x=>`<div class="pt ${x.ok?"y":"n"}">${x.ok?"✓":"✗"} ${esc(x.t)}</div>`).join("")}</div>
-  <p style="margin-bottom:0"><b>Model answer:</b> ${esc(q.model)}</p>
-  <p class="small">The site looks for key terms in your answer, so a correct answer in very different words can lose a mark. Compare it with the model answer.</p></div>`;
-  $("#wact").innerHTML=`<button id="nx">${last?"See my total":"Next question"}</button>`;
-  $("#nx").onclick=()=>{if(last)wfinish();else{r.i++;wq()}};
+  const res=q.points.map(p=>({t:p.t,ok:hit(p,t)})),got=Math.min(res.filter(x=>x.ok).length,cap);
+  finish(got,{method:"keyword"},res);
+ };
+ $("#aiMark").onclick=async()=>{
+  const raw=$("#ans").value.trim(),btn=$("#aiMark");
+  if(raw.split(/\s+/).filter(Boolean).length<12){$("#err").textContent="Write a fuller answer first (at least a couple of sentences).";return}
+  btn.disabled=true;$("#chk").disabled=true;$("#err").textContent="AI is marking your answer…";
+  try{const result=await requestAIMarking(q,raw);finish(result.got,result)}catch(e){$("#err").textContent=e.message||"AI marking failed. You can use Quick keyword check instead."}
+  finally{if($("#aiMark"))$("#aiMark").disabled=false;if($("#chk"))$("#chk").disabled=false}
  };
 }
 function wfinish(){
@@ -1097,6 +1123,109 @@ function review(arg){
  page(`<h2>Answer sheet</h2><div class="card"><b>${esc(d.title)}</b><br><span class="small">${d.kind==="q"?"Quiz":"Written"} · ${d.score}/${d.total} · ${new Date(d.at).toLocaleString()}</span></div>${items}<div class="row"><button class="ghost" data-go="learn">Back to learning</button></div>`,true);
 }
 
+/* ---------- Local programme-document reader and retrieval ---------- */
+const AI_DOC_MAX_FILES=3,AI_DOC_MAX_BYTES=20*1024*1024,AI_DOC_MAX_CHARS=120000;
+function splitAIDocument(text,source){
+ const cleanText=String(text||"").replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,AI_DOC_MAX_CHARS);
+ const chunks=[];let buffer="",part=0;
+ for(const paragraph of cleanText.split(/\n\s*\n/)){
+  const p=paragraph.trim();if(!p)continue;
+  if((buffer+"\n\n"+p).length>1100&&buffer){chunks.push({source,text:buffer.trim(),part:++part});buffer="";}
+  if(p.length>1100){if(buffer){chunks.push({source,text:buffer.trim(),part:++part});buffer="";}for(let i=0;i<p.length;i+=1000)chunks.push({source,text:p.slice(i,i+1000),part:++part});}
+  else buffer+=(buffer?"\n\n":"")+p;
+ }
+ if(buffer)chunks.push({source,text:buffer,part:++part});
+ return chunks;
+}
+async function extractAIUpload(file){
+ if(file.size>AI_DOC_MAX_BYTES)throw new Error(file.name+" is larger than 20 MB.");
+ const name=file.name.toLowerCase();let text="";
+ if(name.endsWith(".pdf")){
+  const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages=Math.min(pdf.numPages,60),parts=[];
+  for(let i=1;i<=pages;i++){
+   const page=await pdf.getPage(i),content=await page.getTextContent();
+   parts.push(content.items.map(x=>x.str||"").join(" "));
+   if(parts.join("\n").length>=AI_DOC_MAX_CHARS)break;
+  }
+  text=parts.join("\n\n");
+  if(pdf.numPages>pages)text+="\n[Only the first 60 pages were extracted.]";
+ }else if(name.endsWith(".docx")){
+  const mammothModule=await import("https://cdn.jsdelivr.net/npm/mammoth@1.9.0/+esm"),mammoth=mammothModule.default||mammothModule;
+  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||"";
+ }else throw new Error("Unsupported file: "+file.name+". Upload a PDF or Word .docx file.");
+ if(!text.trim())throw new Error("No selectable text was found in "+file.name+". Scanned PDFs need OCR before they can be read.");
+ return splitAIDocument(text,file.name);
+}
+function buildAIContext(question,notes,unit,chunks){
+ let course="";
+ if(unit){const holder=document.createElement("div");holder.innerHTML=unit.notes;course="LET'S LEARN course: "+unit.title+"\n"+holder.innerText;}
+ const base=[course,notes?"Learner's additional notes:\n"+notes:""].filter(Boolean).join("\n\n");
+ const hasDocs=chunks&&chunks.length;
+ let context=base.slice(0,hasDocs?2600:6900);
+ if(hasDocs){
+  const terms=String(question||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[];
+  const ranked=chunks.map((chunk,index)=>{const body=chunk.text.toLowerCase();let score=0;for(const term of terms){const matches=body.split(term).length-1;if(matches)score+=Math.min(matches,4)*(term.length>6?2:1);}return{chunk,index,score};});
+  ranked.sort((a,b)=>b.score-a.score||a.index-b.index);
+  const chosen=[];let used=0,budget=Math.max(0,6900-context.length-80);
+  for(const item of ranked){const label="[Uploaded document: "+item.chunk.source+"; excerpt "+item.chunk.part+"]\n";const block=label+item.chunk.text;if(used+block.length>budget)continue;chosen.push({index:item.index,block});used+=block.length+2;if(used>=budget)break;}
+  chosen.sort((a,b)=>a.index-b.index);
+  if(chosen.length)context+=(context?"\n\n":"")+"Relevant uploaded programme-document excerpts:\n"+chosen.map(x=>x.block).join("\n\n");
+ }
+ return context.slice(0,6900);
+}
+/* ================= Built-in AI Learning Centre ================= */
+const AI_API_URL="https://learnwithobama.letslearn-feedback.workers.dev"; // Cloudflare Workers AI free-first endpoint.
+function aiCentre(){
+ page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">Tutoring, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">Built in</span></div>
+ <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="3" maxlength="3000" placeholder="Ask about a concept, lesson or general knowledge topic…"></textarea>
+ <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
+ <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
+ <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
+ <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>
+ <div class="card"><h3>🌍 Current affairs</h3><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk">Research current affairs</button></div>
+ <div class="err" id="aiError" role="alert"></div><div class="card" id="aiOutput" hidden><h3 id="aiOutputTitle">AI response</h3><div id="aiAnswer" style="white-space:pre-wrap"></div><div id="aiSources"></div></div>
+ <div class="card"><h3>AI written-answer marking</h3><p class="small">Open a course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
+ let uploadedAIDocChunks=[];
+ $("#aiFiles").addEventListener("change",async event=>{
+  const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
+  if(!files.length){uploadedAIDocChunks=[];status.textContent="No documents selected.";return;}
+  if(files.length>AI_DOC_MAX_FILES){event.target.value="";status.textContent="Choose no more than 3 files at a time.";return;}
+  status.textContent="Reading "+files.length+" document(s) in this browser…";
+  try{
+   const extracted=[];
+   for(const file of files)extracted.push(...await extractAIUpload(file));
+   uploadedAIDocChunks=extracted;
+   status.textContent="Ready: "+files.map(x=>x.name).join(", ")+". "+extracted.length+" searchable text sections. The original files remain on this device.";
+  }catch(error){uploadedAIDocChunks=[];status.textContent=error.message||"Could not read that document.";}
+ });
+ const ask=async(task)=>{
+  const question=(task==="current"?$("#newsQuestion").value:$("#aiQuestion").value).trim(),err=$("#aiError"),out=$("#aiOutput"),answer=$("#aiAnswer"),sources=$("#aiSources");
+  err.textContent="";out.hidden=true;sources.innerHTML="";
+  if(question.length<3){err.textContent="Enter a question first.";return}
+  if(!AI_API_URL){err.textContent="The secure AI service has not been deployed yet. No request or charge has been made.";return}
+  const buttons=[$("#aiAsk"),$("#newsAsk")];buttons.forEach(b=>b.disabled=true);err.textContent="Working…";
+  try{
+   let context=$("#aiContext").value.trim();
+   const unit=UNITS.find(u=>u.id===$("#aiUnit").value);
+   if(task==="tutor")context=buildAIContext(question,context,unit,uploadedAIDocChunks);
+   const token=await auth.currentUser.getIdToken();
+   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,question,context})});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
+   $("#aiOutputTitle").textContent=task==="current"?"Current-affairs explanation":"AI tutor response";
+   answer.textContent=data.answer||"No answer returned.";
+   if(task==="current"&&Array.isArray(data.articles)){
+    const heading=document.createElement("h4");heading.textContent="Recent reports";sources.appendChild(heading);
+    data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});
+   }
+   out.hidden=false;err.textContent="";
+  }catch(e){err.textContent=e.message||"The request failed. Please try again."}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ };
+ $("#aiAsk").onclick=()=>ask("tutor");$("#newsAsk").onclick=()=>ask("current");
+}
 /* ================= Practice hub, flashcards, daily challenge, exam simulator ================= */
 const ALLQ=UNITS.flatMap(u=>u.questions.map(q=>({q,u}))).sort((a,b)=>a.q.h<b.q.h?-1:1);
 function seedRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1106,7 +1235,7 @@ const dailyDone=()=>prog.daily&&prog.daily.day===today()&&prog.daily.done;
 
 function practice(){
  const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length;
- page(`<h2>Practice</h2><p class="small">Pick how you want to train today.</p><div class="grid">
+ page(`<h2>Practice</h2><div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Get help understanding lessons and marking written answers.</span></div><button data-go="aiCentre">Open AI</button></div><p class="small">Pick how you want to train today.</p><div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 new questions · bonus XP"}</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="exam"><h3 style="margin:0">📝 Exam Simulator</h3><p class="small" style="margin:6px 0 0">Mock exam under exam conditions</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="flash"><h3 style="margin:0">🗂️ Flashcards</h3><p class="small" style="margin:6px 0 0">Flip and revise by topic</p></div>
