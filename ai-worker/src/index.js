@@ -89,7 +89,6 @@ async function searchCurrentAffairs(topic) {
  items.sort((a,b)=>Number(official.test(b.publisher+" "+b.url))-Number(official.test(a.publisher+" "+a.url)));
  return items.slice(0,6).map((x,i)=>({...x,number:i+1}));
 }
-}
 export default {
  async fetch(request, env) {
   const origin=request.headers.get("Origin")||"";
