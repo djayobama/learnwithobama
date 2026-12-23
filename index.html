@@ -730,6 +730,15 @@ function checkBadges(){const got=[];for(const b of BADGES)if(!prog.badges[b.id]&
 
 /* ---------- Account data (Firestore, with a local copy as backup) ---------- */
 let pt;
+async function recordActivity(category,title,details=""){
+ if(!user||!user.uid)return;
+ try{
+  await addDoc(collection(db,"users",user.uid,"activity"),{
+   category:String(category).slice(0,30),title:String(title).slice(0,100),
+   details:String(details).slice(0,240),source:"app",createdAt:serverTimestamp()
+  });
+ }catch(e){console.warn("Activity could not be saved",e)}
+}
 function pushLB(){const ref=doc(db,"leaderboard",user.uid);if(prog.lbOff)return deleteDoc(ref).catch(()=>{});return setDoc(ref,{name:profile.first+" "+(profile.last||"").charAt(0)+".",username:profile.username,xp:prog.xp,level:level(),streak:liveStreak(),badges:Object.keys(prog.badges).length,updatedAt:serverTimestamp()}).catch(()=>{})}
 function saveProg(){store.set("prog_"+user.uid,prog);clearTimeout(pt);pt=setTimeout(()=>{setDoc(doc(db,"users",user.uid),{progress:prog},{mergeFields:["progress"]}).then(()=>{syncFail=false}).catch(()=>{if(!syncFail)toast("⚠️ Could not save to your account. Your progress is kept on this device for now.");syncFail=true});pushLB()},800)}
 async function pushProfile(){
@@ -749,7 +758,7 @@ async function saveProfile(p){
    if(!snap.exists()){await setDoc(ref,{uid:user.uid});createdAlias=true;}
   }
   await setDoc(doc(db,"users",user.uid),{profile:next},{mergeFields:["profile"]});
-  profile=next;store.set("profile_"+user.uid,profile);
+  profile=next;store.set("profile_"+user.uid,profile);await recordActivity("Account","Profile updated","Your personal profile details were updated.");
   if(oldName&&newName!==oldName)await deleteDoc(doc(db,"usernames",oldName)).catch(()=>{});
   return true;
  }catch(e){
@@ -777,6 +786,7 @@ async function sendMail(to,subject,message,replyTo){
 }
 function browserName(){const u=navigator.userAgent;return /Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"your browser"}
 async function loginConfirm(u){
+ await recordActivity("Account","Signed in","A sign-in to your LET’S LEARN account was recorded.");
  const when=new Date().toLocaleString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
  let where="";
  if(IP_LOOKUP){try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const j=await (await fetch("https://ipapi.co/json/",{signal:c.signal})).json();if(j&&j.city)where=[j.city,j.country_name].filter(Boolean).join(", ")}catch(e){}}
@@ -805,7 +815,7 @@ function go(view,arg){
  else if(user&&profile&&["welcome","authView","verify","complete"].includes(view))view="home";
  cur=view;curArg=arg;window.scrollTo(0,0);VIEWS[view](arg);
 }
-function logout(){byeName=firstName();signOut(auth)}
+function logout(){byeName=firstName();recordActivity("Account","Signed out","You signed out of LET’S LEARN.");signOut(auth)}
 app.addEventListener("click",e=>{
  const th=e.target.closest("[data-theme-set]");if(th){setTheme(th.dataset.themeSet);return}
  if(e.target.closest("#out")){logout();return}
@@ -1229,12 +1239,24 @@ function personalLibrary(){
  const save=$("#lib-save");if(save)save.onclick=()=>{const title=$("#lib-title").value.trim(),body=$("#lib-body").value.trim(),url=$("#lib-url").value.trim(),kind=$("#lib-kind").value;if(!title||(!body&&!url)){toast("Add a title and either notes or a link.");return}if(url&&!/^https?:\/\//i.test(url)){toast("Please enter a valid http or https link.");return}const next=store.get(key,[]);next.unshift({title,body,url,kind,date:new Date().toLocaleDateString()});store.set(key,next.slice(0,100));toast("Saved to your library.");personalLibrary()};
  $("[data-lib-delete]").forEach(b=>b.onclick=()=>{const next=store.get(key,[]);next.splice(Number(b.dataset.libDelete),1);store.set(key,next);personalLibrary()});
 }
-function notifications(){
- const at=(prog.attempts||[]).slice(0,8),items=[];
- if(at.length)items.push(...at.map(a=>({title:"Quiz completed",body:`${a.id==="mistakes"?"Mistake practice":(UNITS.find(u=>u.id===a.id)||{}).title||"Course quiz"} · ${Math.round(a.score/a.total*100)}% · ${a.date||"Recent"}`})));
- if(Object.keys(prog.mistakes||{}).length)items.push({title:"Revision reminder",body:`You have ${Object.keys(prog.mistakes).length} saved mistakes waiting for review.`,go:"mistakeNotebook"});
- if(!items.length)items.push({title:"Welcome to LET’S LEARN",body:"Your learning updates will appear here as you complete quizzes and practise."});
- page(`<h2>🔔 Activity &amp; Notifications</h2><p class="small">Your recent learning activity and reminders. More account activity will appear here as it is recorded.</p>${items.map(x=>`<div class="card"><b>${esc(x.title)}</b><p class="small" style="margin-bottom:0">${esc(x.body)}</p>${x.go?`<button class="sm" data-go="${x.go}">Review now</button>`:""}</div>`).join("")}<div class="row"><button class="ghost" data-go="profile">Back to Settings</button></div>`,true);
+async function notifications(){
+ const boxItems=[];
+ try{
+  const snap=await getDocs(query(collection(db,"users",user.uid,"activity"),orderBy("createdAt","desc"),limit(100)));
+  snap.forEach(d=>boxItems.push(d.data()));
+ }catch(e){console.warn("Could not load activity history",e)}
+ const quizItems=(prog.attempts||[]).map(a=>({category:"Learning",title:"Quiz completed",details:`${a.id==="mistakes"?"Mistake practice":(UNITS.find(u=>u.id===a.id)||{}).title||"Course quiz"} · ${a.score}/${a.total} · ${a.date||"Recent"}`,createdAt:null,source:"progress"}));
+ const items=[...boxItems,...quizItems].sort((a,b)=>{
+  const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+  const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+  return tb-ta;
+ });
+ const reminders=Object.keys(prog.mistakes||{}).length;
+ page(`<h2>🔔 Activity &amp; Notifications</h2>
+ <p class="small">Your account and learning history. New activity is recorded from this version onward; older actions that were never logged cannot be recovered.</p>
+ ${reminders?`<div class="card"><b>🔁 Revision reminder</b><p class="small">${reminders} saved mistakes are waiting for review.</p><button class="sm" data-go="mistakeNotebook">Review now</button></div>`:""}
+ ${items.length?items.map(x=>{const dt=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():x.date||"Recent";return `<div class="card"><div class="unit"><b>${esc(x.title||"Activity")}</b><span class="badge">${esc(x.category||"Learning")}</span></div><p class="small" style="margin:6px 0 0">${esc(x.details||"")}</p><p class="small" style="margin:4px 0 0">${esc(dt)}${x.source==="app"?" · Recorded by LET’S LEARN":""}</p></div>`}).join(""):`<div class="card soon">Your activity history will appear here as you use LET’S LEARN.</div>`}
+ <div class="row"><button class="ghost" data-go="profile">Back to Settings</button></div>`,true);
 }
 function smartRevision(){
  const {stats}=perf(),miss={};
@@ -1493,7 +1515,7 @@ function profileView(){
  if(pw)$("#pf").addEventListener("submit",async e=>{
   e.preventDefault();const c=$("#cp").value,n=$("#np").value,er=$("#er2");
   if(!c||n.length<6){er.textContent="Enter your current password and a new one of at least 6 characters.";return}
-  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,n);er.textContent="";$("#cp").value="";$("#np").value="";toast("🔒 Password updated")}catch(x){er.textContent=fbMsg(x)}
+  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,n);await recordActivity("Security","Password changed","Your account password was changed successfully.");er.textContent="";$("#cp").value="";$("#np").value="";toast("🔒 Password updated")}catch(x){er.textContent=fbMsg(x)}
  });
  bindUni();bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
  $("#lbt").onchange=()=>{prog.lbOff=!$("#lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
@@ -1502,7 +1524,7 @@ function profileView(){
 function bindPic(){
  const inp=$("#pf"),prev=$("#pv");
  $("#pc").onclick=()=>inp.click();
- const rm=$("#pr");if(rm)rm.onclick=async()=>{try{await deleteDoc(doc(db,"avatars",user.uid))}catch(e){}AVC[user.uid]=null;toast("Picture removed. Your initials are back.");profileView()};
+ const rm=$("#pr");if(rm)rm.onclick=async()=>{try{await deleteDoc(doc(db,"avatars",user.uid))}catch(e){}AVC[user.uid]=null;await recordActivity("Account","Profile picture removed","Your profile picture was removed.");toast("Picture removed. Your initials are back.");profileView()};
  inp.onchange=()=>{
   const f=inp.files&&inp.files[0];if(!f)return;
   if(!/^image\/(jpeg|png|webp)$/.test(f.type)){prev.innerHTML=`<div class="err">Choose a JPG, PNG or WebP picture.</div>`;return}
@@ -1523,7 +1545,7 @@ function bindPic(){
    ["#cropZoom","#cropX","#cropY"].forEach(id=>$(id).oninput=update);
    update();
    $("#pcx").onclick=()=>{prev.innerHTML="";inp.value=""};
-   $("#ps").onclick=async()=>{const data=render();try{await setDoc(doc(db,"avatars",user.uid),{photo:data,updatedAt:serverTimestamp()});AVC[user.uid]=data;toast("✅ Picture saved");profileView()}catch(e){prev.innerHTML=`<div class="err">Could not save the picture right now. Try again later.</div>`}};
+   $("#ps").onclick=async()=>{const data=render();try{await setDoc(doc(db,"avatars",user.uid),{photo:data,updatedAt:serverTimestamp()});AVC[user.uid]=data;await recordActivity("Account","Profile picture updated","Your profile picture was changed.");toast("✅ Picture saved");profileView()}catch(e){prev.innerHTML=`<div class="err">Could not save the picture right now. Try again later.</div>`}};
   };
   img.onerror=()=>{URL.revokeObjectURL(url);prev.innerHTML=`<div class="err">That file could not be read as a picture.</div>`};
   img.src=url;
