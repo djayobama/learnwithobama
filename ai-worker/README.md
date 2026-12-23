@@ -36,6 +36,6 @@ Automatic PDF/Word document ingestion is not yet included. Built-in LET'S LEARN 
 - The worker validates the model's JSON score before returning it to the app.
 - The AI endpoint URL is intentionally blank in the front end until a verified free-plan deployment is configured. The AI buttons will explain that the service is not connected; they will not silently call a paid service.
 - Live current-affairs search is implemented in the Worker and the in-app interface, but has not been deployed or live-tested.
-- Built-in course notes can be selected and sent automatically to the tutor. Automatic PDF/Word uploads and retrieval remain outstanding.
+- Built-in course notes and uploaded PDF/Word `.docx` text can be combined for tutoring. Document extraction and question-relevant excerpt retrieval happen in the browser; the Worker receives only extracted text, not the original file.
 - No Firestore data is written by this AI flow, so this change does not require Firestore rules or database schema changes.
-- Deployment, free-model eligibility verification, and real Firebase/browser testing remain outstanding. Do not upgrade to a paid Cloudflare plan or add billing.
+- Deployment, free-model eligibility verification, and real Firebase/browser testing remain outstanding. The main app's `AI_API_URL` is intentionally blank until the owner deploys and verifies the Worker on the Free plan. Do not upgrade to a paid Cloudflare plan or add billing.
