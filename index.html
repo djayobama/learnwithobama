@@ -788,8 +788,8 @@ async function loginConfirm(u){
 }
 
 /* ================= Navigation ================= */
-const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,planner,materials,certs,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",planner:"me",certs:"me",materials:"learn",profile:"me"};
+const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,planner,materials,certs,profile:profileView};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",planner:"me",certs:"me",materials:"learn",profile:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
@@ -1087,7 +1087,7 @@ function practice(){
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 new questions · bonus XP"}</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="exam"><h3 style="margin:0">📝 Exam Simulator</h3><p class="small" style="margin:6px 0 0">Mock exam under exam conditions</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="flash"><h3 style="margin:0">🗂️ Flashcards</h3><p class="small" style="margin:6px 0 0">Flip and revise by topic</p></div>
- <div class="card tilt" role="button" tabindex="0" data-go="ready" data-arg="mistakes"><h3 style="margin:0">🎯 Practise my mistakes</h3><p class="small" style="margin:6px 0 0">${mc?mc+" to fix":"Nothing to fix yet"}</p></div><div class="card tilt" role="button" tabindex="0" data-go="mistakeNotebook"><h3 style="margin:0">📓 Mistake Notebook</h3><p class="small" style="margin:6px 0 0">Review every question you missed</p></div><div class="card tilt" role="button" tabindex="0" data-go="smartRevision"><h3 style="margin:0">🧭 Smart Revision</h3><p class="small" style="margin:6px 0 0">What to study next, based on your results</p></div></div>`,true);
+ <div class="card tilt" role="button" tabindex="0" data-go="ready" data-arg="mistakes"><h3 style="margin:0">🎯 Practise my mistakes</h3><p class="small" style="margin:6px 0 0">${mc?mc+" to fix":"Nothing to fix yet"}</p></div><div class="card tilt" role="button" tabindex="0" data-go="mistakeNotebook"><h3 style="margin:0">📓 Mistake Notebook</h3><p class="small" style="margin:6px 0 0">Review every question you missed</p></div><div class="card tilt" role="button" tabindex="0" data-go="smartRevision"><h3 style="margin:0">🧭 Smart Revision</h3><p class="small" style="margin:6px 0 0">What to study next, based on your results</p></div><div class="card tilt" role="button" tabindex="0" data-go="learningPaths"><h3 style="margin:0">🛤️ Learning Paths</h3><p class="small" style="margin:6px 0 0">Follow guided steps through your courses</p></div></div>`,true);
 }
 
 /* ---------- Flashcards (made from each topic’s questions and answers) ---------- */
@@ -1207,6 +1207,19 @@ function mistakeNotebook(){
   return `<section class="card"><div class="unit"><div><b>${esc(u.title)}</b><div class="small">${items.length} saved question${items.length===1?"":"s"}</div></div><button class="sm" data-go="ready" data-arg="mistakes">Practise</button></div>${items.map((x,i)=>`<div class="fb"><b>${i+1}. ${esc(x.q.q)}</b></div>`).join("")}</section>`;
  }).join(""):`<div class="card"><h3 style="margin-top:0">Your notebook is clear 🎉</h3><p class="small">When you miss a quiz question, it will be saved here so you can revisit it.</p><button data-go="learn">Start a quiz</button></div>`;
  page(`<h2>📓 Mistake Notebook</h2><p class="small">Questions you missed are collected here. Get them right in practice and they leave your notebook.</p><div class="card stats"><div><b>${list.length}</b><span class="small">to review</span></div><div><b>${Object.keys(groups).length}</b><span class="small">topics</span></div></div>${body}<div class="row"><button class="ghost" data-go="practice">Back to Practice</button></div>`,true);
+}
+function learningPaths(){
+ const paths=[
+  {name:"Getting started",desc:"Build a steady study habit with your first topics.",items:UNITS.slice(0,Math.min(4,UNITS.length))},
+  {name:"Strengthen your skills",desc:"Continue through the next set of course topics.",items:UNITS.slice(4,Math.min(9,UNITS.length))},
+  {name:"Full course review",desc:"Work through every topic and revisit areas that need practice.",items:UNITS}
+ ].filter(p=>p.items.length);
+ const cards=paths.map((p,i)=>{
+  const done=p.items.filter(u=>(prog.scores&&prog.scores[u.id]&&prog.scores[u.id].best>=70)).length;
+  const pct=Math.round(done/p.items.length*100);
+  return `<section class="card"><div class="unit"><div><b>${i+1}. ${esc(p.name)}</b><div class="small">${esc(p.desc)}</div></div><b>${pct}%</b></div><div class="small">${done} of ${p.items.length} topics showing a best score of 70% or higher</div><div class="progress" style="margin:10px 0"><span style="width:${pct}%"></span></div>${p.items.map((u,j)=>{const score=prog.scores&&prog.scores[u.id]&&prog.scores[u.id].best;return `<div class="unit" style="padding:8px 0"><div><b>${j+1}. ${esc(u.title)}</b><div class="small">${score!=null?"Best score: "+score+"%":"Not completed yet"}</div></div><button class="sm" data-go="topic" data-arg="${u.id}">Study</button></div>`}).join("")}</section>`;
+ }).join("");
+ page(`<h2>🛤️ Learning Paths</h2><p class="small">Follow a guided route through your existing course topics. Progress is calculated from your saved best quiz scores; 70% or above marks a topic as achieved.</p>${cards}<div class="row"><button class="ghost" data-go="learn">Browse all courses</button><button class="ghost" data-go="practice">Go to Practice</button></div>`,true);
 }
 function smartRevision(){
  const {stats}=perf(),miss={};
