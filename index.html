@@ -730,6 +730,15 @@ function checkBadges(){const got=[];for(const b of BADGES)if(!prog.badges[b.id]&
 
 /* ---------- Account data (Firestore, with a local copy as backup) ---------- */
 let pt;
+async function logUserActivity(category,title,details=""){
+ if(!user||!user.uid)return;
+ try{
+  await addDoc(collection(db,"users",user.uid,"activity"),{
+   category:String(category).slice(0,30),title:String(title).slice(0,100),
+   details:String(details).slice(0,240),source:"app",createdAt:serverTimestamp()
+  });
+ }catch(e){console.warn("Activity could not be saved",e)}
+}
 function pushLB(){const ref=doc(db,"leaderboard",user.uid);if(prog.lbOff)return deleteDoc(ref).catch(()=>{});return setDoc(ref,{name:profile.first+" "+(profile.last||"").charAt(0)+".",username:profile.username,xp:prog.xp,level:level(),streak:liveStreak(),badges:Object.keys(prog.badges).length,updatedAt:serverTimestamp()}).catch(()=>{})}
 function saveProg(){store.set("prog_"+user.uid,prog);clearTimeout(pt);pt=setTimeout(()=>{setDoc(doc(db,"users",user.uid),{progress:prog},{mergeFields:["progress"]}).then(()=>{syncFail=false}).catch(()=>{if(!syncFail)toast("⚠️ Could not save to your account. Your progress is kept on this device for now.");syncFail=true});pushLB()},800)}
 async function pushProfile(){
@@ -749,7 +758,7 @@ async function saveProfile(p){
    if(!snap.exists()){await setDoc(ref,{uid:user.uid});createdAlias=true;}
   }
   await setDoc(doc(db,"users",user.uid),{profile:next},{mergeFields:["profile"]});
-  profile=next;store.set("profile_"+user.uid,profile);
+  profile=next;store.set("profile_"+user.uid,profile);await logUserActivity("Account","Profile updated","Your personal profile details were updated.");
   if(oldName&&newName!==oldName)await deleteDoc(doc(db,"usernames",oldName)).catch(()=>{});
   return true;
  }catch(e){
@@ -777,6 +786,7 @@ async function sendMail(to,subject,message,replyTo){
 }
 function browserName(){const u=navigator.userAgent;return /Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"your browser"}
 async function loginConfirm(u){
+ await logUserActivity("Account","Session started","A sign-in to your LET’S LEARN account was recorded.");
  const when=new Date().toLocaleString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
  let where="";
  if(IP_LOOKUP){try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const j=await (await fetch("https://ipapi.co/json/",{signal:c.signal})).json();if(j&&j.city)where=[j.city,j.country_name].filter(Boolean).join(", ")}catch(e){}}
@@ -790,11 +800,11 @@ async function loginConfirm(u){
 
 /* ================= Navigation ================= */
 const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"home",planner:"me",certs:"me",materials:"learn",profile:"me"};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Profile","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
@@ -805,7 +815,7 @@ function go(view,arg){
  else if(user&&profile&&["welcome","authView","verify","complete"].includes(view))view="home";
  cur=view;curArg=arg;window.scrollTo(0,0);VIEWS[view](arg);
 }
-function logout(){byeName=firstName();signOut(auth)}
+async function logout(){byeName=firstName();await logUserActivity("Account","Signed out","You signed out of LET’S LEARN.");await signOut(auth)}
 app.addEventListener("click",e=>{
  const th=e.target.closest("[data-theme-set]");if(th){setTheme(th.dataset.themeSet);return}
  if(e.target.closest("#out")){logout();return}
@@ -913,7 +923,7 @@ function home(){
  const lb=loginInfo?`<div class="card" style="border-color:var(--ok)"><div class="unit"><div><b class="ok-t">✓ Signed in successfully</b><br><span class="small">${esc(loginInfo.when)}${loginInfo.where?" · near "+esc(loginInfo.where):""}${loginInfo.emailed?" · confirmation emailed to you":""}</span></div><button class="ghost sm" id="closeLogin">Dismiss</button></div></div>`:"";
  const at=store.get("attempt_"+user.uid,null),rs=at&&at.deadline>Date.now()?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Quiz in progress</b><br><span class="small">${esc(at.u.title)} · ${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button data-go="resume">Resume</button></div></div>`:"",up=profile&&!profile.university?`<div class="card"><div class="unit"><div><b>🎓 Add your university</b><br><span class="small">It takes ten seconds and helps us personalise LET’S LEARN.</span></div><button data-go="profile">Add</button></div></div>`:"";
  page(`${lb}${rs}${up}<div class="card hello"><div class="small">${greet()},</div><h2>${esc(firstName())} 👋</h2><p style="margin:0 0 12px">${tag}</p><div class="bar"><i style="width:${into}%"></i></div><div class="small" style="margin-top:6px">Level ${level()} · ${prog.xp} XP · ${100-into} XP to level ${level()+1}</div></div>
- <div class="card unit"><div><b>🔔 Learning updates</b><div class="small">See recent quiz activity and reminders</div></div><button class="sm" data-go="notifications">View</button></div><h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
+ <h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
  <div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 questions · bonus XP"}</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="ready" data-arg="mistakes"><h3 style="margin:0">🎯 Practise my mistakes</h3><p class="small" style="margin:6px 0 0">${mc?`${mc} question${mc>1?"s":""} waiting for a second try`:"Nothing to fix yet"}</p></div>
@@ -937,7 +947,8 @@ function topics(){
  <div class="row"><button class="ghost" data-go="learn">Back to units</button></div>`,true);
 }
 function topic(id){
- const u=UNITS.find(x=>x.id===id),lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
+ const u=UNITS.find(x=>x.id===id);if(u)logUserActivity("Learning","Topic opened",u.title);
+ const lq=store.get("last_"+user.uid+"_q:"+id,null),lw=store.get("last_"+user.uid+"_w:"+id,null);
  page(`<h2>${esc(u.title)}</h2><div class="card notes">${u.notes}</div>
  <div class="row"><button data-go="ready" data-arg="${u.id}">Take the quiz (timed)</button><button data-go="written" data-arg="${u.id}">Written questions</button></div>
  <div class="row">${lq?`<button class="ghost" data-go="review" data-arg="q:${u.id}">Last quiz answers</button>`:""}${lw?`<button class="ghost" data-go="review" data-arg="w:${u.id}">Last written answers</button>`:""}<button class="ghost" data-go="topics">Back</button></div>`,true);
@@ -1001,7 +1012,7 @@ function finish(){
  r.answered=r.log.filter(x=>!x.un).length;r.wrong=r.answered-r.score;r.unans=total-r.answered;
  if(r.daily){r.gain=r.reward?r.score*10+20:0;if(r.reward){prog.xp+=r.gain;prog.daily={day:today(),done:true,score:r.score};recordActivity()}r.newBadges=checkBadges();saveProg();go("result");return}
  if(r.u.id!=="mistakes"){const s=sc(r.u);prog.scores[r.u.id]=Object.assign({},s,{best:Math.max(s.best||0,r.score),total,last:r.score,qOK:!!(s.qOK||(total>=20&&r.score/total>=.7))})}
- r.gain=r.score*10;prog.xp+=r.gain;prog.quizzes++;recordActivity();
+ r.gain=r.score*10;prog.xp+=r.gain;prog.quizzes++;logUserActivity("Learning","Quiz completed",`${r.u.title} · ${r.score}/${total} (${Math.round(r.score/total*100)}%)`);
  prog.attempts=[{id:r.u.id,t:r.u.title,score:r.score,total,answered:r.answered,at:Date.now(),secs:Math.min(r.secs,Math.round((Date.now()-r.startedAt)/1000))}].concat(prog.attempts||[]).slice(0,30);
  r.newBadges=checkBadges();saveProg();clearAttempt();
  store.set("last_"+user.uid+"_q:"+r.u.id,{kind:"q",title:r.u.title,log:r.log,score:r.score,total,at:Date.now()});
@@ -1201,6 +1212,7 @@ function perf(){
  return{at,stats,miss};
 }
 function mistakeNotebook(){
+ logUserActivity("Revision","Mistake Notebook opened",`${Object.keys(prog.mistakes||{}).length} saved mistakes`);
  const list=Object.keys(prog.mistakes||{}).filter(h=>QINDEX[h]);
  const groups={};list.forEach(h=>{const item=QINDEX[h];(groups[item.u.id]=groups[item.u.id]||[]).push({h,q:item.q,u:item.u})});
  const body=list.length?Object.keys(groups).map(id=>{
@@ -1225,16 +1237,29 @@ function learningPaths(){
 function personalLibrary(){
  const key="library_"+user.uid,items=store.get(key,[]);
  const rows=items.length?items.map((x,i)=>`<div class="card"><div class="unit"><div><b>${esc(x.title)}</b><div class="small">${esc(x.kind)} · ${esc(x.date)}</div></div><button class="ghost sm" data-lib-delete="${i}">Remove</button></div>${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></p>`:""}<p style="white-space:pre-wrap">${esc(x.body||"")}</p></div>`).join(""):`<div class="card"><b>Your library is empty</b><p class="small">Save your own revision notes or useful learning links here.</p></div>`;
- page(`<h2>📚 Personal Library</h2><p class="small">Your saved notes and links on this device. This first version is private to this browser; it does not yet sync across devices.</p><div class="card"><label for="lib-title">Title</label><input id="lib-title" maxlength="90" placeholder="e.g. Week 1 revision notes"><label for="lib-kind">Type</label><select id="lib-kind"><option>Note</option><option>Link</option></select><label for="lib-url">Web link (optional)</label><input id="lib-url" type="url" maxlength="500" placeholder="https://..."><label for="lib-body">Notes</label><textarea id="lib-body" rows="4" maxlength="5000" placeholder="Write or paste your notes here"></textarea><button id="lib-save">Save to my library</button></div><h3>Saved items (${items.length})</h3>${rows}<div class="row"><button class="ghost" data-go="profile">Back to Profile</button></div>`,true);
- const save=$("#lib-save");if(save)save.onclick=()=>{const title=$("#lib-title").value.trim(),body=$("#lib-body").value.trim(),url=$("#lib-url").value.trim(),kind=$("#lib-kind").value;if(!title||(!body&&!url)){toast("Add a title and either notes or a link.");return}if(url&&!/^https?:\/\//i.test(url)){toast("Please enter a valid http or https link.");return}const next=store.get(key,[]);next.unshift({title,body,url,kind,date:new Date().toLocaleDateString()});store.set(key,next.slice(0,100));toast("Saved to your library.");personalLibrary()};
- $("[data-lib-delete]").forEach(b=>b.onclick=()=>{const next=store.get(key,[]);next.splice(Number(b.dataset.libDelete),1);store.set(key,next);personalLibrary()});
+ page(`<h2>📚 Personal Library</h2><p class="small">Your saved notes and links on this device. This first version is private to this browser; it does not yet sync across devices.</p><div class="card"><label for="lib-title">Title</label><input id="lib-title" maxlength="90" placeholder="e.g. Week 1 revision notes"><label for="lib-kind">Type</label><select id="lib-kind"><option>Note</option><option>Link</option></select><label for="lib-url">Web link (optional)</label><input id="lib-url" type="url" maxlength="500" placeholder="https://..."><label for="lib-body">Notes</label><textarea id="lib-body" rows="4" maxlength="5000" placeholder="Write or paste your notes here"></textarea><button id="lib-save">Save to my library</button></div><h3>Saved items (${items.length})</h3>${rows}<div class="row"><button class="ghost" data-go="profile">Back to Settings</button></div>`,true);
+ const save=$("#lib-save");if(save)save.onclick=()=>{const title=$("#lib-title").value.trim(),body=$("#lib-body").value.trim(),url=$("#lib-url").value.trim(),kind=$("#lib-kind").value;if(!title||(!body&&!url)){toast("Add a title and either notes or a link.");return}if(url&&!/^https?:\/\//i.test(url)){toast("Please enter a valid http or https link.");return}const next=store.get(key,[]);next.unshift({title,body,url,kind,date:new Date().toLocaleDateString()});store.set(key,next.slice(0,100));logUserActivity("Library","Item saved",title);toast("Saved to your library.");personalLibrary()};
+ $("[data-lib-delete]").forEach(b=>b.onclick=()=>{const next=store.get(key,[]);const removed=next.splice(Number(b.dataset.libDelete),1)[0];store.set(key,next);logUserActivity("Library","Item removed",removed&&removed.title||"A saved item");personalLibrary()});
 }
-function notifications(){
- const at=(prog.attempts||[]).slice(0,8),items=[];
- if(at.length)items.push(...at.map(a=>({title:"Quiz completed",body:`${a.id==="mistakes"?"Mistake practice":(UNITS.find(u=>u.id===a.id)||{}).title||"Course quiz"} · ${Math.round(a.score/a.total*100)}% · ${a.date||"Recent"}`})));
- if(Object.keys(prog.mistakes||{}).length)items.push({title:"Revision reminder",body:`You have ${Object.keys(prog.mistakes).length} saved mistakes waiting for review.`,go:"mistakeNotebook"});
- if(!items.length)items.push({title:"Welcome to LET’S LEARN",body:"Your learning updates will appear here as you complete quizzes and practise."});
- page(`<h2>🔔 Notifications</h2><p class="small">A summary of your recent learning activity on this account.</p>${items.map(x=>`<div class="card"><b>${esc(x.title)}</b><p class="small" style="margin-bottom:0">${esc(x.body)}</p>${x.go?`<button class="sm" data-go="${x.go}">Review now</button>`:""}</div>`).join("")}<div class="row"><button class="ghost" data-go="home">Back Home</button></div>`,true);
+async function notifications(){
+ const boxItems=[];
+ try{
+  const snap=await getDocs(query(collection(db,"users",user.uid,"activity"),orderBy("createdAt","desc"),limit(100)));
+  snap.forEach(d=>boxItems.push(d.data()));
+ }catch(e){console.warn("Could not load activity history",e)}
+ const loggedQuizKeys=new Set(boxItems.filter(x=>x.title==="Quiz completed").map(x=>String(x.details||"").split(" · ").slice(0,2).join(" · ")));
+ const quizItems=(prog.attempts||[]).map(a=>({category:"Learning",title:"Quiz completed",details:`${a.id==="mistakes"?"Mistake practice":(UNITS.find(u=>u.id===a.id)||{}).title||"Course quiz"} · ${a.score}/${a.total} · ${a.date||"Recent"}`,createdAt:null,source:"progress"})).filter(a=>!loggedQuizKeys.has(a.details.split(" · ").slice(0,2).join(" · ")));
+ const items=[...boxItems,...quizItems].sort((a,b)=>{
+  const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+  const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+  return tb-ta;
+ });
+ const reminders=Object.keys(prog.mistakes||{}).length;
+ page(`<h2>🔔 Activity &amp; Notifications</h2>
+ <p class="small">Your account and learning history. New activity is recorded from this version onward; older actions that were never logged cannot be recovered.</p>
+ ${reminders?`<div class="card"><b>🔁 Revision reminder</b><p class="small">${reminders} saved mistakes are waiting for review.</p><button class="sm" data-go="mistakeNotebook">Review now</button></div>`:""}
+ ${items.length?items.map(x=>{const dt=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():x.date||"Recent";return `<div class="card"><div class="unit"><b>${esc(x.title||"Activity")}</b><span class="badge">${esc(x.category||"Learning")}</span></div><p class="small" style="margin:6px 0 0">${esc(x.details||"")}</p><p class="small" style="margin:4px 0 0">${esc(dt)}${x.source==="app"?" · Recorded by LET’S LEARN":""}</p></div>`}).join(""):`<div class="card soon">Your activity history will appear here as you use LET’S LEARN.</div>`}
+ <div class="row"><button class="ghost" data-go="profile">Back to Settings</button></div>`,true);
 }
 function smartRevision(){
  const {stats}=perf(),miss={};
@@ -1386,7 +1411,7 @@ function community(){
   const text=$("#qt").value.trim();
   if(text.length<8){$("#err").textContent="Write your question in a little more detail.";return}
   $("#qp").disabled=true;
-  try{await addDoc(collection(db,"questions"),Object.assign({text,topic:$("#qu").value,views:0,likes:0,createdAt:serverTimestamp()},who()));$("#qt").value="";$("#err").textContent="";toast("✅ Question posted");loadQs()}
+  try{await addDoc(collection(db,"questions"),Object.assign({text,topic:$("#qu").value,views:0,likes:0,createdAt:serverTimestamp()},who()));await logUserActivity("Community","Question posted",$("#qu").value);$("#qt").value="";$("#err").textContent="";toast("✅ Question posted");loadQs()}
   catch(e){$("#err").textContent="Could not post right now. Try again later."}
   $("#qp").disabled=false;
  };
@@ -1414,7 +1439,7 @@ async function toggleLike(id){
  try{
   const had=(await getDoc(lref)).exists(),b=writeBatch(db);
   if(had){b.delete(lref);b.update(qref,{likes:increment(-1)})}else{b.set(lref,{at:serverTimestamp()});b.update(qref,{likes:increment(1)})}
-  await b.commit();LIKED[id]=!had;
+  await b.commit();await logUserActivity("Community",had?"Question unliked":"Question liked","Community question interaction");LIKED[id]=!had;
   const row=cmList.find(x=>x.id===id);if(row)row.likes=num(row.likes)+(had?-1:1);
   if(cur==="thread")thread(id);else if(cur==="community")renderQs();
  }catch(e){toast("Could not update the like right now.")}
@@ -1441,7 +1466,7 @@ async function thread(id){
   $("#ap").onclick=async()=>{
    const text=$("#at").value.trim();if(text.length<4){$("#err").textContent="Write your answer first.";return}
    $("#ap").disabled=true;
-   try{await addDoc(collection(db,"questions",id,"answers"),Object.assign({text,createdAt:serverTimestamp()},who()));prog.posts++;checkBadges();saveProg();thread(id)}
+   try{await addDoc(collection(db,"questions",id,"answers"),Object.assign({text,createdAt:serverTimestamp()},who()));await logUserActivity("Community","Answer posted","You replied to a community question.");prog.posts++;checkBadges();saveProg();thread(id)}
    catch(e){$("#err").textContent="Could not post right now.";$("#ap").disabled=false}
   };
  }catch(e){$("#th").innerHTML=`<div class="card soon">The community is not available right now. Please try again later.</div>`}
@@ -1468,9 +1493,9 @@ function profileView(){
  const pw=user.providerData.some(p=>p.providerId==="password"),nb=Object.keys(prog.badges).length,done=UNITS.filter(u=>sc(u).total).length;
  const ini=((profile.first||"?")[0]+((profile.last||"")[0]||"")).toUpperCase();
  const since=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString(undefined,{month:"long",year:"numeric"}):"";
- page(`<div class="card"><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap">${avatar(fullName(),user.uid,64)}<div><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div></div>
- <div class="card"><h3 style="margin-top:0">Profile picture</h3><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap"><div style="flex:none">${avatar(fullName(),user.uid,64)}</div><div><input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden><div class="row" style="margin:0"><button class="ghost sm" id="pc">${AVC[user.uid]?"Change picture":"Choose picture"}</button>${AVC[user.uid]?`<button class="ghost sm" id="pr">Remove</button>`:""}</div><div class="small" style="margin-top:6px">Optional. JPG, PNG or WebP up to 5 MB. We shrink it for you. Without one, your initials are shown.</div></div></div><div id="pv"></div></div>
- <div class="grid" style="margin-bottom:14px"><div class="card tilt" role="button" tabindex="0" data-go="progress" style="margin:0"><b>📈 My progress</b><div class="small">Charts and what to study next</div></div><div class="card tilt" role="button" tabindex="0" data-go="planner" style="margin:0"><b>🗓️ Study planner</b><div class="small">Tasks, exams, calendar</div></div><div class="card tilt" role="button" tabindex="0" data-go="certs" style="margin:0"><b>🎓 Certificates</b><div class="small">Earn them by completing units</div></div><div class="card tilt" role="button" tabindex="0" data-go="leaderboard" style="margin:0"><b>🏆 Leaderboard</b><div class="small">Friendly ranking</div></div></div>
+ page(`<h2>Settings</h2><div class="card"><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap">${avatar(fullName(),user.uid,64)}<div><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div></div>
+ <div class="card"><div class="unit"><h3 style="margin:0">Profile picture</h3><span class="small">Edit your photo</span></div><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap"><div style="flex:none">${avatar(fullName(),user.uid,64)}</div><div><input type="file" id="pf" accept="image/jpeg,image/png,image/webp" hidden><div class="row" style="margin:0"><button class="ghost sm" id="pc">${AVC[user.uid]?"Change picture":"Choose picture"}</button>${AVC[user.uid]?`<button class="ghost sm" id="pr">Remove</button>`:""}</div><div class="small" style="margin-top:6px">Optional. JPG, PNG or WebP up to 5 MB. We shrink it for you. Without one, your initials are shown.</div></div></div><div id="pv"></div></div>
+ <div class="card unit"><div><b>🔔 Activity &amp; Notifications</b><div class="small">See your recent activity and learning reminders</div></div><button class="sm" data-go="notifications">View</button></div><div class="grid" style="margin-bottom:14px"><div class="card tilt" role="button" tabindex="0" data-go="progress" style="margin:0"><b>📈 My progress</b><div class="small">Charts and what to study next</div></div><div class="card tilt" role="button" tabindex="0" data-go="planner" style="margin:0"><b>🗓️ Study planner</b><div class="small">Tasks, exams, calendar</div></div><div class="card tilt" role="button" tabindex="0" data-go="certs" style="margin:0"><b>🎓 Certificates</b><div class="small">Earn them by completing units</div></div><div class="card tilt" role="button" tabindex="0" data-go="leaderboard" style="margin:0"><b>🏆 Leaderboard</b><div class="small">Friendly ranking</div></div></div>
  <div class="card stats"><div><b>🔥 ${liveStreak()}</b><span class="small">streak</span></div><div><b>Lv ${level()}</b><span class="small">${prog.xp} XP</span></div><div><b>${prog.quizzes}</b><span class="small">quizzes</span></div><div><b>${nb}/${BADGES.length}</b><span class="small">badges</span></div></div>
  <h3>My progress</h3><div class="card"><div class="small">Overall: ${done} of ${TOTAL_ITEMS} units and topics attempted</div><div class="bar" style="margin:6px 0 14px"><i style="width:${Math.round(done/TOTAL_ITEMS*100)}%"></i></div>
  ${UNITS.map(u=>{const s=sc(u);return `<div style="margin:10px 0"><b>${esc(u.title)}</b><div class="small">Quiz ${s.total?`${s.best}/${s.total}`:"not tried"} · Written ${s.wtotal?`${s.wbest}/${s.wtotal}`:"not tried"}</div><div class="bar" style="margin-top:4px"><i style="width:${s.total?Math.round(s.best/s.total*100):0}%"></i></div></div>`}).join("")}</div>
@@ -1493,7 +1518,7 @@ function profileView(){
  if(pw)$("#pf").addEventListener("submit",async e=>{
   e.preventDefault();const c=$("#cp").value,n=$("#np").value,er=$("#er2");
   if(!c||n.length<6){er.textContent="Enter your current password and a new one of at least 6 characters.";return}
-  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,n);er.textContent="";$("#cp").value="";$("#np").value="";toast("🔒 Password updated")}catch(x){er.textContent=fbMsg(x)}
+  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(user.email,c));await updatePassword(auth.currentUser,n);await logUserActivity("Security","Password changed","Your account password was changed successfully.");er.textContent="";$("#cp").value="";$("#np").value="";toast("🔒 Password updated")}catch(x){er.textContent=fbMsg(x)}
  });
  bindUni();bindPic();hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
  $("#lbt").onchange=()=>{prog.lbOff=!$("#lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
@@ -1502,21 +1527,30 @@ function profileView(){
 function bindPic(){
  const inp=$("#pf"),prev=$("#pv");
  $("#pc").onclick=()=>inp.click();
- const rm=$("#pr");if(rm)rm.onclick=async()=>{try{await deleteDoc(doc(db,"avatars",user.uid))}catch(e){}AVC[user.uid]=null;toast("Picture removed. Your initials are back.");profileView()};
+ const rm=$("#pr");if(rm)rm.onclick=async()=>{try{await deleteDoc(doc(db,"avatars",user.uid))}catch(e){}AVC[user.uid]=null;await logUserActivity("Account","Profile picture removed","Your profile picture was removed.");toast("Picture removed. Your initials are back.");profileView()};
  inp.onchange=()=>{
   const f=inp.files&&inp.files[0];if(!f)return;
   if(!/^image\/(jpeg|png|webp)$/.test(f.type)){prev.innerHTML=`<div class="err">Choose a JPG, PNG or WebP picture.</div>`;return}
   if(f.size>5*1024*1024){prev.innerHTML=`<div class="err">That picture is over 5 MB. Choose a smaller one.</div>`;return}
   const img=new Image(),url=URL.createObjectURL(f);
   img.onload=()=>{
-   const c=document.createElement("canvas");c.width=c.height=160;const x=c.getContext("2d"),s=Math.min(img.width,img.height);
-   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(url);
-   const data=c.toDataURL("image/jpeg",.82);
-   prev.innerHTML=`<div class="unit" style="justify-content:flex-start;margin-top:10px"><img src="${data}" alt="Preview" style="width:80px;height:80px;border-radius:50%;object-fit:cover"><div class="row" style="margin:0"><button id="ps" class="sm">Save picture</button><button id="pcx" class="ghost sm">Cancel</button></div></div>`;
+   URL.revokeObjectURL(url);
+   let zoom=1,px=50,py=50;
+   const render=()=>{
+    const side=Math.min(img.width,img.height)/zoom;
+    const sx=(img.width-side)*(px/100),sy=(img.height-side)*(py/100);
+    const c=document.createElement("canvas");c.width=c.height=320;
+    const x=c.getContext("2d");x.drawImage(img,sx,sy,side,side,0,0,320,320);
+    return c.toDataURL("image/jpeg",.86);
+   };
+   prev.innerHTML=`<div style="margin-top:12px"><p class="small">Move the picture and zoom until it fits the circle the way you like.</p><div style="display:flex;justify-content:center;margin:12px 0"><img id="cropPreview" alt="Circular profile picture preview" style="width:132px;height:132px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)"></div><label for="cropZoom">Zoom in / out</label><input id="cropZoom" type="range" min="1" max="3" step=".01" value="1" style="width:100%"><label for="cropX">Move left / right</label><input id="cropX" type="range" min="0" max="100" value="50" style="width:100%"><label for="cropY">Move up / down</label><input id="cropY" type="range" min="0" max="100" value="50" style="width:100%"><div class="row"><button id="ps" class="sm">Save picture</button><button id="pcx" class="ghost sm">Cancel</button></div></div>`;
+   const update=()=>{zoom=Number($("#cropZoom").value);px=Number($("#cropX").value);py=Number($("#cropY").value);$("#cropPreview").src=render()};
+   ["#cropZoom","#cropX","#cropY"].forEach(id=>$(id).oninput=update);
+   update();
    $("#pcx").onclick=()=>{prev.innerHTML="";inp.value=""};
-   $("#ps").onclick=async()=>{try{await setDoc(doc(db,"avatars",user.uid),{photo:data,updatedAt:serverTimestamp()});AVC[user.uid]=data;toast("✅ Picture saved");profileView()}catch(e){prev.innerHTML=`<div class="err">Could not save the picture right now. Try again later.</div>`}};
+   $("#ps").onclick=async()=>{const data=render();try{await setDoc(doc(db,"avatars",user.uid),{photo:data,updatedAt:serverTimestamp()});AVC[user.uid]=data;await logUserActivity("Account","Profile picture updated","Your profile picture was changed.");toast("✅ Picture saved");profileView()}catch(e){prev.innerHTML=`<div class="err">Could not save the picture right now. Try again later.</div>`}};
   };
-  img.onerror=()=>{prev.innerHTML=`<div class="err">That file could not be read as a picture.</div>`};
+  img.onerror=()=>{URL.revokeObjectURL(url);prev.innerHTML=`<div class="err">That file could not be read as a picture.</div>`};
   img.src=url;
  };
 }

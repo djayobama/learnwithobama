@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function ownsDoc(uid) { return signedIn() && request.auth.uid == uid; }
+    function shortText(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+
+    match /users/{uid} {
+      allow read: if ownsDoc(uid);
+      allow create, update: if ownsDoc(uid)
+        && request.resource.data.keys().hasOnly(['profile','progress','updatedAt'])
+        && (!('progress' in request.resource.data) || (request.resource.data.progress is map
+            && request.resource.data.progress.get('xp', 0) is int
+            && request.resource.data.progress.get('xp', 0) >= 0
+            && request.resource.data.progress.get('xp', 0) <= 1000000));
+      allow delete: if false;
+
+      // Users can read their own activity. The app can append bounded entries,
+      // but cannot edit or delete an entry after it has been written.
+      // These are client-reported events, not tamper-proof security audit logs.
+      match /activity/{activityId} {
+        allow read: if ownsDoc(uid);
+        allow create: if ownsDoc(uid) && verified()
+          && request.resource.data.keys().hasOnly(['category','title','details','source','createdAt'])
+          && request.resource.data.category in ['Account','Security','Learning','Library','Revision','Community']
+          && shortText(request.resource.data.title, 100)
+          && (!('details' in request.resource.data) || request.resource.data.details is string && request.resource.data.details.size() <= 240)
+          && request.resource.data.source == 'app'
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+    match /usernames/{name} {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid && name.matches('^[a-z0-9_]{3,20}$');
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /avatars/{uid} {
+      allow read: if verified();
+      allow create, update: if verified() && ownsDoc(uid)
+        && request.resource.data.keys().hasOnly(['photo','updatedAt'])
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() < 60000
+        && request.resource.data.photo[0:23] == 'data:image/jpeg;base64,';
+      allow delete: if verified() && ownsDoc(uid);
+    }
+    match /questions/{q} {
+      allow read: if verified();
+      allow create: if verified()
+        && request.resource.data.keys().hasOnly(['text','topic','uid','name','username','createdAt','views','likes'])
+        && request.resource.data.uid == request.auth.uid
+        && shortText(request.resource.data.text, 600) && shortText(request.resource.data.topic, 80)
+        && shortText(request.resource.data.name, 40) && shortText(request.resource.data.username, 20)
+        && request.resource.data.views == 0 && request.resource.data.likes == 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if verified() && (
+        ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+          && request.resource.data.views == resource.data.get('views', 0) + 1
+          && !exists(/databases/$(database)/documents/questions/$(q)/viewers/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/questions/$(q)/viewers/$(request.auth.uid)) )
+        ||
+        ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && ( ( request.resource.data.likes == resource.data.get('likes', 0) + 1
+                 && !exists(/databases/$(database)/documents/questions/$(q)/likers/$(request.auth.uid))
+                 && existsAfter(/databases/$(database)/documents/questions/$(q)/likers/$(request.auth.uid)) )
+               || ( request.resource.data.likes == resource.data.get('likes', 0) - 1
+                 && exists(/databases/$(database)/documents/questions/$(q)/likers/$(request.auth.uid))
+                 && !existsAfter(/databases/$(database)/documents/questions/$(q)/likers/$(request.auth.uid)) ) ) )
+      );
+      allow delete: if verified() && resource.data.uid == request.auth.uid;
+      match /viewers/{vid} {
+        allow get: if verified() && vid == request.auth.uid;
+        allow create: if verified() && vid == request.auth.uid && request.resource.data.keys().hasOnly(['at']);
+      }
+      match /likers/{vid} {
+        allow get: if verified() && vid == request.auth.uid;
+        allow create: if verified() && vid == request.auth.uid && request.resource.data.keys().hasOnly(['at']);
+        allow delete: if verified() && vid == request.auth.uid;
+      }
+      match /answers/{a} {
+        allow read: if verified();
+        allow create: if verified()
+          && request.resource.data.keys().hasOnly(['text','uid','name','username','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && shortText(request.resource.data.text, 600) && shortText(request.resource.data.name, 40)
+          && shortText(request.resource.data.username, 20) && request.resource.data.createdAt == request.time;
+        allow delete: if verified() && resource.data.uid == request.auth.uid;
+      }
+    }
+    match /reports/{r} {
+      allow create: if verified() && request.resource.data.keys().hasOnly(['qid','aid','by','at'])
+        && request.resource.data.by == request.auth.uid;
+    }
+    match /leaderboard/{uid} {
+      allow read: if verified();
+      allow create, update: if verified() && ownsDoc(uid)
+        && request.resource.data.keys().hasOnly(['name','username','xp','level','streak','badges','updatedAt'])
+        && shortText(request.resource.data.name, 40) && shortText(request.resource.data.username, 20)
+        && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 1000000
+        && request.resource.data.level is int && request.resource.data.streak is int
+        && request.resource.data.streak >= 0 && request.resource.data.streak <= 3650
+        && request.resource.data.badges is int;
+      allow delete: if verified() && ownsDoc(uid);
+    }
+  }
+}
