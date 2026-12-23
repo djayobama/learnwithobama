@@ -1,0 +1,11 @@
+{
+  "name": "LET’S LEARN",
+  "short_name": "LET’S LEARN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#176b57",
+  "description": "Learn, practise and track your progress with LET’S LEARN.",
+  "icons": []
+}
