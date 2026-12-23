@@ -71,9 +71,10 @@ function decodeEntities(s) {
  return clean(s,1600).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
 }
 async function searchCurrentAffairs(topic) {
- const queries=[topic,topic+" Ghana official government source"];
+ const isGhanaOffice=/president.*ghana|ghana.*president|minister.*ghana|ghana.*minister/i.test(topic);
+ const queries=[topic,isGhanaOffice?topic+" site:presidency.gov.gh OR site:ghana.gov.gh":topic+" Ghana official government source"];
  const parseFeed=async query=>{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4200);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
   try{
    const url="https://news.google.com/rss/search?q="+encodeURIComponent(query)+"&hl=en&gl=GH&ceid=GH:en";
    const response=await fetch(url,{signal:controller.signal,headers:{"accept":"application/rss+xml, application/xml, text/xml"}});
@@ -137,7 +138,7 @@ export default {
      {role:"user",content:`Learner question: ${question}\nCourse material (may be empty): ${context||"No course material supplied."}\nLive reports (if any): ${tutorArticles.map(a=>"["+a.number+"] "+a.title+" | "+a.publisher+" | "+a.published+" | "+a.snippet+" | "+a.url).join("\n")||"No live reports available."}`}
     ];
    } else return json({error:"This learning task is not available yet."},400,origin);
-   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?1600:1600,temperature:0.2,chat_template_kwargs:{enable_thinking:false},reasoning_effort:null});
+   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?1600:1100,temperature:0.2,chat_template_kwargs:{enable_thinking:false},reasoning_effort:null});
    const answer=modelText(result);
    if(task==="mark") {
     let marking;
