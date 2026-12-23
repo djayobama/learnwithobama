@@ -115,6 +115,17 @@ input[type=text],input[type=email],input[type=password],textarea,select{width:10
 .opt.sel{border-color:var(--accent);background:var(--fb)}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--gold)}.bar i.bad{background:var(--bad)}
 button.on.ghost{background:var(--btn);color:#fff}
+/* Private chat experience */
+.chat-shell{display:flex;flex-direction:column;min-height:68vh;height:calc(100dvh - 190px);max-height:850px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 38px rgba(0,0,0,.2)}
+.chat-head{display:flex;align-items:center;gap:12px;padding:13px 15px;background:linear-gradient(120deg,var(--fb),var(--card));border-bottom:1px solid var(--line)}
+.chat-back{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:27px;line-height:1;background:var(--soon);color:var(--ink);border:1px solid var(--line)}
+.chat-avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--btn),#386fb0);color:white;font-weight:800;font-size:1.2rem;flex:none}
+.chat-person{display:flex;flex-direction:column;line-height:1.3;min-width:0}.chat-person b{font-size:1rem}.chat-person span{font-size:.78rem;color:var(--muted)}.chat-person span.is-online{color:#20a66b}.chat-head-icon{margin-left:auto;color:var(--accent);font-size:1.3rem}
+.chat-date{text-align:center;color:var(--muted);font-size:.76rem;padding:10px}.chat-messages{flex:1;overflow:auto;padding:12px 13px 20px;background:radial-gradient(ellipse at top,var(--fb),var(--card));overscroll-behavior:contain}
+.chat-line{display:flex;margin:9px 0}.chat-line.mine{justify-content:flex-end}.chat-line.theirs{justify-content:flex-start}.chat-bubble{max-width:min(82%,520px);padding:10px 12px 7px;border:1px solid var(--line);border-radius:17px 17px 17px 5px;background:var(--fb);color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.06);overflow-wrap:anywhere}.chat-line.mine .chat-bubble{background:var(--btn);color:#fff;border-color:var(--btn);border-radius:17px 17px 5px 17px}.chat-text{white-space:pre-wrap;line-height:1.45}
+.chat-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:.68rem;opacity:.78;margin-top:4px}.chat-ticks{font-size:1rem;letter-spacing:-4px;padding-right:3px;color:inherit}.chat-ticks.read{color:#7fe7ff;opacity:1}.chat-empty{height:100%;min-height:130px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:25px}
+.chat-compose{display:flex;align-items:flex-end;gap:9px;padding:12px;border-top:1px solid var(--line);background:var(--card)}.chat-compose textarea{flex:1;min-height:46px;max-height:120px;resize:vertical;border-radius:18px;padding:11px 14px}.chat-compose button{width:47px;height:47px;min-height:47px;padding:0;border-radius:50%;font-size:1.2rem;flex:none}.chat-footnote{text-align:center;padding:0 8px 9px;color:var(--muted);font-size:.68rem;background:var(--card)}
+@media(max-width:520px){.chat-shell{height:calc(100dvh - 165px);min-height:60vh;border-radius:17px}.chat-bubble{max-width:88%}.chat-head{padding:11px}.chat-messages{padding:10px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#176b57">
 </head>
@@ -124,7 +135,7 @@ button.on.ghost{background:var(--btn);color:#fff}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendEmailVerification,sendPasswordResetEmail,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,addDoc,query,orderBy,limit,serverTimestamp,writeBatch,increment,where,updateDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,addDoc,query,orderBy,limit,serverTimestamp,writeBatch,increment,where,updateDoc,arrayUnion,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const fbApp=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
 const auth=getAuth(fbApp),db=getFirestore(fbApp);
 const UNITS=[
@@ -1557,6 +1568,10 @@ function bindPic(){
 /* ================= Friends, messaging, groups and shared resources ================= */
 let socialTab="friends",activeChat=null,activeGroup=null;
 const pairId=(a,b)=>[a,b].sort().join("_");
+let presenceTimer=null,presenceUid=null;
+async function updateMyPresence(){if(!user?.uid||!user.emailVerified)return;try{await setDoc(doc(db,"presence",user.uid),{lastSeen:serverTimestamp()},{merge:true})}catch(e){}}
+function startMyPresence(){if(!user?.uid)return;if(presenceUid===user.uid&&presenceTimer)return;if(presenceTimer)clearInterval(presenceTimer);presenceUid=user.uid;updateMyPresence();presenceTimer=setInterval(updateMyPresence,45000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updateMyPresence()});window.addEventListener("pagehide",()=>{updateMyPresence()})}
+function stopMyPresence(){if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;presenceUid=null}
 const socialName=()=>profile.first+" "+(profile.last||"").charAt(0)+".";
 async function socialHub(){
  page(`<h2>👥 Study community</h2><p class="small">Connect with classmates, message friends, study in groups and share useful links or notes.</p>
@@ -1594,10 +1609,18 @@ async function friendChat(other){
  const chatId=pairId(user.uid,other);
  try{
   const fs=await getDoc(doc(db,"friendships",chatId));if(!fs.exists()){toast("You can message confirmed friends only.");socialTab="friends";go("socialHub");return}
+  const friendData=fs.data(),friendName=friendData.names?.[other]||"Study friend";
   await setDoc(doc(db,"chats",chatId),{members:[user.uid,other].sort(),updatedAt:serverTimestamp()},{merge:true});
-  const ms=await getDocs(query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","desc"),limit(50)));
-  page(`<div class="row"><button class="ghost sm" data-go="socialHub">← Friends</button></div><h2>Private messages</h2><div class="card" id="chatMessages" style="max-height:52vh;overflow:auto">${ms.docs.reverse().map(d=>{const m=d.data();return `<div class="fb"><b>${m.uid===user.uid?"You": "Friend"}</b><p class="q">${esc(m.text)}</p></div>`}).join("")||"Start a friendly study conversation."}</div><div class="card"><label for="chatText">Message</label><textarea id="chatText" rows="2" maxlength="1000" placeholder="Write a message…"></textarea><button id="sendChat">Send message</button><div class="err" id="chatErr"></div></div>`,true);
-  $("#sendChat").onclick=async()=>{const text=$("#chatText").value.trim();if(!text)return;try{await addDoc(collection(db,"chats",chatId,"messages"),{uid:user.uid,text,createdAt:serverTimestamp()});await updateDoc(doc(db,"chats",chatId),{updatedAt:serverTimestamp()});friendChat(other)}catch(e){$("#chatErr").textContent="Message could not be sent."}};
+  const presenceRef=doc(db,"presence",other),presenceSnap=await getDoc(presenceRef),presence=presenceSnap.exists()?presenceSnap.data():{},isOnline=presence.lastSeen?.toMillis?Date.now()-presence.lastSeen.toMillis()<90000:false;
+  page(`<div class="chat-shell"><header class="chat-head"><button class="chat-back" data-go="socialHub" aria-label="Back to friends">‹</button><div class="chat-avatar">${esc((friendName||"S").charAt(0).toUpperCase())}</div><div class="chat-person"><b>${esc(friendName)}</b><span id="chatPresence" class="${isOnline?"is-online":""}">${isOnline?"● Online":presence.lastSeen?.toDate?"Last seen "+presence.lastSeen.toDate().toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"Offline"}</span></div><span class="chat-head-icon">✦</span></header><div class="chat-date">Your private study space</div><div class="chat-messages" id="chatMessages"><div class="chat-empty">Loading your conversation…</div></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="1000" placeholder="Write a message…" aria-label="Write a message"></textarea><button id="sendChat" type="submit" aria-label="Send message">➤</button></form><div class="chat-footnote">Messages are private between you and ${esc(friendName)}.</div></div>`,true);
+  const messagesEl=$("#chatMessages");
+  const msgUnsub=onSnapshot(query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"),limit(100)),async snap=>{
+   for(const d of snap.docs){const m=d.data();if(m.uid!==user.uid){try{await updateDoc(d.ref,{readBy:arrayUnion(user.uid),deliveredTo:arrayUnion(user.uid)})}catch(e){}}}
+   messagesEl.innerHTML=snap.docs.map(d=>{const m=d.data(),mine=m.uid===user.uid,read=(m.readBy||[]).includes(other),delivered=(m.deliveredTo||[]).includes(other),ticks=read?'<span class="chat-ticks read">✓✓</span>':delivered?'<span class="chat-ticks">✓✓</span>':'<span class="chat-ticks">✓</span>',stamp=m.createdAt?.toDate?m.createdAt.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";return `<div class="chat-line ${mine?"mine":"theirs"}"><div class="chat-bubble"><div class="chat-text">${esc(m.text)}</div><div class="chat-meta"><time>${stamp}</time>${mine?ticks:""}</div></div></div>`}).join("")||'<div class="chat-empty">👋 Say hello and start a study conversation.</div>';messagesEl.scrollTop=messagesEl.scrollHeight;
+  },()=>{messagesEl.innerHTML='<div class="chat-empty">Could not load messages. Check your connection.</div>'});
+  const presenceUnsub=onSnapshot(presenceRef,snap=>{const p=snap.exists()?snap.data():{},online=p.lastSeen?.toMillis?Date.now()-p.lastSeen.toMillis()<90000:false,el=$("#chatPresence");if(el){el.className=online?"is-online":"";el.textContent=online?"● Online":p.lastSeen?.toDate?"Last seen "+p.lastSeen.toDate().toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"Offline"}});
+  $("#chatForm").onsubmit=async e=>{e.preventDefault();const field=$("#chatText"),text=field.value.trim();if(!text)return;const btn=$("#sendChat");btn.disabled=true;try{await addDoc(collection(db,"chats",chatId,"messages"),{uid:user.uid,text,deliveredTo:[],readBy:[],createdAt:serverTimestamp()});await updateDoc(doc(db,"chats",chatId),{updatedAt:serverTimestamp()});field.value="";field.focus()}catch(e){toast("Message could not be sent.")}finally{btn.disabled=false}};
+  window.addEventListener("beforeunload",()=>{msgUnsub();presenceUnsub()},{once:true});
  }catch(e){toast("Could not open this chat.");socialHub()}
 }
 async function groupRoom(id){
@@ -1615,8 +1638,9 @@ app.innerHTML=`<p class="small" style="margin-top:20vh;text-align:center">Loadin
 onAuthStateChanged(auth,async u=>{
  if(signingUp)return;
  const was=cur;user=u;
- if(!u){profile=null;prog=null;loginInfo=null;go("welcome");return}
+ if(!u){stopMyPresence();profile=null;prog=null;loginInfo=null;go("welcome");return}
  if(!u.emailVerified){go("verify");return}
+ startMyPresence();
  await loadAccount(u);
  if(!profile){go("complete");return}
  const at=store.get("attempt_"+u.uid,null);

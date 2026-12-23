@@ -122,6 +122,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.from in request.resource.data.members;
       allow update, delete: if false;
     }
+    match /presence/{uid} {
+      allow get: if verified();
+      allow list: if false;
+      allow create, update: if ownsDoc(uid) && verified()
+        && request.resource.data.keys().hasOnly(['lastSeen'])
+        && request.resource.data.lastSeen == request.time;
+      allow delete: if false;
+    }
     match /chats/{chatId} {
       allow get, list: if verified() && request.auth.uid in resource.data.members;
       allow create: if verified()
@@ -136,12 +144,23 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read: if verified() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
         allow create: if verified()
-          && request.resource.data.keys().hasOnly(['uid','text','createdAt'])
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt','deliveredTo','readBy'])
           && request.resource.data.uid == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members
           && shortText(request.resource.data.text, 1000)
+          && request.resource.data.deliveredTo is list && request.resource.data.deliveredTo.size() == 0
+          && request.resource.data.readBy is list && request.resource.data.readBy.size() == 0
           && request.resource.data.createdAt == request.time;
-        allow update, delete: if false;
+        allow update: if verified()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members
+          && resource.data.uid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredTo','readBy'])
+          && request.resource.data.deliveredTo is list && request.resource.data.readBy is list
+          && request.resource.data.deliveredTo.hasAll(resource.data.get('deliveredTo', []))
+          && request.resource.data.readBy.hasAll(resource.data.get('readBy', []))
+          && request.auth.uid in request.resource.data.deliveredTo
+          && request.auth.uid in request.resource.data.readBy;
+        allow delete: if false;
       }
     }
     match /studyGroups/{groupId} {
