@@ -1280,14 +1280,14 @@ function aiCentre(){
   if(question.length<3){err.textContent="Enter a question first.";return}
   if(!AI_API_URL){err.textContent="The secure AI service is not connected.";return}
   const send=$("#aiAsk");send.disabled=true;field.disabled=true;
-  conversation.push({role:"user",content:question});renderConversation();saveChat();field.value="";addTyping(/\b(current|today|latest|president|minister|research|sources)\b/i.test(question)?"Checking live sources…":"Preparing your answer…");
+  conversation.push({role:"user",content:question});renderConversation();saveChat();field.value="";addTyping(/\b(current|today|latest|president|minister|ceo|mayor|chancellor|research|sources|news|exchange rate|currency|dollar|cedi|naira|euro|pound|usd|ghs|convert|weather|forecast|temperature|score|fixtures|standings|deadline|admission|scholarship|price|next match|upcoming match|next game|next election|schedule|breaking|what happened|tonight)\b/i.test(question)?"Checking live sources…":"Preparing your answer…");
   try{
    const unit=UNITS.find(u=>u.id===$("#aiUnit").value),context=buildAIContext(question,$("#aiContext").value.trim(),unit,uploadedAIDocChunks),token=await auth.currentUser.getIdToken();
    const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-6),preferences})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
    $("#aiTyping")?.remove();const answer=typeof data.answer==="string"?data.answer:"The tutor could not produce a readable answer. Please try again.";
    conversation.push({role:"assistant",content:answer});renderConversation();saveChat();const saveAnswer=document.createElement("button");saveAnswer.className="ghost sm ai-save-answer";saveAnswer.type="button";saveAnswer.textContent="＋ Save to library";saveAnswer.onclick=()=>{savedLibrary.unshift({title:(conversation[conversation.length-2]?.content||"Saved explanation").slice(0,65),content:answer,savedAt:Date.now()});savedLibrary=savedLibrary.slice(0,100);store.set(libraryKey,savedLibrary);renderLibrary();toast("Saved to your learning library.");};messagesEl.lastElementChild?.querySelector(".chat-bubble")?.appendChild(saveAnswer);
-   if(Array.isArray(data.articles)&&data.articles.length){sources.innerHTML="";const h=document.createElement("h4");h.textContent="Live reports used";sources.appendChild(h);data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+(a.publisher||"Source")+" · "+(a.published||"Date unavailable");p.append(link,small);sources.appendChild(p)})}
+   if(Array.isArray(data.articles)&&data.articles.length){sources.innerHTML="";const h=document.createElement("h4");h.textContent="Live web sources used";sources.appendChild(h);data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+(a.publisher||"Source")+" · "+(a.published||"Date unavailable");p.append(link,small);sources.appendChild(p)})}
   }catch(e){$("#aiTyping")?.remove();conversation.pop();saveChat();renderConversation();err.textContent=e.message||"The request failed. Please try again."}
   finally{send.disabled=false;field.disabled=false;field.focus()}
  };
@@ -1299,7 +1299,7 @@ function aiCentre(){
  $("#newsAsk").onclick=async()=>{
   const question=$("#newsQuestion").value.trim();err.textContent="";sources.innerHTML="";
   if(question.length<3){err.textContent="Enter a current-affairs topic first.";return}
-  const btn=$("#newsAsk");btn.disabled=true;err.textContent="Searching recent reports…";
+  const btn=$("#newsAsk");btn.disabled=true;err.textContent="Searching live web sources…";
   try{const token=await auth.currentUser.getIdToken(),response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"current",question})}),data=await response.json();if(!response.ok)throw new Error(data.error||"Current-affairs research is unavailable.");const h=document.createElement("h4"),answer=document.createElement("p");h.textContent="Explanation";answer.textContent=data.answer||"No explanation returned.";sources.append(h,answer);(data.articles||[]).forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});err.textContent=""}
   catch(e){err.textContent=e.message||"The request failed. Please try again."}finally{btn.disabled=false}
  };
