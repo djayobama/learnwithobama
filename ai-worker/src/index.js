@@ -161,34 +161,6 @@ async function searchWikipedia(topic) {
  } catch(e) { return []; }
  finally { clearTimeout(timer); }
 }
-async function searchGoogleWeb(topic) {
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2800);
- try {
-  const url="https://www.google.com/search?q="+encodeURIComponent(topic)+"&num=6&hl=en";
-  const response=await fetch(url,{signal:controller.signal,headers:{accept:"text/html","user-agent":"Mozilla/5.0 (compatible; LETS-LEARN/1.0)"}});
-  if(!response.ok)return [];
-  const html=(await response.text()).slice(0,260000),items=[],seen=new Set();
-  const anchors=[...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
-  for(const match of anchors) {
-   if(!/<h3\b/i.test(match[2])) continue;
-   let href=match[1];
-   if(href.startsWith("/url?")) {
-    try { href=new URLSearchParams(href.slice(href.indexOf("?")+1)).get("q")||""; } catch(e) { href=""; }
-   }
-   try {
-    const parsed=new URL(href);
-    if(parsed.protocol!=="https:" || /(^|\.)google\.com$|youtube\.com|googleusercontent\.com|accounts\.google/i.test(parsed.hostname)) continue;
-    const title=decodeHtmlText(match[2].replace(/<[^>]+>/g," "),220);
-    if(!title||seen.has(parsed.href)) continue;
-    seen.add(parsed.href);
-    items.push({title,url:parsed.href,publisher:parsed.hostname.replace(/^www\./,""),published:"",snippet:""});
-    if(items.length>=6)break;
-   } catch(e) {}
-  }
-  return items;
- } catch(e) { return []; }
- finally { clearTimeout(timer); }
-}
 async function searchCurrentAffairs(topic, includeReference=false) {
  const isGhanaOffice=/president.*ghana|ghana.*president|minister.*ghana|ghana.*minister/i.test(topic);
  const queries=[topic,isGhanaOffice?topic+" site:presidency.gov.gh OR site:ghana.gov.gh":topic+" Ghana official government source"];
@@ -203,9 +175,8 @@ async function searchCurrentAffairs(topic, includeReference=false) {
    return blocks.map(m=>{const b=m[1],src=b.match(/<source[^>]*url="([^"]+)"[^>]*>([\s\S]*?)<\/source>/i);return {title:tag(b,"title"),url:tag(b,"link"),publisher:src?decodeHtmlText(src[2].replace(/<[^>]+>/g,""),160):"Google News",published:tag(b,"pubDate"),snippet:tag(b,"description")};}).filter(x=>x.title&&/^https:\/\//i.test(x.url));
   }finally{clearTimeout(timer);}
  };
- const [feeds,webResults]=await Promise.all([Promise.allSettled(queries.map(parseFeed)),searchGoogleWeb(topic)]),seen=new Set(),items=[];
+ const feeds=await Promise.allSettled(queries.map(parseFeed)),seen=new Set(),items=[];
  for(const feed of feeds)if(feed.status==="fulfilled")for(const item of feed.value){const key=item.url||item.title;if(!seen.has(key)){seen.add(key);items.push(item);}}
- for(const item of webResults)if(!seen.has(item.url)){seen.add(item.url);items.push(item);}
  const official=/\b(Ghana News Agency|Ministry|Presidency|Government|Parliament|Electoral Commission|Bank of Ghana)\b|\.gov\.gh/i;
  items.sort((a,b)=>Number(official.test(b.publisher+" "+b.url))-Number(official.test(a.publisher+" "+a.url)));
  const selected=items.slice(0,4);
