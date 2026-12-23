@@ -43,6 +43,13 @@ async function verifyFirebaseToken(token) {
   return claims;
 }
 function clean(s,max) { return typeof s==="string" ? s.trim().slice(0,max) : ""; }
+function modelText(result) {
+  if(typeof result==="string") return result;
+  if(typeof result?.response==="string") return result.response;
+  const content=result?.choices?.[0]?.message?.content ?? result?.result?.choices?.[0]?.message?.content;
+  if(typeof content==="string") return content;
+  throw new Error("The AI returned an unreadable response. Please try again.");
+}
 function decodeEntities(s) {
  return clean(s,1600).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
 }
@@ -72,6 +79,7 @@ export default {
    if(raw.length>18000) return json({error:"That request is too long. Shorten it and try again."},413,origin);
    const body=JSON.parse(raw);
    const task=clean(body.task,20),question=clean(body.question,5000);
+    const history=Array.isArray(body.history)?body.history.slice(-12).map(m=>({role:m?.role==="assistant"?"assistant":"user",content:clean(m?.content,3500)})).filter(m=>m.content):[];
    if(!question) return json({error:"Write a question or answer first."},400,origin);
    let messages;
    if(task==="mark") {
@@ -112,7 +120,7 @@ export default {
     } catch(e) { return json({error:"The marker could not produce a reliable score. Please try again or use the quick keyword check."},502,origin); }
     return json({marking,task,model:MODEL,student:claims.sub},200,origin);
    }
-   return json({answer,task,model:MODEL,student:claims.sub},200,origin);
+   return json({answer,task,model:MODEL,articles:task==="tutor"&&typeof articles!=="undefined"?articles:undefined,student:claims.sub},200,origin);
   } catch(e) {
    const message=String(e&&e.message||"AI is temporarily unavailable.");
    const status=/sign|verified|token/i.test(message)?401:503;
