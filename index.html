@@ -1179,53 +1179,66 @@ function buildAIContext(question,notes,unit,chunks){
 /* ================= Built-in AI Learning Centre ================= */
 const AI_API_URL="https://learnwithobama.letslearn-feedback.workers.dev"; // Cloudflare Workers AI free-first endpoint.
 function aiCentre(){
- page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">Tutoring, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">Built in</span></div>
- <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="3" maxlength="3000" placeholder="Ask about a concept, lesson or general knowledge topic…"></textarea>
- <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
- <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
- <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
- <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>
- <div class="card"><h3>🌍 Current affairs</h3><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk">Research current affairs</button></div>
- <div class="err" id="aiError" role="alert"></div><div class="card" id="aiOutput" hidden><h3 id="aiOutputTitle">AI response</h3><div id="aiAnswer" style="white-space:pre-wrap"></div><div id="aiSources"></div></div>
+ page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">A personal study conversation, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">AI tutor</span></div>
+ <div class="chat-shell">
+  <header class="chat-head"><div class="chat-avatar">✦</div><div class="chat-person"><b>LET’S LEARN AI Tutor</b><span>Ask questions and follow up naturally</span></div><button class="ghost" id="newAIChat" type="button" style="margin-left:auto">New chat</button></header>
+  <div class="chat-messages" id="aiChatMessages" aria-live="polite"><div class="chat-line theirs"><div class="chat-bubble"><div class="chat-text">Hello! I’m your LET’S LEARN tutor. Ask me about your lessons, upload study documents, or ask a general question. We can keep talking and build on your previous questions.</div></div></div></div>
+  <form class="chat-compose" id="aiChatForm"><textarea id="aiQuestion" rows="1" maxlength="3000" placeholder="Message your AI tutor…" aria-label="Message your AI tutor"></textarea><button id="aiAsk" type="submit" aria-label="Send message">➤</button></form>
+  <div class="chat-footnote">AI can make mistakes. Check important or time-sensitive facts against reliable sources.</div>
+ </div>
+ <details class="card" style="margin-top:12px"><summary><b>📚 Add course notes or study documents</b></summary>
+  <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
+  <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
+  <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
+ </details>
+ <details class="card" style="margin-top:12px"><summary><b>🌍 Research current affairs</b></summary><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk" type="button">Research current affairs</button><div id="aiSources"></div></details>
+ <div class="err" id="aiError" role="alert"></div>
  <div class="card"><h3>AI written-answer marking</h3><p class="small">Open a course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
- let uploadedAIDocChunks=[];
+ let uploadedAIDocChunks=[],conversation=[];
+ const messagesEl=$("#aiChatMessages"),field=$("#aiQuestion"),form=$("#aiChatForm"),err=$("#aiError"),sources=$("#aiSources");
+ const renderConversation=()=>{
+  messagesEl.innerHTML="";
+  const all=[{role:"assistant",content:"Hello! I’m your LET’S LEARN tutor. Ask me about your lessons, upload study documents, or ask a general question. We can keep talking and build on your previous questions."},...conversation];
+  all.forEach(m=>{const line=document.createElement("div"),bubble=document.createElement("div"),body=document.createElement("div");line.className="chat-line "+(m.role==="user"?"mine":"theirs");bubble.className="chat-bubble";body.className="chat-text";body.textContent=m.content;bubble.appendChild(body);line.appendChild(bubble);messagesEl.appendChild(line)});
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+ };
+ const addTyping=()=>{const line=document.createElement("div"),bubble=document.createElement("div");line.id="aiTyping";line.className="chat-line theirs";bubble.className="chat-bubble";bubble.textContent="Thinking…";line.appendChild(bubble);messagesEl.appendChild(line);messagesEl.scrollTop=messagesEl.scrollHeight};
+ $("#newAIChat").onclick=()=>{conversation=[];renderConversation();err.textContent="";sources.innerHTML="";field.focus()};
  $("#aiFiles").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
   if(!files.length){uploadedAIDocChunks=[];status.textContent="No documents selected.";return;}
   if(files.length>AI_DOC_MAX_FILES){event.target.value="";status.textContent="Choose no more than 3 files at a time.";return;}
   status.textContent="Reading "+files.length+" document(s) in this browser…";
-  try{
-   const extracted=[];
-   for(const file of files)extracted.push(...await extractAIUpload(file));
-   uploadedAIDocChunks=extracted;
-   status.textContent="Ready: "+files.map(x=>x.name).join(", ")+". "+extracted.length+" searchable text sections. The original files remain on this device.";
-  }catch(error){uploadedAIDocChunks=[];status.textContent=error.message||"Could not read that document.";}
+  try{const extracted=[];for(const file of files)extracted.push(...await extractAIUpload(file));uploadedAIDocChunks=extracted;status.textContent="Ready: "+files.map(x=>x.name).join(", ")+". "+extracted.length+" searchable text sections. The original files remain on this device."}
+  catch(error){uploadedAIDocChunks=[];status.textContent=error.message||"Could not read that document."}
  });
- const ask=async(task)=>{
-  const question=(task==="current"?$("#newsQuestion").value:$("#aiQuestion").value).trim(),err=$("#aiError"),out=$("#aiOutput"),answer=$("#aiAnswer"),sources=$("#aiSources");
-  err.textContent="";out.hidden=true;sources.innerHTML="";
+ const askTutor=async()=>{
+  const question=field.value.trim();err.textContent="";
   if(question.length<3){err.textContent="Enter a question first.";return}
-  if(!AI_API_URL){err.textContent="The secure AI service has not been deployed yet. No request or charge has been made.";return}
-  const buttons=[$("#aiAsk"),$("#newsAsk")];buttons.forEach(b=>b.disabled=true);err.textContent="Working…";
+  if(!AI_API_URL){err.textContent="The secure AI service is not connected.";return}
+  const send=$("#aiAsk");send.disabled=true;field.disabled=true;
+  conversation.push({role:"user",content:question});renderConversation();field.value="";addTyping();
   try{
-   let context=$("#aiContext").value.trim();
-   const unit=UNITS.find(u=>u.id===$("#aiUnit").value);
-   if(task==="tutor")context=buildAIContext(question,context,unit,uploadedAIDocChunks);
-   const token=await auth.currentUser.getIdToken();
-   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,question,context})});
+   const unit=UNITS.find(u=>u.id===$("#aiUnit").value),context=buildAIContext(question,$("#aiContext").value.trim(),unit,uploadedAIDocChunks),token=await auth.currentUser.getIdToken();
+   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-12)})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
-   $("#aiOutputTitle").textContent=task==="current"?"Current-affairs explanation":"AI tutor response";
-   answer.textContent=data.answer||"No answer returned.";
-   if(task==="current"&&Array.isArray(data.articles)){
-    const heading=document.createElement("h4");heading.textContent="Recent reports";sources.appendChild(heading);
-    data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});
-   }
-   out.hidden=false;err.textContent="";
-  }catch(e){err.textContent=e.message||"The request failed. Please try again."}
-  finally{buttons.forEach(b=>b.disabled=false)}
+   $("#aiTyping")?.remove();const answer=typeof data.answer==="string"?data.answer:"The tutor could not produce a readable answer. Please try again.";
+   conversation.push({role:"assistant",content:answer});renderConversation();
+   if(Array.isArray(data.articles)&&data.articles.length){sources.innerHTML="";const h=document.createElement("h4");h.textContent="Live reports used";sources.appendChild(h);data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;p.appendChild(link);sources.appendChild(p)})}
+  }catch(e){$("#aiTyping")?.remove();conversation.pop();renderConversation();err.textContent=e.message||"The request failed. Please try again."}
+  finally{send.disabled=false;field.disabled=false;field.focus()}
  };
- $("#aiAsk").onclick=()=>ask("tutor");$("#newsAsk").onclick=()=>ask("current");
+ form.onsubmit=e=>{e.preventDefault();askTutor()};
+ field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+ $("#newsAsk").onclick=async()=>{
+  const question=$("#newsQuestion").value.trim();err.textContent="";sources.innerHTML="";
+  if(question.length<3){err.textContent="Enter a current-affairs topic first.";return}
+  const btn=$("#newsAsk");btn.disabled=true;err.textContent="Searching recent reports…";
+  try{const token=await auth.currentUser.getIdToken(),response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"current",question})}),data=await response.json();if(!response.ok)throw new Error(data.error||"Current-affairs research is unavailable.");const h=document.createElement("h4"),answer=document.createElement("p");h.textContent="Explanation";answer.textContent=data.answer||"No explanation returned.";sources.append(h,answer);(data.articles||[]).forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});err.textContent=""}
+  catch(e){err.textContent=e.message||"The request failed. Please try again."}finally{btn.disabled=false}
+ };
 }
+
 /* ================= Practice hub, flashcards, daily challenge, exam simulator ================= */
 const ALLQ=UNITS.flatMap(u=>u.questions.map(q=>({q,u}))).sort((a,b)=>a.q.h<b.q.h?-1:1);
 function seedRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
