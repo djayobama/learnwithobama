@@ -37,7 +37,7 @@ async function verifyFirebaseToken(token) {
     const certs=await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
     if(!certs.ok) throw new Error("Could not verify your sign-in. Try again.");
     const payload=await certs.json(); firebaseKeysCache=payload.keys;
-    const maxAge=Number(((certs.headers.get("cache-control")||"").match(/max-age=(\\d+)/i)||[])[1]||300);
+    const maxAge=Number(((certs.headers.get("cache-control")||"").match(/max-age=(\d+)/i)||[])[1]||300);
     firebaseKeysExpiry=Date.now()+Math.min(maxAge,3600)*1000;
   }
   const keys=firebaseKeysCache;
