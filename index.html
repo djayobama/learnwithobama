@@ -811,12 +811,12 @@ async function loginConfirm(u){
 }
 
 /* ================= Navigation ================= */
-const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
+const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,aiCentre,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["aiCentre","AI Tutor","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
@@ -935,7 +935,7 @@ function home(){
  const lb=loginInfo?`<div class="card" style="border-color:var(--ok)"><div class="unit"><div><b class="ok-t">✓ Signed in successfully</b><br><span class="small">${esc(loginInfo.when)}${loginInfo.where?" · near "+esc(loginInfo.where):""}${loginInfo.emailed?" · confirmation emailed to you":""}</span></div><button class="ghost sm" id="closeLogin">Dismiss</button></div></div>`:"";
  const at=store.get("attempt_"+user.uid,null),rs=at&&at.deadline>Date.now()?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Quiz in progress</b><br><span class="small">${esc(at.u.title)} · ${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button data-go="resume">Resume</button></div></div>`:"",up=profile&&!profile.university?`<div class="card"><div class="unit"><div><b>🎓 Add your university</b><br><span class="small">It takes ten seconds and helps us personalise LET’S LEARN.</span></div><button data-go="profile">Add</button></div></div>`:"";
  page(`${lb}${rs}${up}<div class="card hello"><div class="small">${greet()},</div><h2>${esc(firstName())} 👋</h2><p style="margin:0 0 12px">${tag}</p><div class="bar"><i style="width:${into}%"></i></div><div class="small" style="margin-top:6px">Level ${level()} · ${prog.xp} XP · ${100-into} XP to level ${level()+1}</div></div>
- <div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><a class="button-link" href="./ai.html">Open AI</a></div>
+ <div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><button data-go="aiCentre">Open AI</button></div>
  <h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
  <div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 questions · bonus XP"}</p></div>
@@ -1099,6 +1099,24 @@ function review(arg){
  page(`<h2>Answer sheet</h2><div class="card"><b>${esc(d.title)}</b><br><span class="small">${d.kind==="q"?"Quiz":"Written"} · ${d.score}/${d.total} · ${new Date(d.at).toLocaleString()}</span></div>${items}<div class="row"><button class="ghost" data-go="learn">Back to learning</button></div>`,true);
 }
 
+/* ================= Built-in AI Learning Centre ================= */
+const AI_API_URL=""; // Connect only after the free backend is reviewed and deployed.
+function aiCentre(){
+ page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">Your learning assistant, inside LET’S LEARN.</p></div><span class="badge">Built in</span></div>
+ <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="4" maxlength="5000" placeholder="Ask about a lesson, concept or general knowledge topic…"></textarea>
+ <label for="aiContext">Course notes (optional)</label><textarea id="aiContext" rows="4" maxlength="7000" placeholder="Paste notes to keep the explanation aligned with your material…"></textarea>
+ <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" data-go="practice">Back to Practice</button></div><div class="err" id="aiError" role="alert"></div><div class="fb" id="aiAnswer" hidden></div></div>
+ <div class="card"><h3>Written-answer marking</h3><p class="small">AI marking will be available directly inside written quizzes when the secure free service is connected.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
+ $("#aiAsk").onclick=async()=>{
+  const question=$("#aiQuestion").value.trim(),context=$("#aiContext").value.trim(),btn=$("#aiAsk"),err=$("#aiError"),out=$("#aiAnswer");
+  err.textContent="";out.hidden=true;
+  if(question.length<3){err.textContent="Enter a question first.";return}
+  if(!AI_API_URL){err.textContent="The AI service is not connected yet. No request or charge has been made.";return}
+  btn.disabled=true;err.textContent="The tutor is thinking…";
+  try{const token=await auth.currentUser.getIdToken();const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context})});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI is unavailable.");out.textContent=data.answer||"No answer returned.";out.hidden=false;err.textContent=""}catch(e){err.textContent=e.message||"AI could not answer. Try again later."}finally{btn.disabled=false}
+ };
+}
+ 
 /* ================= Practice hub, flashcards, daily challenge, exam simulator ================= */
 const ALLQ=UNITS.flatMap(u=>u.questions.map(q=>({q,u}))).sort((a,b)=>a.q.h<b.q.h?-1:1);
 function seedRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1108,7 +1126,7 @@ const dailyDone=()=>prog.daily&&prog.daily.day===today()&&prog.daily.done;
 
 function practice(){
  const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length;
- page(`<h2>Practice</h2><div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Get help understanding lessons and marking written answers.</span></div><a class="button-link" href="./ai.html">Open AI</a></div><p class="small">Pick how you want to train today.</p><div class="grid">
+ page(`<h2>Practice</h2><div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Get help understanding lessons and marking written answers.</span></div><button data-go="aiCentre">Open AI</button></div><p class="small">Pick how you want to train today.</p><div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 new questions · bonus XP"}</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="exam"><h3 style="margin:0">📝 Exam Simulator</h3><p class="small" style="margin:6px 0 0">Mock exam under exam conditions</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="flash"><h3 style="margin:0">🗂️ Flashcards</h3><p class="small" style="margin:6px 0 0">Flip and revise by topic</p></div>
