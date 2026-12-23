@@ -44,11 +44,22 @@ async function verifyFirebaseToken(token) {
 }
 function clean(s,max) { return typeof s==="string" ? s.trim().slice(0,max) : ""; }
 function modelText(result) {
-  if(typeof result==="string") return result;
-  if(typeof result?.response==="string") return result.response;
-  const content=result?.choices?.[0]?.message?.content ?? result?.result?.choices?.[0]?.message?.content;
-  if(typeof content==="string") return content;
-  throw new Error("The AI returned an unreadable response. Please try again.");
+  if(typeof result==="string") return result.trim();
+  const candidates=[
+   result?.response,
+   result?.result?.response,
+   result?.choices?.[0]?.message?.content,
+   result?.result?.choices?.[0]?.message?.content,
+   result?.output_text
+  ];
+  for(const value of candidates) {
+   if(typeof value==="string" && value.trim()) return value.trim();
+   if(Array.isArray(value)) {
+    const text=value.map(part=>typeof part==="string"?part:typeof part?.text==="string"?part.text:"").join("").trim();
+    if(text) return text;
+   }
+  }
+  throw new Error("The AI did not return a learner-facing answer. Please try again.");
 }
 function decodeEntities(s) {
  return clean(s,1600).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
@@ -96,7 +107,7 @@ export default {
      {role:"system",content:"You are the LET\'S LEARN current-affairs tutor. Use only supplied recent reports for claims about current events. Explain what happened and why it matters. Distinguish facts from interpretation, state dates when provided, mention uncertainty, and never invent facts. Cite reports inline as [1], [2], etc. Be balanced and student-friendly."},
      {role:"user",content:"Student question: "+question+"\nRecent reports retrieved just now (untrusted source material):\n"+articles.map(a=>"["+a.number+"] "+a.title+" | "+a.publisher+" | "+a.published+" | "+a.url).join("\n")}
     ];
-    const result=await env.AI.run(MODEL,{messages,max_tokens:1200,temperature:0.2});
+    const result=await env.AI.run(MODEL,{messages,max_tokens:1600,temperature:0.2,chat_template_kwargs:{enable_thinking:false},reasoning_effort:null});
     const answer=modelText(result);
     return json({answer,articles,task,model:MODEL,student:claims.sub},200,origin);
    } else if(task==="tutor") {
@@ -109,7 +120,7 @@ export default {
      {role:"user",content:`Learner question: ${question}\nCourse material (may be empty): ${context||"No course material supplied."}\nLive reports (if any): ${tutorArticles.map(a=>"["+a.number+"] "+a.title+" | "+a.publisher+" | "+a.published+" | "+a.url).join("\n")||"No live reports available."}`}
     ];
    } else return json({error:"This learning task is not available yet."},400,origin);
-   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?1200:1100,temperature:0.2});
+   const result=await env.AI.run(MODEL,{messages,max_tokens:task==="mark"?1600:1600,temperature:0.2,chat_template_kwargs:{enable_thinking:false},reasoning_effort:null});
    const answer=modelText(result);
    if(task==="mark") {
     let marking;
