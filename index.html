@@ -1645,8 +1645,39 @@ function profileView(){
  <h3>Help and feedback</h3>
  ${helpForm("sf","Support","Something not working? Tell us and we will reply within 24 to 48 hours.","")}
  ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
+ ${user.email&&user.email.toLowerCase()==="fuwadnaaata@gmail.com"?`<div class="card"><h3 style="margin-top:0">Admin · Registered users</h3><p class="small">Protected read-only lookup. This retrieves account names and email addresses for administration; it does not send messages.</p><button type="button" id="loadAdminUsers">Test Firebase connection &amp; load users</button><div class="err" id="adminUsersErr" role="alert"></div><div id="adminUsersResult" class="small" style="margin-top:10px"></div><button type="button" class="ghost sm" id="downloadAdminUsers" hidden>Download CSV</button></div>`:""}
  <div class="row"><button class="ghost" id="out">Sign out</button></div>`,true);
  hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
+ const adminLoad=$("#loadAdminUsers");
+ if(adminLoad)adminLoad.onclick=async()=>{
+  const err=$("#adminUsersErr"),out=$("#adminUsersResult"),download=$("#downloadAdminUsers");
+  adminLoad.disabled=true;download.hidden=true;err.textContent="";out.textContent="Connecting securely to Firebase…";
+  try{
+   if(!auth.currentUser||!auth.currentUser.emailVerified)throw new Error("Please sign in with your verified admin account.");
+   const token=await auth.currentUser.getIdToken(true),rows=[];let pageToken="";
+   do{
+    const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"admin-users",pageToken})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"The protected Firebase lookup failed.");
+    if(!Array.isArray(data.users))throw new Error("Firebase returned an unexpected response.");
+    rows.push(...data.users);pageToken=data.nextPageToken||"";
+   }while(pageToken);
+   window.__letsLearnAdminUsers=rows;
+   out.textContent="Connection successful. "+rows.length+" registered accounts retrieved. No emails have been sent.";
+   download.hidden=!rows.length;
+  }catch(e){out.textContent="";err.textContent=e.message||"Could not retrieve the user list."}
+  finally{adminLoad.disabled=false}
+ };
+ const adminDownload=$("#downloadAdminUsers");
+ if(adminDownload)adminDownload.onclick=()=>{
+  const rows=window.__letsLearnAdminUsers||[];
+  if(!rows.length)return;
+  const cols=["displayName","email","emailVerified","disabled","createdAt"];
+  const csv=[cols.join(","),...rows.map(row=>cols.map(key=>{const value=String(row[key]??"");return '"'+value.replace(/"/g,'""')+'"'}).join(","))].join("\\r\\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+  a.href=url;a.download="letslearn-registered-users.csv";a.click();URL.revokeObjectURL(url);
+ };
+
  $("#lbt").onchange=()=>{prog.lbOff=!$(" #lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
 }
 
