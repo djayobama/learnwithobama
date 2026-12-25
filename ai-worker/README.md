@@ -47,8 +47,9 @@ PDF and Word `.docx` upload uses browser-side extraction (PDF.js and Mammoth). E
 - The AI Tutor is a first-class page inside the main LET'S LEARN app.
 - Written quizzes offer **Mark with AI** and **Quick keyword check**. AI results are added to the learner's written score and answer sheet; the quick check remains available as a fallback.
 - The Worker validates the model's JSON score before returning it to the app.
-- The main app's `AI_API_URL` is intentionally blank until a verified free-plan deployment is configured. AI buttons explain that the service is not connected; they do not silently call a paid service.
-- Live current-affairs research is implemented but has not been deployed or live-tested.
-- Built-in course notes and uploaded PDF/Word text can be combined for tutoring. The Worker receives extracted text, not the original file.
+- The main app's `AI_API_URL` points to the existing Cloudflare Worker endpoint. The latest development Worker changes in this branch are not live until the Worker is deliberately deployed; the existing endpoint may still be running an earlier version.
+- The built-in AI Learning Centre in `index.html` includes course-note selection, local PDF/Word text extraction, tutor questions, current-affairs research with source links, and AI written-answer marking. The separate `ai.html` page is a standalone development interface and is not required for the main app.
+- Live current-affairs research is implemented in the Worker and integrated into the main app. The latest Worker source has not been deployed or live-tested.
+- Built-in course notes and uploaded PDF/Word text can be combined for tutoring. Text extraction occurs in the browser; the Worker receives selected text excerpts, not the original file.
 - Deployment and real Firebase/browser testing remain outstanding.
 - No Firebase rules have been published and no live service has been changed.
