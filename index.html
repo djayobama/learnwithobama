@@ -1709,10 +1709,12 @@ function bindHelp(id,kind){
  });
 }
 function profileView(){
+ let adminRows=[];
  const nb=Object.keys(prog.badges).length,done=UNITS.filter(u=>sc(u).total).length;
  const ini=((profile.first||"?")[0]+((profile.last||"")[0]||"")).toUpperCase();
  const since=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString(undefined,{month:"long",year:"numeric"}):"";
  page(`<h2>Settings</h2><div class="card" style="position:relative;padding:22px"><button class="ghost sm" data-go="accountSettings" aria-label="Edit account profile" title="Edit profile" style="position:absolute;right:14px;top:14px;border-radius:50%;width:42px;height:42px;padding:0;font-size:1.15rem">✎</button><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap;padding-right:42px">${avatar(fullName(),user.uid,76)}<div style="min-width:0"><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div><div class="small" style="margin-top:12px">Your profile</div></div>
+ ${String(user.email||"").trim().toLowerCase()==="letslearn.feedback@gmail.com"?`<div class="card"><h3 style="margin-top:0">Admin · Registered users</h3><p class="small">Protected read-only lookup. This retrieves account names and email addresses for administration; it does not send messages.</p><button type="button" id="loadAdminUsers">Test Firebase connection &amp; load users</button><div class="err" id="adminUsersErr" role="alert"></div><div id="adminUsersResult" class="small" style="margin-top:10px"></div><button type="button" class="ghost sm" id="downloadAdminUsers" hidden>Download CSV</button></div>`: ""}
 <div class="card unit"><div><b>🔔 Activity &amp; Notifications</b><div class="small">See your recent activity and learning reminders</div></div><button class="sm" data-go="notifications">View</button></div><div class="grid" style="margin-bottom:14px"><div class="card tilt" role="button" tabindex="0" data-go="progress" style="margin:0"><b>📈 My progress</b><div class="small">Charts and what to study next</div></div><div class="card tilt" role="button" tabindex="0" data-go="planner" style="margin:0"><b>🗓️ Study planner</b><div class="small">Tasks, exams, calendar</div></div><div class="card tilt" role="button" tabindex="0" data-go="certs" style="margin:0"><b>🎓 Certificates</b><div class="small">Earn them by completing units</div></div><div class="card tilt" role="button" tabindex="0" data-go="leaderboard" style="margin:0"><b>🏆 Leaderboard</b><div class="small">Friendly ranking</div></div></div>
  <div class="card stats"><div><b>🔥 ${liveStreak()}</b><span class="small">streak</span></div><div><b>Lv ${level()}</b><span class="small">${prog.xp} XP</span></div><div><b>${prog.quizzes}</b><span class="small">quizzes</span></div><div><b>${nb}/${BADGES.length}</b><span class="small">badges</span></div></div>
  <h3>My progress</h3><div class="card"><div class="small">Overall: ${done} of ${TOTAL_ITEMS} units and topics attempted</div><div class="bar" style="margin:6px 0 14px"><i style="width:${Math.round(done/TOTAL_ITEMS*100)}%"></i></div>
@@ -1726,6 +1728,35 @@ function profileView(){
  ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
  <div class="row"><button class="ghost" id="out">Sign out</button></div>`,true);
  hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
+ const adminLoad=$("#loadAdminUsers");
+ if(adminLoad)adminLoad.onclick=async()=>{
+  const err=$("#adminUsersErr"),out=$("#adminUsersResult"),download=$("#downloadAdminUsers");
+  adminLoad.disabled=true;download.hidden=true;err.textContent="";out.textContent="Connecting securely to Firebase…";
+  try{
+   if(!auth.currentUser||!auth.currentUser.emailVerified)throw new Error("Please sign in with your verified admin account.");
+   const token=await auth.currentUser.getIdToken(true),rows=[];let pageToken="";
+   do{
+    const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"admin-users",pageToken})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"The protected Firebase lookup failed.");
+    if(!Array.isArray(data.users))throw new Error("Firebase returned an unexpected response.");
+    rows.push(...data.users);pageToken=data.nextPageToken||"";
+   }while(pageToken);
+   adminRows=rows;
+   out.textContent="Connection successful. "+rows.length+" registered accounts retrieved. No emails have been sent.";
+   download.hidden=!rows.length;
+  }catch(e){out.textContent="";err.textContent=e.message||"Could not retrieve the user list."}
+  finally{adminLoad.disabled=false}
+ };
+ const adminDownload=$("#downloadAdminUsers");
+ if(adminDownload)adminDownload.onclick=()=>{
+  const rows=adminRows;
+  if(!rows.length)return;
+  const cols=["displayName","email","emailVerified","disabled","createdAt"];
+  const csv=[cols.join(","),...rows.map(row=>cols.map(key=>{const value=String(row[key]??"");return '"'+value.replace(/"/g,'""')+'"'}).join(","))].join(String.fromCharCode(13,10));
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+  a.href=url;a.download="letslearn-registered-users.csv";a.click();URL.revokeObjectURL(url);
+ };
  $("#lbt").onchange=()=>{prog.lbOff=!$(" #lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
 }
 

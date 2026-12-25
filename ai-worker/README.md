@@ -1,42 +1,55 @@
 # LET'S LEARN AI Learning Centre — development setup
 
 ## What's included
-- Firebase-authenticated AI study tutor, automatically grounded in the selected built-in LET'S LEARN unit notes, with optional extra learner notes.
-- AI written-answer marking that scores meaning rather than exact keywords, awards partial marks, and returns feedback.
-- Live current-affairs research through a Google News RSS search localized to Ghana, with report dates and publisher links returned alongside the explanation.
-- Cloudflare Workers AI backend. No API key is placed in browser code.
-- Requests require a verified Firebase account. The Worker only accepts the GitHub Pages origin.
+- Firebase-authenticated AI study tutor, grounded in selected built-in LET'S LEARN unit notes, with optional learner notes.
+- AI written-answer marking that evaluates meaning, accepts valid alternative wording, awards partial marks, and returns feedback.
+- Live current-affairs research using Google News RSS localized to Ghana, with report dates and publisher links.
+- Cloudflare Workers AI backend. No provider key is placed in browser code.
+- Requests require a verified Firebase account. The Worker accepts requests only from the GitHub Pages origin.
 
-## Cost protection
-Use Cloudflare Workers Free only. Workers AI currently documents a 10,000-Neuron daily free allocation; requests fail when the free allowance is exhausted. Do not upgrade to Workers Paid, add a payment method, or enable paid models. This project deliberately has no paid fallback. Check the current official limits before deployment:
-https://developers.cloudflare.com/workers-ai/platform/pricing/
-https://developers.cloudflare.com/workers/platform/pricing/
+## Free-first provider policy
+The Worker supports `auto`, `gemini`, and `cloudflare`:
+- `auto` prefers Gemini when a Gemini API key is configured, then falls back to Cloudflare Workers AI Free if Gemini is unavailable.
+- `gemini` uses Gemini only and returns an error if it is unavailable.
+- `cloudflare` uses the Cloudflare Workers AI binding only.
 
-The Worker uses `@cf/zai-org/glm-4.7-flash`, which Cloudflare's July 28, 2026 Workers AI update lists among models available on Workers Free. The Free allocation is 10,000 Neurons per day; requests stop when the allowance is exhausted. Never upgrade or add billing.
+The default Gemini model is `gemini-3.5-flash-lite`. Free-tier access depends on the Google AI Studio project/account; verify eligibility and current quotas before configuring a key. Google has not announced a shutdown date for this model as of its December 16, 2026 forum response, but limits and availability can change: https://aistudio.google.com/docs/rate-limits and https://aistudio.google.com/docs/deprecations.
+
+**Never enable Cloud Billing, add a payment method, upgrade a plan, or use a paid fallback without the owner's explicit approval.** OpenAI and Anthropic API providers are not enabled because general free API access is not confirmed.
+
+## Cloudflare Free limits
+Use Cloudflare Workers Free only. Workers AI documents a daily free allocation; requests must stop when the free allowance is exhausted. Check the current official limits before deployment:
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+- https://developers.cloudflare.com/workers/platform/pricing/
+
+The configured text model is `@cf/zai-org/glm-4.7-flash`. Do not upgrade to Workers Paid or add billing.
+
+## Secrets and admin-user export
+- Never commit API keys, service-account JSON, or private keys.
+- Optional Gemini secret: run `npx wrangler secret put GEMINI_API_KEY` from this directory, then paste the key only into Wrangler's secure prompt. Do not enable billing to obtain it.
+- Optional Firebase Authentication user-list export uses `FIREBASE_SERVICE_ACCOUNT_JSON`. Configure it only after verifying that the service account has the minimum read-only permissions needed for Firebase Authentication user listing. Never use an owner/editor service account for this feature.
+- The admin export is restricted in code to the verified account `letslearn.feedback@gmail.com`. Review that allowlist before any production deployment.
+- Secrets have not been configured by this code change.
 
 ## Deploy only after review
-1. Create/sign in to a Cloudflare account using the Free plan.
-2. In a terminal with Wrangler installed, run from this folder:
-   - `npx wrangler login`
-   - `npx wrangler deploy`
-3. Copy the Worker URL. Do not change any paid plan settings.
-4. Set `AI_API_URL` in the main `index.html` AI integration to that exact Worker URL. The legacy `ai.html` preview is not the main learner entry point.
-5. Publish the GitHub development branch to a preview for testing only. Do not merge to main yet.
+1. Sign in to Cloudflare on the Free plan.
+2. From this directory, run `npx wrangler login` and then `npx wrangler deploy`.
+3. Copy the Worker URL.
+4. Set `AI_API_URL` in the main `index.html` integration to that exact Worker URL.
+5. Publish the development branch to a private/limited preview for testing only. Do not merge to `main` yet.
 
-No Firebase database schema or Firestore rules changes are required by this first AI version. The Worker verifies Firebase ID tokens and does not read or write Firestore.
+No Firebase database schema or Firestore rules changes are required by this AI version. The Worker verifies Firebase ID tokens and does not read or write Firestore. The optional admin export reads Firebase Authentication user records only.
 
 ## Document-reader limitations
-PDF and Word `.docx` upload is implemented in the main app using browser-side extraction (PDF.js and Mammoth). Extracted text is split into sections and question-relevant excerpts are selected locally before being sent to the Worker. Original files are not uploaded or stored by the service. Scanned PDFs without selectable text are not supported yet; OCR is not included. The current in-memory document selection lasts only while the AI Learning Centre page remains open.
-
+PDF and Word `.docx` upload uses browser-side extraction (PDF.js and Mammoth). Extracted text is split into sections and relevant excerpts are selected locally before being sent to the Worker. Original files are not uploaded or stored by the service. Scanned PDFs without selectable text are not supported; OCR is not included. The current in-memory document selection lasts only while the AI Learning Centre page remains open.
 
 ## Current integration status
-
 - The AI Tutor is a first-class page inside the main LET'S LEARN app.
-- Existing written quizzes now offer **Mark with AI** and **Quick keyword check**. AI results are added to the learner's written score and answer sheet; the quick check remains available as a fallback.
-- The worker validates the model's JSON score before returning it to the app.
-- The AI endpoint URL is intentionally blank in the front end until a verified free-plan deployment is configured. The AI buttons will explain that the service is not connected; they will not silently call a paid service.
-- Live current-affairs search is implemented in the Worker and the in-app interface, but has not been deployed or live-tested.
-- Built-in course notes and uploaded PDF/Word `.docx` text can be combined for tutoring. Document extraction and question-relevant excerpt retrieval happen in the browser; the Worker receives only extracted text, not the original file.
-- No Firestore data is written by this AI flow, so this change does not require Firestore rules or database schema changes.
-- Deployment and real Firebase/browser testing remain outstanding. Cloudflare currently lists GLM-4.7-Flash as a Workers Free model; the account's plan and remaining daily allowance still need to be confirmed at deployment. The main app's `AI_API_URL` is intentionally blank until the owner deploys and verifies the Worker on the Free plan. Do not upgrade to a paid Cloudflare plan or add billing.
-
+- Written quizzes offer **Mark with AI** and **Quick keyword check**. AI results are added to the learner's written score and answer sheet; the quick check remains available as a fallback.
+- The Worker validates the model's JSON score before returning it to the app.
+- The main app's `AI_API_URL` points to the existing Cloudflare Worker endpoint. The latest development Worker changes in this branch are not live until the Worker is deliberately deployed; the existing endpoint may still be running an earlier version.
+- The built-in AI Learning Centre in `index.html` includes course-note selection, local PDF/Word text extraction, tutor questions, current-affairs research with source links, and AI written-answer marking. The separate `ai.html` page is a standalone development interface and is not required for the main app.
+- Live current-affairs research is implemented in the Worker and integrated into the main app. The latest Worker source has not been deployed or live-tested.
+- Built-in course notes and uploaded PDF/Word text can be combined for tutoring. Text extraction occurs in the browser; the Worker receives selected text excerpts, not the original file.
+- Deployment and real Firebase/browser testing remain outstanding.
+- No Firebase rules have been published and no live service has been changed.
