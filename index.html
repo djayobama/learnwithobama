@@ -1184,11 +1184,12 @@ function aiCentre(){
  <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
  <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
  <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
- <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>
+ <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" id="aiNewChat" type="button">New conversation</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>
  <div class="card"><h3>🌍 Current affairs</h3><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk">Research current affairs</button></div>
  <div class="err" id="aiError" role="alert"></div><div class="card" id="aiOutput" hidden><h3 id="aiOutputTitle">AI response</h3><div id="aiAnswer" style="white-space:pre-wrap"></div><div id="aiSources"></div></div>
  <div class="card"><h3>AI written-answer marking</h3><p class="small">Open a course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
- let uploadedAIDocChunks=[];
+ let uploadedAIDocChunks=[],aiHistory=[];
+ $("#aiNewChat").onclick=()=>{aiHistory=[];$("#aiQuestion").value="";$("#aiOutput").hidden=true;$("#aiError").textContent="New conversation started."};
  $("#aiFiles").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
   if(!files.length){uploadedAIDocChunks=[];status.textContent="No documents selected.";return;}
@@ -1212,10 +1213,12 @@ function aiCentre(){
    const unit=UNITS.find(u=>u.id===$("#aiUnit").value);
    if(task==="tutor")context=buildAIContext(question,context,unit,uploadedAIDocChunks);
    const token=await auth.currentUser.getIdToken();
-   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,question,context})});
+   const payload={task,question,context};if(task==="tutor")payload.history=aiHistory.slice(-4).map(item=>({role:item.role,content:item.content.slice(0,900)}));
+   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify(payload)});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
    $("#aiOutputTitle").textContent=task==="current"?"Current-affairs explanation":"AI tutor response";
    answer.textContent=data.answer||"No answer returned.";
+   if(task==="tutor"){aiHistory.push({role:"user",content:question},{role:"assistant",content:String(data.answer||"")});aiHistory=aiHistory.slice(-8);}
    if(task==="current"&&Array.isArray(data.articles)){
     const heading=document.createElement("h4");heading.textContent="Recent reports";sources.appendChild(heading);
     data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});
