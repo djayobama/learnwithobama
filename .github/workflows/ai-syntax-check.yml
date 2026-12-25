@@ -2,9 +2,7 @@ name: AI feature syntax checks (current build v3)
 on:
   push:
     branches:
-      - main
       - feature/ai-learning-centre
-      - ai-studio-upgrade
   pull_request:
     branches:
       - main
