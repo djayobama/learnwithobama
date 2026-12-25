@@ -15,14 +15,20 @@ textarea{min-height:110px;resize:vertical}select{width:100%;font:inherit;color:v
 </style></head><body><main>
 <div class="top"><a href="./index.html">← LET'S LEARN</a><span class="muted" id="account">Checking account…</span></div>
 <h1>AI Learning Centre</h1><p class="muted">A study partner for understanding lessons, practising answers and improving your writing.</p>
-<div class="card"><b>Free-first preview</b><p class="muted">AI is available only after the secure service is configured. It will not ask you to pay or upgrade. Live current affairs and programme-document search are still being built.</p><div id="status" class="status">Checking sign-in…</div></div>
-<div class="tabs"><button class="tab active" data-tab="tutor">Ask the tutor</button><button class="tab" data-tab="mark">Mark my written answer</button></div>
+<div class="card"><b>Free-first learning assistant</b><p class="muted">Ask questions, work from your programme notes, research current affairs with dated sources, and get fair feedback on written answers. Uploaded PDF and Word text is extracted in this browser; the original file is not uploaded.</p><div id="status" class="status">Checking sign-in…</div></div>
+<div class="tabs"><button class="tab active" data-tab="tutor">Ask the tutor</button><button class="tab" data-tab="current">Current affairs</button><button class="tab" data-tab="mark">Mark my answer</button></div>
 <section id="tutor" class="card">
 <h2>Ask the tutor</h2><p class="muted">Ask for an explanation, example, summary, translation or study help. Add course notes to help the tutor stay on topic.</p>
 <label for="provider">AI provider</label><select id="provider"><option value="auto">Auto · recommended free option</option><option value="gemini">Gemini · requires eligible free API key</option><option value="cloudflare">Cloudflare Workers AI · free allowance</option></select><p class="muted">OpenAI and Claude API access is not enabled because free API access is not currently confirmed.</p>
 <label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
-<label for="context">Course notes or learning material (optional)</label><textarea id="context" maxlength="7000" placeholder="Paste the relevant lesson notes here…"></textarea>
+<label for="document">Add programme material (PDF or Word)</label><input id="document" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p id="documentStatus" class="muted">Text is extracted on this device. Scanned PDFs need OCR and are not supported yet.</p>
+<label for="context">Course notes or extracted material (optional)</label><textarea id="context" maxlength="7000" placeholder="Paste lesson notes here, or choose a PDF/Word document above…"></textarea>
 <div class="row"><button id="ask">Ask AI tutor</button><button id="newChat" class="secondary" type="button">New conversation</button></div><div id="chatLog" class="chatlog" aria-live="polite"></div><div id="tutorResult" class="status result hidden"></div>
+</section>
+<section id="current" class="card hidden">
+<h2>Current affairs and research</h2><p class="muted">Search recent reports and get a student-friendly explanation with publisher links and publication dates. Coverage depends on what reliable reports are available.</p>
+<label for="cq">What would you like to research?</label><textarea id="cq" maxlength="3000" placeholder="What are the latest developments in Ghana’s education policy?"></textarea>
+<div class="row"><button id="currentBtn">Research current affairs</button></div><div id="currentResult" class="status result hidden"></div><div id="currentSources" class="status hidden"></div>
 </section>
 <section id="mark" class="card hidden">
 <h2>AI written-quiz marker</h2><p class="muted">The marker should accept correct ideas in different words and award partial marks. Review its feedback; AI marks are guidance, not an infallible official grade.</p>
@@ -38,39 +44,18 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const app=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
 const auth=getAuth(app);
-const AI_API_URL=""; // Add the deployed Free-plan Worker URL only after owner review.
-let currentUser=null;
-let conversation=[];
+const AI_API_URL="";
+let currentUser=null,conversation=[];
 const $=id=>document.getElementById(id);
-onAuthStateChanged(auth,u=>{currentUser=u&&u.emailVerified?u:null;$("account").textContent=currentUser?("Signed in: "+(currentUser.email||"student")):"Not signed in";$("status").textContent=currentUser?(AI_API_URL?"Ready when you are.":"AI service is not connected yet. The development preview is safe; no request will be sent."):"Please sign in to LET'S LEARN with a verified account, then return here.";});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("tutor").classList.toggle("hidden",b.dataset.tab!=="tutor");$("mark").classList.toggle("hidden",b.dataset.tab!=="mark")}));
-function renderConversation(meta={}) {
- const log=$("chatLog"); log.replaceChildren();
- for(const item of conversation) {
-  const bubble=document.createElement("div"); bubble.className="bubble "+(item.role==="user"?"user":"assistant");
-  const label=document.createElement("small"); label.textContent=item.role==="user"?"You":"LET'SLEARN tutor";
-  const body=document.createElement("div"); body.textContent=item.content; bubble.append(label,body); log.append(bubble);
- }
- if(meta.provider) { const note=document.createElement("p"); note.className="muted"; note.textContent="Latest response: "+meta.provider+" · "+(meta.model||""); log.append(note); }
-}
-async function send(task,fields,resultId,buttonId) {
- const out=$(resultId),btn=$(buttonId); out.classList.remove("hidden"); out.textContent="";
- if(!currentUser){out.textContent="Sign in with a verified LET'S LEARN account first.";return;}
- if(!AI_API_URL){out.textContent="AI is not connected yet. No request is sent until the reviewed Worker URL is configured.";return;}
- btn.disabled=true; out.textContent="Thinking…";
- try {
-  const token=await currentUser.getIdToken();
-  const payload={task,provider:$("provider")?.value||"auto",...fields};
-  if(task==="tutor") payload.history=conversation.slice(-6);
-  const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify(payload)});
-  const data=await res.json(); if(!res.ok) throw new Error(data.error||"AI request failed.");
-  const answer=data.answer||"No answer returned.";
-  out.textContent=answer+(data.provider?"\n\nProvider: "+data.provider+" · "+(data.model||""):"")+(data.fallbackReason?"\n"+data.fallbackReason:"");
-  if(task==="tutor"){conversation.push({role:"user",content:fields.question},{role:"assistant",content:answer});renderConversation(data);}
- } catch(e) {out.textContent=e.message||"AI is unavailable. Try again later.";}
- finally {btn.disabled=false;}
-}
+onAuthStateChanged(auth,u=>{currentUser=u&&u.emailVerified?u:null;$("account").textContent=currentUser?("Signed in: "+(currentUser.email||"student")):"Not signed in";$("status").textContent=currentUser?(AI_API_URL?"Ready when you are.":"Development preview: secure AI service is not connected yet. No AI request will be sent."): "Please sign in to LET'S LEARN with a verified account, then return here.";});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));for(const id of ["tutor","current","mark"])$(id).classList.toggle("hidden",id!==b.dataset.tab);}));
+function renderConversation(meta={}){const log=$("chatLog");log.replaceChildren();for(const item of conversation){const bubble=document.createElement("div");bubble.className="bubble "+(item.role==="user"?"user":"assistant");const label=document.createElement("small");label.textContent=item.role==="user"?"You":"LET'SLEARN tutor";const body=document.createElement("div");body.textContent=item.content;bubble.append(label,body);log.append(bubble);}if(meta.provider){const note=document.createElement("p");note.className="muted";note.textContent="Latest response: "+meta.provider+" · "+(meta.model||"");log.append(note);}}
+function renderSources(target,articles=[]){target.replaceChildren();if(!articles.length){target.classList.add("hidden");return;}target.classList.remove("hidden");const heading=document.createElement("b");heading.textContent="Sources";target.append(heading);for(const a of articles){const p=document.createElement("p"),link=document.createElement("a"),meta=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;p.append(link);meta.textContent=(a.publisher||"Publisher")+" · "+(a.published||"Date not supplied");p.append(document.createElement("br"),meta);target.append(p);}}
+async function extractDocument(file){const status=$("documentStatus"),context=$("context");if(!file)return;status.textContent="Extracting text on this device…";try{let text="";if(file.size>12*1024*1024)throw new Error("Please choose a document smaller than 12 MB.");if(file.name.toLowerCase().endsWith(".pdf")){const pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";const data=new Uint8Array(await file.arrayBuffer()),pdf=await pdfjs.getDocument({data}).promise;const pages=[];for(let n=1;n<=Math.min(pdf.numPages,80);n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(x=>x.str||"").join(" "));}text=pages.join("\n");}else if(file.name.toLowerCase().endsWith(".docx")){const mammoth=await import("https://esm.sh/mammoth@1.9.0");const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||"";}else throw new Error("Choose a PDF or .docx Word document.");if(!text.trim())throw new Error("No selectable text was found. Scanned PDFs need OCR, which is not included yet.");context.value=(context.value+"\n\n"+text).trim().slice(0,7000);status.textContent="Text extracted. The original file stays on this device; up to 7,000 characters of notes can be sent with your question.";}catch(e){status.textContent=e.message||"Could not extract this document.";}}
+$("document").addEventListener("change",e=>extractDocument(e.target.files?.[0]));
+async function send(task,fields,resultId,buttonId){const out=$(resultId),btn=$(buttonId);out.classList.remove("hidden");out.textContent="";if(!currentUser){out.textContent="Sign in with a verified LET'S LEARN account first.";return;}if(!AI_API_URL){out.textContent="The secure AI service is not connected yet. No request was sent.";return;}if(!fields.question?.trim()){out.textContent="Enter a question or answer first.";return;}btn.disabled=true;out.textContent="Working…";try{const token=await currentUser.getIdToken(),payload={task,provider:$("provider")?.value||"auto",...fields};if(task==="tutor")payload.history=conversation.slice(-6);const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI request failed.");if(task==="mark"){const m=data.marking;if(!m)throw new Error("The marker returned no score.");out.textContent="Score: "+m.score+" / "+m.maximum+" ("+m.percentage+"%)\n"+(m.verdict||"")+"\n\nStrengths:\n"+(m.strengths||[]).map(x=>"• "+x).join("\n")+"\n\nTo improve:\n"+(m.improvements||[]).map(x=>"• "+x).join("\n")+"\n\nFeedback:\n"+(m.feedback||"")+"\n\nSuggested answer:\n"+(m.corrected_answer||"");}else{const answer=data.answer||"No answer returned.";out.textContent=answer+(data.provider?"\n\nProvider: "+data.provider+" · "+(data.model||""):"")+(data.fallbackReason?"\n"+data.fallbackReason:"");if(task==="tutor"){conversation.push({role:"user",content:fields.question},{role:"assistant",content:answer});renderConversation(data);}if(task==="current")renderSources($("currentSources"),data.articles||[]);}}catch(e){out.textContent=e.message||"AI is unavailable. Try again later.";}finally{btn.disabled=false;}}
 $("newChat").addEventListener("click",()=>{conversation=[];$("chatLog").replaceChildren();$("tutorResult").classList.add("hidden");$("tq").value="";});
 $("ask").addEventListener("click",()=>send("tutor",{question:$("tq").value,context:$("context").value},"tutorResult","ask"));
+$("currentBtn").addEventListener("click",()=>{$("currentSources").classList.add("hidden");send("current",{question:$("cq").value},"currentResult","currentBtn");});
 $("markBtn").addEventListener("click",()=>send("mark",{question:$("mq").value,rubric:$("rubric").value,modelAnswer:$("model").value,answer:$("answer").value},"markResult","markBtn"));
 </script></body></html>
