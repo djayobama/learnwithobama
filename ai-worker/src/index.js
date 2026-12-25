@@ -222,14 +222,34 @@ async function getCurrencyAnswer(request) {
   : request.amount+" "+request.base+" is approximately "+formatted+" "+request.quote+" using the daily reference rate of 1 "+request.base+" = "+unit+" "+request.quote+" dated "+rateData.date+". Your bank or forex bureau may offer a different rate.";
  return {answer,articles:[{number:1,title:"Daily reference exchange rate: "+request.base+" to "+request.quote,url:"https://api.frankfurter.dev/v2/rate/"+request.base.toLowerCase()+"/"+request.quote.toLowerCase(),publisher:"Frankfurter · blended central-bank reference data",published:rateData.date,snippet:"1 "+request.base+" = "+unit+" "+request.quote+"; reference rate dated "+rateData.date}],task:"tutor",liveData:true};
 }
+function safePublicHttpsUrl(value,base) {
+ try {
+  const url=base?new URL(value,base):new URL(value);
+  if(url.protocol!=="https:" || url.username || url.password) return null;
+  const host=url.hostname.toLowerCase().replace(/^\[|\]$/g,"");
+  if(!host || host==="localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host==="metadata.google.internal") return null;
+  if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(":")) return null;
+  return url;
+ } catch(e) { return null; }
+}
 async function fetchArticleText(url) {
- let parsed;
- try { parsed=new URL(url); } catch(e) { return ""; }
- if(parsed.protocol!=="https:" || parsed.hostname==="localhost" || parsed.hostname==="127.0.0.1") return "";
+ let current=safePublicHttpsUrl(url);
+ if(!current) return "";
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
  try {
-  const response=await fetch(url,{signal:controller.signal,headers:{accept:"text/html,application/xhtml+xml;q=0.9,*/*;q=0.1","user-agent":"LETS-LEARN-Research/1.0"}});
-  if(!response.ok || !/text\/html|application\/xhtml/i.test(response.headers.get("content-type")||"")) return "";
+  let response=null;
+  for(let hop=0;hop<4;hop++) {
+   response=await fetch(current.toString(),{signal:controller.signal,redirect:"manual",headers:{accept:"text/html,application/xhtml+xml;q=0.9,*/*;q=0.1","user-agent":"LETS-LEARN-Research/1.0"}});
+   if(response.status>=300 && response.status<400) {
+    const location=response.headers.get("location");
+    if(!location || hop===3) return "";
+    current=safePublicHttpsUrl(location,current);
+    if(!current) return "";
+    continue;
+   }
+   break;
+  }
+  if(!response || !response.ok || !/text\/html|application\/xhtml/i.test(response.headers.get("content-type")||"")) return "";
   const html=(await response.text()).slice(0,240000);
   const main=html
    .replace(/<(script|style|noscript|svg|nav|footer|header|aside|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi," ")
