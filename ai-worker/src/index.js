@@ -270,14 +270,14 @@ async function searchWikipedia(topic) {
  } catch(e) { return []; }
  finally { clearTimeout(timer); }
 }
-async function needsLiveSearch(question) {
+function needsLiveSearch(question) {
  const q=String(question||"").toLowerCase();
  const changingFact=/\b(current|today|latest|right now|president|prime minister|minister|governor|mayor|chancellor|ceo|chief executive|chairperson|head of|who leads|who is the leader|as of now|this week|recent reports|current affairs|research|sources|news|exchange rate|currency|forecast|weather|temperature|live score|score|fixtures|standings|deadline|admission|scholarship|price|cost today|released|release date|next match|upcoming match|next game|game tonight|next election|upcoming election|timetable|schedule|election results|breaking|what happened|this morning|tonight)\b/i.test(q);
  const eventDateQuestion=/\bwhen\b/i.test(q) && /\b(show|concert|festival|event|performance|tour|gig|launch|premiere|match|game|ceremony)\b/i.test(q);
  return changingFact || eventDateQuestion;
 }
 
-function searchCurrentAffairs(topic, includeReference=false) {
+async function searchCurrentAffairs(topic, includeReference=false) {
  const cacheKey=(includeReference?"reference:":"news:")+String(topic||"").toLowerCase().trim();
  const cached=liveSearchCache.get(cacheKey);
  if(cached&&Date.now()-cached.savedAt<180000) return cached.items;
