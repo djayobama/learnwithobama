@@ -250,7 +250,7 @@ export default {
    const body=JSON.parse(raw);
    const task=clean(body.task,20),question=clean(body.question,5000);
    if(task==="admin-users") {
-    if(!env.LETSLEARN_ADMIN_UID || claims.sub!==env.LETSLEARN_ADMIN_UID) return json({error:"This account is not authorised to view LET'S LEARN user records."},403,origin);
+    if(String(claims.email||"").toLowerCase()!=="letslearn.feedback@gmail.com" || claims.email_verified!==true) return json({error:"This account is not authorised to view LET'S LEARN user records."},403,origin);
     const pageToken=clean(body.pageToken,3000);
     const page=await getFirebaseUserPage(env,pageToken);
     return json({users:page.users,nextPageToken:page.nextPageToken,returned:page.users.length,task:"admin-users"},200,origin);
