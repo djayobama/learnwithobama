@@ -19,7 +19,7 @@ textarea{min-height:110px;resize:vertical}button{font:inherit;background:#1f8f74
 <div class="tabs"><button class="tab active" data-tab="tutor">Ask the tutor</button><button class="tab" data-tab="mark">Mark my written answer</button></div>
 <section id="tutor" class="card">
 <h2>Ask the tutor</h2><p class="muted">Ask for an explanation, example, summary, translation or study help. Add course notes to help the tutor stay on topic.</p>
-<label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
+<label for="provider">AI provider</label><select id="provider"><option value="auto">Auto · recommended free option</option><option value="gemini">Gemini · requires eligible free API key</option><option value="cloudflare">Cloudflare Workers AI · free allowance</option></select><p class="muted">OpenAI and Claude API access is not enabled because free API access is not currently confirmed.</p>\n<label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
 <label for="context">Course notes or learning material (optional)</label><textarea id="context" maxlength="7000" placeholder="Paste the relevant lesson notes here…"></textarea>
 <div class="row"><button id="ask">Ask AI tutor</button></div><div id="tutorResult" class="status result hidden"></div>
 </section>
@@ -46,7 +46,7 @@ async function send(task,fields,resultId,buttonId){
  const out=$(resultId),btn=$(buttonId);out.classList.remove("hidden");out.textContent="";if(!currentUser){out.textContent="Sign in with a verified LET'S LEARN account first.";return}
  if(!AI_API_URL){out.textContent="AI is not connected yet. This is intentional: no secret key is exposed and no paid service is being used.";return}
  btn.disabled=true;out.textContent="Thinking…";
- try{const token=await currentUser.getIdToken();const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,...fields})});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI request failed.");out.textContent=data.answer||"No answer returned.";}catch(e){out.textContent=e.message||"AI is unavailable. Try again later."}finally{btn.disabled=false}
+ try{const token=await currentUser.getIdToken();const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,provider:$("provider")?.value||"auto",...fields})});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI request failed.");out.textContent=(data.answer||"No answer returned.")+(data.provider?"\\n\\nProvider: "+data.provider+" · "+(data.model||""):"")+(data.fallbackReason?"\\n"+data.fallbackReason:"");}catch(e){out.textContent=e.message||"AI is unavailable. Try again later."}finally{btn.disabled=false}
 }
 $("ask").addEventListener("click",()=>send("tutor",{question:$("tq").value,context:$("context").value},"tutorResult","ask"));
 $("markBtn").addEventListener("click",()=>send("mark",{question:$("mq").value,rubric:$("rubric").value,modelAnswer:$("model").value,answer:$("answer").value},"markResult","markBtn"));
