@@ -52,10 +52,10 @@ async function verifyFirebaseToken(token) {
 function base64urlBytes(bytes) {
  let binary="";
  for(const byte of bytes) binary+=String.fromCharCode(byte);
- return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+ return btoa(binary).replaceAll("=","").replaceAll("+","-").replaceAll("/","_");
 }
 function pemToBytes(pem) {
- const body=String(pem||"").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+ const body=String(pem||"").replaceAll("-----BEGIN PRIVATE KEY-----","").replaceAll("-----END PRIVATE KEY-----","").replaceAll("\n","").replaceAll("\r","").replaceAll(" ","").replaceAll("\t","");
  const binary=atob(body);
  return Uint8Array.from(binary,c=>c.charCodeAt(0));
 }
