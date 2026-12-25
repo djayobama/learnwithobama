@@ -126,6 +126,11 @@ button.on.ghost{background:var(--btn);color:#fff}
 .chat-line{display:flex;margin:9px 0}.chat-line.mine{justify-content:flex-end}.chat-line.theirs{justify-content:flex-start}.chat-bubble{max-width:min(82%,520px);padding:10px 12px 7px;border:1px solid var(--line);border-radius:17px 17px 17px 5px;background:var(--fb);color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.06);overflow-wrap:anywhere}.chat-line.mine .chat-bubble{background:var(--btn);color:#fff;border-color:var(--btn);border-radius:17px 17px 5px 17px}.chat-text{white-space:pre-wrap;line-height:1.45}
 .chat-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:.68rem;opacity:.78;margin-top:4px}.chat-ticks{font-size:1rem;letter-spacing:-4px;padding-right:3px;color:inherit}.chat-ticks.read{color:#7fe7ff;opacity:1}.chat-empty{height:100%;min-height:130px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:25px}
 .chat-compose{display:flex;align-items:flex-end;gap:9px;padding:12px;border-top:1px solid var(--line);background:var(--card)}.chat-compose textarea{flex:1;min-height:46px;max-height:120px;resize:vertical;border-radius:18px;padding:11px 14px}.chat-compose button{width:47px;height:47px;min-height:47px;padding:0;border-radius:50%;font-size:1.2rem;flex:none}.chat-footnote{text-align:center;padding:0 8px 9px;color:var(--muted);font-size:.68rem;background:var(--card)}
+ .ai-image-presets{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.ai-generated-image{display:block;width:100%;max-width:720px;height:auto;border-radius:16px;margin:16px 0;border:1px solid var(--line)}#aiImageResult .button{display:inline-block;text-decoration:none;margin-bottom:8px}
+ .ai-source-list{padding:4px 14px 8px;background:var(--card);font-size:.8rem}.ai-source-list p{margin:5px 0}.ai-source-list a{color:var(--accent);text-decoration:underline}.ai-source-list small{color:var(--muted)}
+ .ai-studio-tabs{display:flex;gap:7px;overflow-x:auto;padding:9px 0 13px}.ai-studio-tabs button{white-space:nowrap;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:9px 13px;min-height:40px}.ai-studio-tabs button.on{background:var(--btn);color:#fff;border-color:var(--btn)}.ai-workspace{display:grid;grid-template-columns:minmax(190px,245px) minmax(0,1fr);gap:12px;align-items:stretch}.ai-history{padding:13px;max-height:calc(100dvh - 260px);overflow:auto}.ai-history-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ai-history .unit{align-items:flex-start}.ai-history [data-ai-open]{text-align:left;white-space:normal;overflow-wrap:anywhere}.ai-live-dot{margin-left:auto;color:#20a66b;font-size:.75rem;white-space:nowrap}.ai-pane[hidden]{display:none}.ai-explore-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}.ai-explore-grid button{min-height:76px;text-align:left;background:var(--fb);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:13px}.ai-library-item,.ai-reminder-item{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.ai-library-item p,.ai-reminder-item p{margin:5px 0}.ai-reminder-form{display:grid;grid-template-columns:1fr 1fr auto;gap:9px}.ai-focus{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}.ai-focus strong{font-size:2rem;font-variant-numeric:tabular-nums;margin-left:auto}.ai-focus-actions{display:flex;gap:8px}.ai-save-answer{display:block;margin-top:8px;font-size:.72rem;padding:5px 8px}
+ @media(max-width:720px){.ai-workspace{grid-template-columns:1fr}.ai-history{max-height:190px;order:2}.ai-history #aiChatHistory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.ai-history #aiChatHistory .unit{margin:0!important}.ai-workspace .chat-shell{min-height:55vh;height:calc(100dvh - 315px)}.ai-reminder-form{grid-template-columns:1fr}.ai-focus strong{margin-left:0}}
+
 @media(max-width:520px){.chat-shell{height:calc(100dvh - 165px);min-height:60vh;border-radius:17px}.chat-bubble{max-width:88%}.chat-head{padding:11px}.chat-messages{padding:10px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#176b57">
@@ -707,6 +712,7 @@ learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/></svg>',
 me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
 practice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+aiTutor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>',
 trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 14v4M8 20h8"/></svg>'};
 const themeSeg=()=>`<div class="seg" role="group" aria-label="Theme"><button data-theme-set="light" aria-label="Light theme" title="Light">${ICON.sun}</button><button data-theme-set="dark" aria-label="Dark theme" title="Dark">${ICON.moon}</button></div>`;
 const setTheme=p=>{store.set("theme",p);applyTheme()};
@@ -812,11 +818,11 @@ async function loginConfirm(u){
 
 /* ================= Navigation ================= */
 const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,aiCentre,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"practice",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
+const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"aiTutor",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["aiCentre","AI Tutor","practice"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["aiCentre","AI Tutor","aiTutor"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
@@ -935,7 +941,7 @@ function home(){
  const lb=loginInfo?`<div class="card" style="border-color:var(--ok)"><div class="unit"><div><b class="ok-t">✓ Signed in successfully</b><br><span class="small">${esc(loginInfo.when)}${loginInfo.where?" · near "+esc(loginInfo.where):""}${loginInfo.emailed?" · confirmation emailed to you":""}</span></div><button class="ghost sm" id="closeLogin">Dismiss</button></div></div>`:"";
  const at=store.get("attempt_"+user.uid,null),rs=at&&at.deadline>Date.now()?`<div class="card" style="border-color:var(--gold)"><div class="unit"><div><b>⏱ Quiz in progress</b><br><span class="small">${esc(at.u.title)} · ${Math.max(1,Math.ceil((at.deadline-Date.now())/60000))} min left</span></div><button data-go="resume">Resume</button></div></div>`:"",up=profile&&!profile.university?`<div class="card"><div class="unit"><div><b>🎓 Add your university</b><br><span class="small">It takes ten seconds and helps us personalise LET’S LEARN.</span></div><button data-go="profile">Add</button></div></div>`:"";
  page(`${lb}${rs}${up}<div class="card hello"><div class="small">${greet()},</div><h2>${esc(firstName())} 👋</h2><p style="margin:0 0 12px">${tag}</p><div class="bar"><i style="width:${into}%"></i></div><div class="small" style="margin-top:6px">Level ${level()} · ${prog.xp} XP · ${100-into} XP to level ${level()+1}</div></div>
- <div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><button data-go="aiCentre">Open AI</button></div>
+ <div class="card unit"><div><b>✦ AI Tutor</b><br><span class="small">Ask questions, study with AI and get written answers marked.</span></div><button data-go="aiCentre">Open AI Tutor</button></div>
  <h3>Keep going</h3><div class="card unit"><div><b>${esc(r.u.title)}</b><br><span class="small">${esc(r.why)}</span></div><button data-go="topic" data-arg="${r.u.id}">Open</button></div>
  <div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 questions · bonus XP"}</p></div>
@@ -1179,56 +1185,126 @@ function buildAIContext(question,notes,unit,chunks){
 /* ================= Built-in AI Learning Centre ================= */
 const AI_API_URL="https://learnwithobama.letslearn-feedback.workers.dev"; // Cloudflare Workers AI free-first endpoint.
 function aiCentre(){
- page(`<div class="unit"><div><h2>✨ AI Learning Centre</h2><p class="small">Tutoring, revision and current affairs—all inside LET’S LEARN.</p></div><span class="badge">Built in</span></div>
- <div class="card"><h3>Ask the AI tutor</h3><label for="aiQuestion">What do you want help with?</label><textarea id="aiQuestion" rows="3" maxlength="3000" placeholder="Ask about a concept, lesson or general knowledge topic…"></textarea>
- <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
- <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
- <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
- <div class="row"><button id="aiAsk">Ask tutor</button><button class="ghost" id="aiNewChat" type="button">New conversation</button><button class="ghost" data-go="practice">Back to Practice</button></div></div>
- <div class="card"><h3>🌍 Current affairs</h3><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk">Research current affairs</button></div>
- <div class="err" id="aiError" role="alert"></div><div class="card" id="aiOutput" hidden><h3 id="aiOutputTitle">AI response</h3><div id="aiAnswer" style="white-space:pre-wrap"></div><div id="aiSources"></div></div>
+ page(`<div class="unit"><div><h2>✦ AI Tutor</h2><p class="small">Your study companion for lessons, revision and current affairs.</p></div><span class="badge">AI tutor</span></div>
+ <div class="ai-studio-tabs" role="tablist" aria-label="AI Tutor workspace"><button class="on" data-ai-pane="chat">✦ Chat</button><button data-ai-pane="library">▤ Library</button><button data-ai-pane="explore">⌕ Explore</button><button data-ai-pane="scheduled">◷ Scheduled</button><button data-ai-pane="customise">⚙ Customise</button><button data-ai-pane="visuals">▧ Images</button></div>
+ <section class="ai-pane" id="aiPaneChat"><div class="ai-workspace"><aside class="ai-history card"><div class="ai-history-top"><b>🕘 Conversations</b><button class="ghost sm" id="newAIChat" type="button">＋ New</button></div><p class="small">Saved on this device</p><div id="aiChatHistory"></div></aside><div class="chat-shell"><header class="chat-head"><div class="chat-avatar">✦</div><div class="chat-person"><b>LET’S LEARN AI</b><span>Study, research and create</span></div><span class="ai-live-dot">● Ready</span></header><div class="chat-messages" id="aiChatMessages" aria-live="polite"><div class="chat-line theirs"><div class="chat-bubble"><div class="chat-text">Welcome to your learning space. Ask a question, explore a topic, or research something happening now.</div></div></div></div><div id="aiSources" class="ai-source-list"></div><form class="chat-compose" id="aiChatForm"><textarea id="aiQuestion" rows="1" maxlength="3000" placeholder="Ask anything about your learning…" aria-label="Message your AI tutor"></textarea><button id="aiAsk" type="submit" aria-label="Send message">➤</button></form><div class="chat-footnote">AI can make mistakes. Live research includes source links when available.</div></div></div> <details class="card" style="margin-top:12px"><summary><b>📚 Add course notes or study documents</b></summary>
+  <label for="aiUnit">Use your LET’S LEARN course notes (optional)</label><select id="aiUnit"><option value="">General question — no course notes</option>${UNITS.map(u=>`<option value="${u.id}">${esc(u.title)}</option>`).join("")}</select>
+  <label for="aiFiles">Upload programme documents (PDF or Word .docx)</label><input id="aiFiles" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><p class="small" id="aiFileStatus">Up to 3 files, 20 MB each. Text is extracted in this browser; files are not stored on the server.</p>
+  <label for="aiContext">Extra notes (optional)</label><textarea id="aiContext" rows="3" maxlength="5000" placeholder="Add any extra material…"></textarea>
+ </details>
+ <details class="card" style="margin-top:12px"><summary><b>🌍 Research current affairs</b></summary><p class="small">Search recent Ghana and world news reports, then get a student-friendly explanation with source links and dates.</p><label for="newsQuestion">What current-affairs topic do you want to understand?</label><input id="newsQuestion" maxlength="300" placeholder="e.g. Ghana's economy, elections, climate change…"><button id="newsAsk" type="button">Research current affairs</button><div id="aiSourcesLegacy"></div></details>
+ <div class="err" id="aiError" role="alert"></div>
+ </section>
+ <section class="ai-pane" id="aiPaneLibrary" hidden><div class="card"><h3>▤ Your learning library</h3><p class="small">Save useful AI explanations here and return to them whenever you need.</p><div id="aiSavedLibrary"></div></div></section>
+ <section class="ai-pane" id="aiPaneExplore" hidden><div class="card"><h3>⌕ Explore learning tools</h3><p class="small">Choose a starting point. The tutor will open with a useful prompt.</p><div class="ai-explore-grid"><button data-ai-prompt="Teach me a topic step by step, starting with the basics. Ask me questions to check my understanding.">📘 Learn a topic</button><button data-ai-prompt="Help me research this topic using recent, reliable sources. Include dates and clickable references: ">🌍 Research a topic</button><button data-ai-prompt="Create a revision quiz on this topic. Ask one question at a time and explain my answers: ">🧠 Revision quiz</button><button data-ai-prompt="Help me prepare clear, well-structured study notes on: ">📝 Make study notes</button><button data-ai-prompt="Explain this topic using a simple real-world example and an analogy: ">💡 Explain simply</button><button data-ai-prompt="Help me plan an effective study session for: ">🎯 Study planner</button><button data-ai-prompt="Give me a balanced overview of the arguments and evidence about: ">⚖️ Compare ideas</button><button data-ai-prompt="Help me improve this piece of writing. Explain the changes: ">✍️ Writing coach</button></div></div></section>
+ <section class="ai-pane" id="aiPaneScheduled" hidden><div class="card"><h3>◷ Study schedule</h3><p class="small">Reminders are stored on this device and alert you while LET’S LEARN is open.</p><form id="aiReminderForm" class="ai-reminder-form"><input id="aiReminderText" maxlength="100" placeholder="What will you study?" required><input id="aiReminderTime" type="datetime-local" required><button type="submit">＋ Add reminder</button></form><div id="aiReminderList"></div><div class="ai-focus"><div><b>Focus timer</b><p class="small">A 25-minute study sprint.</p></div><strong id="aiFocusClock">25:00</strong><div class="ai-focus-actions"><button id="aiFocusStart" type="button">Start</button><button class="ghost" id="aiFocusReset" type="button">Reset</button></div></div></div></section>
+ <section class="ai-pane" id="aiPaneCustomise" hidden><div class="card"><h3>⚙ Personalise your tutor</h3><p class="small">Choose how you want explanations delivered.</p><label for="aiLevel">Learning level</label><select id="aiLevel"><option value="beginner">Beginner — explain from basics</option><option value="intermediate">Intermediate — balanced detail</option><option value="advanced">Advanced — deeper detail</option></select><label for="aiStyle">Answer style</label><select id="aiStyle"><option value="clear">Clear and friendly</option><option value="concise">Short and direct</option><option value="detailed">Detailed and thorough</option><option value="socratic">Socratic — guide me with questions</option></select><label for="aiLocale">Examples and context</label><select id="aiLocale"><option value="Ghana and global examples">Ghana and global examples</option><option value="African and global examples">African and global examples</option><option value="Global examples">Global examples</option></select><p class="small" id="aiPrefsSaved">Preferences are saved on this device.</p></div></section>
+ <section class="ai-pane" id="aiPaneVisuals" hidden><div class="card"><h3>▧ AI Image Studio</h3><p class="small">Create original illustrations and learning visuals from a written description.</p><label for="aiImagePrompt">Describe the image you want</label><textarea id="aiImagePrompt" rows="4" maxlength="1800" placeholder="e.g. A clear educational illustration of the water cycle, showing evaporation, condensation, precipitation and collection, with neat labels…"></textarea><div class="ai-image-presets"><button class="ghost sm" data-ai-image-prompt="A colourful, clearly labelled educational science illustration of ">Science illustration</button><button class="ghost sm" data-ai-image-prompt="A clean, modern educational infographic explaining ">Infographic</button><button class="ghost sm" data-ai-image-prompt="A detailed but student-friendly historical scene depicting ">Historical scene</button><button class="ghost sm" data-ai-image-prompt="A realistic, high-quality visual showing ">Realistic image</button></div><button id="aiGenerateImage" type="button">✦ Generate image</button><p class="small" id="aiImageStatus">Uses the existing Cloudflare Workers AI service and its free daily allowance. No paid fallback.</p><div id="aiImageResult"></div><hr><h4>Visual learning prompts</h4><div class="ai-explore-grid"><button data-ai-prompt="Create a clear labelled text diagram and explain each part of: ">🧩 Labelled diagram</button><button data-ai-prompt="Show the process as a simple step-by-step flowchart using arrows: ">🔁 Process flowchart</button><button data-ai-prompt="Build a concept map showing the main ideas and how they connect: ">🕸️ Concept map</button><button data-ai-prompt="Make a comparison table with clear examples for: ">📊 Comparison chart</button></div></div></section>
+
  <div class="card"><h3>AI written-answer marking</h3><p class="small">Open a course written quiz and choose “Mark with AI”. The marker awards partial credit and explains strengths and improvements.</p><button class="ghost" data-go="learn">Open courses</button></div>`,true);
- let uploadedAIDocChunks=[],aiHistory=[];
- $("#aiNewChat").onclick=()=>{aiHistory=[];$("#aiQuestion").value="";$("#aiOutput").hidden=true;$("#aiError").textContent="New conversation started."};
+ let uploadedAIDocChunks=[],conversation=[];
+ const historyKey="aiTutorHistory_"+(auth.currentUser?.uid||user?.uid||"account");
+ const libraryKey="aiTutorLibrary_"+(auth.currentUser?.uid||user?.uid||"account"),reminderKey="aiTutorReminders_"+(auth.currentUser?.uid||user?.uid||"account"),prefsKey="aiTutorPrefs_"+(auth.currentUser?.uid||user?.uid||"account");
+ let savedLibrary=store.get(libraryKey,[]),reminders=store.get(reminderKey,[]),focusSeconds=1500,focusTimer=null;
+ const preferences=store.get(prefsKey,{level:"beginner",style:"clear",locale:"Ghana and global examples"});
+ const setAIPane=name=>{document.querySelectorAll(".ai-pane").forEach(p=>p.hidden=p.id!=="aiPane"+name.charAt(0).toUpperCase()+name.slice(1));document.querySelectorAll("[data-ai-pane]").forEach(b=>b.classList.toggle("on",b.dataset.aiPane===name));};
+ document.querySelectorAll("[data-ai-pane]").forEach(b=>b.addEventListener("click",()=>setAIPane(b.dataset.aiPane)));
+ const renderLibrary=()=>{const el=$("#aiSavedLibrary");if(!savedLibrary.length){el.innerHTML='<p class="small">Your saved explanations will appear here. Use “Save to library” under an AI answer.</p>';return;}el.innerHTML=savedLibrary.map((x,i)=>'<article class="ai-library-item"><div><b>'+esc(x.title)+'</b><p class="small">'+new Date(x.savedAt).toLocaleString()+'</p><p>'+esc(x.content.slice(0,260))+(x.content.length>260?"…":"")+'</p></div><div><button class="ghost sm" data-lib-open="'+i+'">Review</button> <button class="ghost sm" data-lib-delete="'+i+'">Delete</button></div></article>').join("");};
+ $("#aiSavedLibrary").addEventListener("click",e=>{const open=e.target.closest("[data-lib-open]"),del=e.target.closest("[data-lib-delete]");if(del){savedLibrary.splice(Number(del.dataset.libDelete),1);store.set(libraryKey,savedLibrary);renderLibrary();}if(open){const item=savedLibrary[Number(open.dataset.libOpen)];if(item){setAIPane("chat");field.value="Help me review this saved explanation:\n"+item.content;field.focus();}}});
+ document.querySelectorAll("[data-ai-prompt]").forEach(b=>b.addEventListener("click",()=>{setAIPane("chat");field.value=b.dataset.aiPrompt;field.focus();}));
+ ["aiLevel","aiStyle","aiLocale"].forEach(id=>{const el=$("#"+id),key={aiLevel:"level",aiStyle:"style",aiLocale:"locale"}[id];el.value=preferences[key];el.addEventListener("change",()=>{preferences[key]=el.value;store.set(prefsKey,preferences);$("#aiPrefsSaved").textContent="✓ Preferences saved";});});
+ const renderReminders=()=>{$("#aiReminderList").innerHTML=reminders.length?reminders.slice().sort((a,b)=>a.at-b.at).map((r,i)=>'<div class="ai-reminder-item"><div><b>'+esc(r.text)+'</b><p class="small">'+new Date(r.at).toLocaleString()+'</p></div><button class="ghost sm" data-reminder-delete="'+i+'">Remove</button></div>').join(""):'<p class="small">No study reminders yet.</p>';};
+ $("#aiReminderForm").addEventListener("submit",e=>{e.preventDefault();const text=$("#aiReminderText").value.trim(),at=new Date($("#aiReminderTime").value).getTime();if(!text||!Number.isFinite(at)||at<=Date.now()){toast("Choose a future date and time.");return;}reminders.push({text,at,id:String(Date.now())});store.set(reminderKey,reminders);renderReminders();e.target.reset();});
+ $("#aiReminderList").addEventListener("click",e=>{const b=e.target.closest("[data-reminder-delete]");if(b){reminders.splice(Number(b.dataset.reminderDelete),1);store.set(reminderKey,reminders);renderReminders();}});
+ const paintFocus=()=>{$("#aiFocusClock").textContent=String(Math.floor(focusSeconds/60)).padStart(2,"0")+":"+String(focusSeconds%60).padStart(2,"0");};
+ $("#aiFocusStart").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTimer=null;$("#aiFocusStart").textContent="Resume";return;}$("#aiFocusStart").textContent="Pause";focusTimer=setInterval(()=>{focusSeconds=Math.max(0,focusSeconds-1);paintFocus();if(!focusSeconds){clearInterval(focusTimer);focusTimer=null;$("#aiFocusStart").textContent="Start";toast("Focus session complete. Take a short break!");}},1000);};
+ $("#aiFocusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusSeconds=1500;paintFocus();$("#aiFocusStart").textContent="Start";};
+ document.querySelectorAll("[data-ai-image-prompt]").forEach(b=>b.addEventListener("click",()=>{$("#aiImagePrompt").value=b.dataset.aiImagePrompt;$("#aiImagePrompt").focus();}));
+ $("#aiGenerateImage").addEventListener("click",async()=>{
+  const prompt=$("#aiImagePrompt").value.trim(),button=$("#aiGenerateImage"),status=$("#aiImageStatus"),result=$("#aiImageResult");
+  if(prompt.length<8){status.textContent="Please describe the image in a little more detail.";return;}
+  button.disabled=true;status.textContent="Creating your image… This may take a little longer than a text answer.";result.innerHTML="";
+  try{
+   const token=await auth.currentUser.getIdToken(),response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"image",question:prompt,prompt})}),data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Image generation is temporarily unavailable.");
+   if(typeof data.image!=="string"||!data.image)throw new Error("No image was returned. Please try again.");
+   const img=document.createElement("img");img.src="data:"+(data.mimeType||"image/jpeg")+";base64,"+data.image;img.alt=prompt;img.className="ai-generated-image";
+   const download=document.createElement("a");download.href=img.src;download.download="lets-learn-ai-image.jpg";download.className="button";download.textContent="Download image";
+   result.append(img,download);status.textContent="✓ Your image is ready.";
+  }catch(error){status.textContent=error.message||"Could not generate the image. Please try again.";}
+  finally{button.disabled=false;}
+ });
+ renderLibrary();renderReminders();paintFocus();
+ const reminderCheck=setInterval(()=>{if(!$("#aiReminderList")){clearInterval(reminderCheck);if(focusTimer)clearInterval(focusTimer);return;}const due=reminders.filter(r=>!r.notified&&r.at<=Date.now());if(due.length){due.forEach(r=>{r.notified=true;toast("Study reminder: "+esc(r.text));});store.set(reminderKey,reminders);renderReminders();}},15000);
+
+ let savedChats=store.get(historyKey,[]).filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages));
+ let currentChatId=null;
+ const messagesEl=$("#aiChatMessages"),field=$("#aiQuestion"),form=$("#aiChatForm"),err=$("#aiError"),sources=$("#aiSources");
+ const renderConversation=()=>{
+  messagesEl.innerHTML="";
+  const all=[{role:"assistant",content:"Hello! I’m your LET’S LEARN tutor. Ask me about your lessons, upload study documents, or ask a general question. We can keep talking and build on your previous questions."},...conversation];
+  all.forEach(m=>{const line=document.createElement("div"),bubble=document.createElement("div"),body=document.createElement("div");line.className="chat-line "+(m.role==="user"?"mine":"theirs");bubble.className="chat-bubble";body.className="chat-text";body.innerHTML=esc(m.content).replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");bubble.appendChild(body);line.appendChild(bubble);messagesEl.appendChild(line)});
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+ };
+ const historyEl=$("#aiChatHistory");
+ const saveChat=()=>{
+  if(!conversation.length){if(currentChatId)savedChats=savedChats.filter(x=>x.id!==currentChatId);store.set(historyKey,savedChats);renderHistory();return;}
+  if(!currentChatId)currentChatId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);
+  const first=conversation.find(m=>m.role==="user")?.content||"New conversation";
+  const chat={id:currentChatId,title:first.slice(0,56)+(first.length>56?"…":""),updatedAt:Date.now(),messages:conversation.map(m=>({role:m.role,content:m.content}))};
+  savedChats=[chat,...savedChats.filter(x=>x.id!==currentChatId)].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,40);
+  store.set(historyKey,savedChats);renderHistory();
+ };
+ const renderHistory=()=>{
+  if(!savedChats.length){historyEl.innerHTML='<p class="small">Your conversations will appear here automatically.</p>';return;}
+  historyEl.innerHTML=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).map(x=>`<div class="unit" style="gap:8px;margin:8px 0"><button class="ghost" data-ai-open="${esc(x.id)}" style="flex:1;text-align:left;white-space:normal"><b>${esc(x.title||"Conversation")}</b><br><span class="small">${new Date(x.updatedAt||Date.now()).toLocaleString()}</span></button><button class="ghost sm" data-ai-delete="${esc(x.id)}" aria-label="Delete conversation">✕</button></div>`).join("");
+ };
+ historyEl.addEventListener("click",e=>{
+  const del=e.target.closest("[data-ai-delete]");
+  if(del){const id=del.dataset.aiDelete;savedChats=savedChats.filter(x=>x.id!==id);if(currentChatId===id){currentChatId=null;conversation=[];renderConversation()}store.set(historyKey,savedChats);renderHistory();return;}
+  const open=e.target.closest("[data-ai-open]");
+  if(open){saveChat();const item=savedChats.find(x=>x.id===open.dataset.aiOpen);if(!item)return;currentChatId=item.id;conversation=item.messages.map(m=>({role:m.role,content:m.content}));renderConversation();err.textContent="";sources.innerHTML="";field.focus();}
+ });
+ const addTyping=(label="Thinking…")=>{const line=document.createElement("div"),bubble=document.createElement("div");line.id="aiTyping";line.className="chat-line theirs";bubble.className="chat-bubble";bubble.textContent=label;line.appendChild(bubble);messagesEl.appendChild(line);messagesEl.scrollTop=messagesEl.scrollHeight};
+ $("#newAIChat").onclick=()=>{saveChat();currentChatId=null;conversation=[];renderConversation();err.textContent="";sources.innerHTML="";field.focus()};
  $("#aiFiles").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]),status=$("#aiFileStatus");
   if(!files.length){uploadedAIDocChunks=[];status.textContent="No documents selected.";return;}
   if(files.length>AI_DOC_MAX_FILES){event.target.value="";status.textContent="Choose no more than 3 files at a time.";return;}
   status.textContent="Reading "+files.length+" document(s) in this browser…";
-  try{
-   const extracted=[];
-   for(const file of files)extracted.push(...await extractAIUpload(file));
-   uploadedAIDocChunks=extracted;
-   status.textContent="Ready: "+files.map(x=>x.name).join(", ")+". "+extracted.length+" searchable text sections. The original files remain on this device.";
-  }catch(error){uploadedAIDocChunks=[];status.textContent=error.message||"Could not read that document.";}
+  try{const extracted=[];for(const file of files)extracted.push(...await extractAIUpload(file));uploadedAIDocChunks=extracted;status.textContent="Ready: "+files.map(x=>x.name).join(", ")+". "+extracted.length+" searchable text sections. The original files remain on this device."}
+  catch(error){uploadedAIDocChunks=[];status.textContent=error.message||"Could not read that document."}
  });
- const ask=async(task)=>{
-  const question=(task==="current"?$("#newsQuestion").value:$("#aiQuestion").value).trim(),err=$("#aiError"),out=$("#aiOutput"),answer=$("#aiAnswer"),sources=$("#aiSources");
-  err.textContent="";out.hidden=true;sources.innerHTML="";
+ const askTutor=async()=>{
+  const question=field.value.trim();err.textContent="";
   if(question.length<3){err.textContent="Enter a question first.";return}
-  if(!AI_API_URL){err.textContent="The secure AI service has not been deployed yet. No request or charge has been made.";return}
-  const buttons=[$("#aiAsk"),$("#newsAsk")];buttons.forEach(b=>b.disabled=true);err.textContent="Working…";
+  if(!AI_API_URL){err.textContent="The secure AI service is not connected.";return}
+  const send=$("#aiAsk");send.disabled=true;field.disabled=true;
+  conversation.push({role:"user",content:question});renderConversation();saveChat();field.value="";addTyping(/\b(current|today|latest|president|minister|ceo|mayor|chancellor|research|sources|news|exchange rate|currency|dollar|cedi|naira|euro|pound|usd|ghs|convert|weather|forecast|temperature|score|fixtures|standings|deadline|admission|scholarship|price|next match|upcoming match|next game|next election|schedule|breaking|what happened|tonight)\b/i.test(question)?"Checking live sources…":"Preparing your answer…");
   try{
-   let context=$("#aiContext").value.trim();
-   const unit=UNITS.find(u=>u.id===$("#aiUnit").value);
-   if(task==="tutor")context=buildAIContext(question,context,unit,uploadedAIDocChunks);
-   const token=await auth.currentUser.getIdToken();
-   const payload={task,question,context};if(task==="tutor")payload.history=aiHistory.slice(-4).map(item=>({role:item.role,content:item.content.slice(0,900)}));
-   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify(payload)});
+   const unit=UNITS.find(u=>u.id===$("#aiUnit").value),context=buildAIContext(question,$("#aiContext").value.trim(),unit,uploadedAIDocChunks),token=await auth.currentUser.getIdToken();
+   const response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"tutor",question,context,history:conversation.slice(0,-1).slice(-6),preferences})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"AI is temporarily unavailable.");
-   $("#aiOutputTitle").textContent=task==="current"?"Current-affairs explanation":"AI tutor response";
-   answer.textContent=data.answer||"No answer returned.";
-   if(task==="tutor"){aiHistory.push({role:"user",content:question},{role:"assistant",content:String(data.answer||"")});aiHistory=aiHistory.slice(-8);}
-   if(task==="current"&&Array.isArray(data.articles)){
-    const heading=document.createElement("h4");heading.textContent="Recent reports";sources.appendChild(heading);
-    data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});
-   }
-   out.hidden=false;err.textContent="";
-  }catch(e){err.textContent=e.message||"The request failed. Please try again."}
-  finally{buttons.forEach(b=>b.disabled=false)}
+   $("#aiTyping")?.remove();const answer=typeof data.answer==="string"?data.answer:"The tutor could not produce a readable answer. Please try again.";
+   conversation.push({role:"assistant",content:answer});renderConversation();saveChat();const saveAnswer=document.createElement("button");saveAnswer.className="ghost sm ai-save-answer";saveAnswer.type="button";saveAnswer.textContent="＋ Save to library";saveAnswer.onclick=()=>{savedLibrary.unshift({title:(conversation[conversation.length-2]?.content||"Saved explanation").slice(0,65),content:answer,savedAt:Date.now()});savedLibrary=savedLibrary.slice(0,100);store.set(libraryKey,savedLibrary);renderLibrary();toast("Saved to your learning library.");};messagesEl.lastElementChild?.querySelector(".chat-bubble")?.appendChild(saveAnswer);
+   if(Array.isArray(data.articles)&&data.articles.length){sources.innerHTML="";const h=document.createElement("h4");h.textContent="Live web sources used";sources.appendChild(h);data.articles.forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+(a.publisher||"Source")+" · "+(a.published||"Date unavailable");p.append(link,small);sources.appendChild(p)})}
+  }catch(e){$("#aiTyping")?.remove();conversation.pop();saveChat();renderConversation();err.textContent=e.message||"The request failed. Please try again."}
+  finally{send.disabled=false;field.disabled=false;field.focus()}
  };
- $("#aiAsk").onclick=()=>ask("tutor");$("#newsAsk").onclick=()=>ask("current");
+ renderHistory();
+ if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];currentChatId=latest.id;conversation=latest.messages.map(m=>({role:m.role,content:m.content}));}
+ renderConversation();
+ form.onsubmit=e=>{e.preventDefault();askTutor()};
+ field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+ $("#newsAsk").onclick=async()=>{
+  const question=$("#newsQuestion").value.trim();err.textContent="";sources.innerHTML="";
+  if(question.length<3){err.textContent="Enter a current-affairs topic first.";return}
+  const btn=$("#newsAsk");btn.disabled=true;err.textContent="Searching live web sources…";
+  try{const token=await auth.currentUser.getIdToken(),response=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task:"current",question})}),data=await response.json();if(!response.ok)throw new Error(data.error||"Current-affairs research is unavailable.");const h=document.createElement("h4"),answer=document.createElement("p");h.textContent="Explanation";answer.textContent=data.answer||"No explanation returned.";sources.append(h,answer);(data.articles||[]).forEach(a=>{const p=document.createElement("p"),link=document.createElement("a"),small=document.createElement("small");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="["+a.number+"] "+a.title;small.textContent=" — "+a.publisher+" · "+a.published;p.append(link,small);sources.appendChild(p)});err.textContent=""}
+  catch(e){err.textContent=e.message||"The request failed. Please try again."}finally{btn.disabled=false}
+ };
 }
+
 /* ================= Practice hub, flashcards, daily challenge, exam simulator ================= */
 const ALLQ=UNITS.flatMap(u=>u.questions.map(q=>({q,u}))).sort((a,b)=>a.q.h<b.q.h?-1:1);
 function seedRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1238,7 +1314,7 @@ const dailyDone=()=>prog.daily&&prog.daily.day===today()&&prog.daily.done;
 
 function practice(){
  const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length;
- page(`<h2>Practice</h2><div class="card unit"><div><b>✨ AI Learning Centre</b><br><span class="small">Get help understanding lessons and marking written answers.</span></div><button data-go="aiCentre">Open AI</button></div><p class="small">Pick how you want to train today.</p><div class="grid">
+ page(`<h2>Practice</h2><p class="small">Pick how you want to train today.</p><div class="grid">
  <div class="card tilt" role="button" tabindex="0" data-go="daily"><h3 style="margin:0">📅 Daily Challenge</h3><p class="small" style="margin:6px 0 0">${dailyDone()?"Done today ✓":"5 new questions · bonus XP"}</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="exam"><h3 style="margin:0">📝 Exam Simulator</h3><p class="small" style="margin:6px 0 0">Mock exam under exam conditions</p></div>
  <div class="card tilt" role="button" tabindex="0" data-go="flash"><h3 style="margin:0">🗂️ Flashcards</h3><p class="small" style="margin:6px 0 0">Flip and revise by topic</p></div>
@@ -1638,7 +1714,7 @@ function profileView(){
  const ini=((profile.first||"?")[0]+((profile.last||"")[0]||"")).toUpperCase();
  const since=user.metadata&&user.metadata.creationTime?new Date(user.metadata.creationTime).toLocaleDateString(undefined,{month:"long",year:"numeric"}):"";
  page(`<h2>Settings</h2><div class="card" style="position:relative;padding:22px"><button class="ghost sm" data-go="accountSettings" aria-label="Edit account profile" title="Edit profile" style="position:absolute;right:14px;top:14px;border-radius:50%;width:42px;height:42px;padding:0;font-size:1.15rem">✎</button><div class="unit" style="justify-content:flex-start;flex-wrap:nowrap;padding-right:42px">${avatar(fullName(),user.uid,76)}<div style="min-width:0"><h2 style="margin:0">${esc(fullName())}</h2><div class="small">@${esc(profile.username)} · ${esc(user.email)}${profile.university?`<br>🎓 ${esc(profile.university)}`:""}${since?`<br>Member since ${since}`:""}</div></div></div><div class="small" style="margin-top:12px">Your profile</div></div>
- ${String(user.email||"").trim().toLowerCase()==="letslearn.feedback@gmail.com"?`<div class="card"><h3 style="margin-top:0">Admin · Registered users</h3><p class="small">Protected read-only lookup. This retrieves account names and email addresses for administration; it does not send messages.</p><button type="button" id="loadAdminUsers">Test Firebase connection &amp; load users</button><div class="err" id="adminUsersErr" role="alert"></div><div id="adminUsersResult" class="small" style="margin-top:10px"></div><button type="button" class="ghost sm" id="downloadAdminUsers" hidden>Download CSV</button></div>`:""}
+ ${String(user.email||"").trim().toLowerCase()==="letslearn.feedback@gmail.com"?`<div class="card"><h3 style="margin-top:0">Admin · Registered users</h3><p class="small">Protected read-only lookup. This retrieves account names and email addresses for administration; it does not send messages.</p><button type="button" id="loadAdminUsers">Test Firebase connection &amp; load users</button><div class="err" id="adminUsersErr" role="alert"></div><div id="adminUsersResult" class="small" style="margin-top:10px"></div><button type="button" class="ghost sm" id="downloadAdminUsers" hidden>Download CSV</button></div>`: ""}
 <div class="card unit"><div><b>🔔 Activity &amp; Notifications</b><div class="small">See your recent activity and learning reminders</div></div><button class="sm" data-go="notifications">View</button></div><div class="grid" style="margin-bottom:14px"><div class="card tilt" role="button" tabindex="0" data-go="progress" style="margin:0"><b>📈 My progress</b><div class="small">Charts and what to study next</div></div><div class="card tilt" role="button" tabindex="0" data-go="planner" style="margin:0"><b>🗓️ Study planner</b><div class="small">Tasks, exams, calendar</div></div><div class="card tilt" role="button" tabindex="0" data-go="certs" style="margin:0"><b>🎓 Certificates</b><div class="small">Earn them by completing units</div></div><div class="card tilt" role="button" tabindex="0" data-go="leaderboard" style="margin:0"><b>🏆 Leaderboard</b><div class="small">Friendly ranking</div></div></div>
  <div class="card stats"><div><b>🔥 ${liveStreak()}</b><span class="small">streak</span></div><div><b>Lv ${level()}</b><span class="small">${prog.xp} XP</span></div><div><b>${prog.quizzes}</b><span class="small">quizzes</span></div><div><b>${nb}/${BADGES.length}</b><span class="small">badges</span></div></div>
  <h3>My progress</h3><div class="card"><div class="small">Overall: ${done} of ${TOTAL_ITEMS} units and topics attempted</div><div class="bar" style="margin:6px 0 14px"><i style="width:${Math.round(done/TOTAL_ITEMS*100)}%"></i></div>
@@ -1650,7 +1726,6 @@ function profileView(){
  <h3>Help and feedback</h3>
  ${helpForm("sf","Support","Something not working? Tell us and we will reply within 24 to 48 hours.","")}
  ${helpForm("gf","Suggestions","Tell us what to add or improve.",`<label>What is it about?</label><select><option>New programme</option><option>New topic or unit</option><option>New feature</option><option>Other</option></select>`)}
- 
  <div class="row"><button class="ghost" id="out">Sign out</button></div>`,true);
  hydrateAvatars();bindHelp("sf","support");bindHelp("gf","suggest");
  const adminLoad=$("#loadAdminUsers");
@@ -1682,8 +1757,7 @@ function profileView(){
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
   a.href=url;a.download="letslearn-registered-users.csv";a.click();URL.revokeObjectURL(url);
  };
-
- $("#lbt").onchange=()=>{prog.lbOff=!$("#lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
+ $("#lbt").onchange=()=>{prog.lbOff=!$(" #lbt").checked;saveProg();toast(prog.lbOff?"You are hidden from the leaderboard":"🏆 You are on the leaderboard")};
 }
 
 function accountSettings(){
