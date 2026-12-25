@@ -48,6 +48,44 @@ async function verifyFirebaseToken(token) {
   if(!valid) throw new Error("Invalid sign-in token.");
   return claims;
 }
+
+function base64urlBytes(bytes) {
+ let binary="";
+ for(const byte of bytes) binary+=String.fromCharCode(byte);
+ return btoa(binary).replaceAll("=","").replaceAll("+","-").replaceAll("/","_");
+}
+function pemToBytes(pem) {
+ const body=String(pem||"").replaceAll("-----BEGIN PRIVATE KEY-----","").replaceAll("-----END PRIVATE KEY-----","").replaceAll("\n","").replaceAll("\r","").replaceAll(" ","").replaceAll("\t","");
+ const binary=atob(body);
+ return Uint8Array.from(binary,c=>c.charCodeAt(0));
+}
+async function getGoogleAccessToken(serviceAccountJson) {
+ const account=JSON.parse(serviceAccountJson);
+ if(account.project_id!==PROJECT_ID || !account.client_email || !account.private_key) throw new Error("The Firebase read-only service account secret is invalid.");
+ const now=Math.floor(Date.now()/1000);
+ const enc=value=>base64urlBytes(new TextEncoder().encode(JSON.stringify(value)));
+ const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iss:account.client_email,scope:"https://www.googleapis.com/auth/identitytoolkit",aud:account.token_uri||"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
+ const key=await crypto.subtle.importKey("pkcs8",pemToBytes(account.private_key),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+ const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+ const assertion=unsigned+"."+base64urlBytes(new Uint8Array(signature));
+ const response=await fetch(account.token_uri||"https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+ if(!response.ok) throw new Error("Google did not authorize the Firebase read-only connection.");
+ const data=await response.json();
+ if(!data.access_token) throw new Error("Google returned no access token.");
+ return data.access_token;
+}
+async function getFirebaseUserPage(env,pageToken) {
+ if(!env.FIREBASE_SERVICE_ACCOUNT_JSON) throw new Error("Firebase read-only connection is not configured in Cloudflare yet.");
+ const accessToken=await getGoogleAccessToken(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+ const url=new URL("https://identitytoolkit.googleapis.com/v1/projects/"+PROJECT_ID+"/accounts:batchGet");
+ url.searchParams.set("maxResults","1000");
+ if(pageToken) url.searchParams.set("nextPageToken",pageToken);
+ const response=await fetch(url.toString(),{headers:{authorization:"Bearer "+accessToken,accept:"application/json"}});
+ if(!response.ok) throw new Error("Firebase user list could not be retrieved. Check the service account's read-only permission and Cloudflare secret.");
+ const data=await response.json();
+ return {users:(data.users||[]).filter(user=>typeof user.email==="string" && user.email.includes("@")).map(user=>({email:user.email,displayName:clean(user.displayName,120),emailVerified:!!user.emailVerified,disabled:!!user.disabled,createdAt:user.createdAt||null})),nextPageToken:data.nextPageToken||null};
+}
+
 function clean(s,max) { return typeof s==="string" ? s.trim().slice(0,max) : ""; }
 function modelText(result) {
   if(typeof result==="string") return result.trim();
@@ -211,6 +249,12 @@ export default {
    if(raw.length>18000) return json({error:"That request is too long. Shorten it and try again."},413,origin);
    const body=JSON.parse(raw);
    const task=clean(body.task,20),question=clean(body.question,5000);
+   if(task==="admin-users") {
+    if(!env.LETSLEARN_ADMIN_UID || claims.sub!==env.LETSLEARN_ADMIN_UID) return json({error:"This account is not authorised to view LET'S LEARN user records."},403,origin);
+    const pageToken=clean(body.pageToken,3000);
+    const page=await getFirebaseUserPage(env,pageToken);
+    return json({users:page.users,nextPageToken:page.nextPageToken,returned:page.users.length,task:"admin-users"},200,origin);
+   }
     const history=Array.isArray(body.history)?body.history.slice(-6).map(m=>({role:m?.role==="assistant"?"assistant":"user",content:clean(m?.content,1200)})).filter(m=>m.content):[];
    if(!question) return json({error:"Write a question or answer first."},400,origin);
    const currencyRequest=(task==="tutor"||task==="current")?detectCurrencyRequest(question):null;
