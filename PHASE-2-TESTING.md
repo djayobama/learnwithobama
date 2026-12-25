@@ -26,3 +26,22 @@ This branch is a development build. It is not deployed to the live site.
 7. Restore internet and confirm normal sign-in and syncing.
 
 Do not publish Firestore rules or merge this branch until the missing social-feature rules have been reviewed against the exact current production rules and tested.
+
+## AI Learning Centre and administrator checks
+The current development build includes the expanded AI Studio (chat history, saved explanations, study prompts, preferences, reminders and focus timer), local PDF/Word text extraction, current-affairs research with source links, AI written-answer marking, image generation, and a restricted administrator user-list export.
+
+Before the owner is asked to test, the latest Worker source must be deliberately deployed to the existing Cloudflare Worker using the Free plan only. Do not add billing or publish Firestore rules for this work. The admin export requires the optional `FIREBASE_SERVICE_ACCOUNT_JSON` Cloudflare secret and a service account with only the required read-only Firebase Authentication permissions. Never put the service-account JSON in GitHub or browser code.
+
+When a preview is approved, use this consolidated checklist:
+1. Sign in with a dedicated verified learner test account; confirm ordinary tutor questions and follow-up questions use the same conversation.
+2. Upload a text-based PDF and a Word `.docx`; confirm relevant excerpts are used and the original files are not uploaded. Confirm scanned PDFs show the OCR limitation.
+3. Ask a current-affairs question; check the report dates, publisher links and that the explanation does not claim more than its sources establish.
+4. Complete a written quiz using **Mark with AI**, then use **Quick keyword check** as the fallback; verify partial marks and feedback are recorded in the answer sheet.
+5. Save an AI explanation to the Library, reload the page, and confirm saved conversations and library items remain on that browser.
+6. Test the focus timer and a study reminder while the app is open. These are local browser features, not guaranteed background push notifications.
+7. If image generation is available, create and download a harmless study illustration; verify the free allowance and no paid fallback.
+8. Sign in as the specifically authorised admin account and test the read-only user lookup and CSV export. Repeat with a non-admin account and confirm access is denied. Do not send emails or change user records.
+9. Confirm the app remains usable when the AI service is unavailable and that no request is silently routed to a paid provider.
+10. Recheck sign-in, quiz progress, Personal Library, community access and offline shell after restoring the network.
+
+The GitHub automated syntax workflow has passed for the current development commit. It does not replace the browser, Firebase, Cloudflare or permission tests above.
