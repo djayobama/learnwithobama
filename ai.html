@@ -19,7 +19,8 @@ textarea{min-height:110px;resize:vertical}select{width:100%;font:inherit;color:v
 <div class="tabs"><button class="tab active" data-tab="tutor">Ask the tutor</button><button class="tab" data-tab="mark">Mark my written answer</button></div>
 <section id="tutor" class="card">
 <h2>Ask the tutor</h2><p class="muted">Ask for an explanation, example, summary, translation or study help. Add course notes to help the tutor stay on topic.</p>
-<label for="provider">AI provider</label><select id="provider"><option value="auto">Auto · recommended free option</option><option value="gemini">Gemini · requires eligible free API key</option><option value="cloudflare">Cloudflare Workers AI · free allowance</option></select><p class="muted">OpenAI and Claude API access is not enabled because free API access is not currently confirmed.</p>\n<label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
+<label for="provider">AI provider</label><select id="provider"><option value="auto">Auto · recommended free option</option><option value="gemini">Gemini · requires eligible free API key</option><option value="cloudflare">Cloudflare Workers AI · free allowance</option></select><p class="muted">OpenAI and Claude API access is not enabled because free API access is not currently confirmed.</p>
+<label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
 <label for="context">Course notes or learning material (optional)</label><textarea id="context" maxlength="7000" placeholder="Paste the relevant lesson notes here…"></textarea>
 <div class="row"><button id="ask">Ask AI tutor</button><button id="newChat" class="secondary" type="button">New conversation</button></div><div id="chatLog" class="chatlog" aria-live="polite"></div><div id="tutorResult" class="status result hidden"></div>
 </section>
@@ -38,7 +39,8 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.
 const app=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
 const auth=getAuth(app);
 const AI_API_URL=""; // Add the deployed Free-plan Worker URL only after owner review.
-let currentUser=null;\nlet conversation=[];
+let currentUser=null;
+let conversation=[];
 const $=id=>document.getElementById(id);
 onAuthStateChanged(auth,u=>{currentUser=u&&u.emailVerified?u:null;$("account").textContent=currentUser?("Signed in: "+(currentUser.email||"student")):"Not signed in";$("status").textContent=currentUser?(AI_API_URL?"Ready when you are.":"AI service is not connected yet. The development preview is safe; no request will be sent."):"Please sign in to LET'S LEARN with a verified account, then return here.";});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("tutor").classList.toggle("hidden",b.dataset.tab!=="tutor");$("mark").classList.toggle("hidden",b.dataset.tab!=="mark")}));
