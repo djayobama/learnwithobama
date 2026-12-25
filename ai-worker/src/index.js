@@ -1,6 +1,6 @@
 /**
  * LET'S LEARN AI endpoint
- * Free-plan-first: Cloudflare Workers AI binding only; no paid fallback.
+ * Free-plan-first: Gemini Free when configured, otherwise Cloudflare Workers AI Free; no paid fallback.
  * Requires Firebase ID-token authentication.
  */
 const PROJECT_ID = "learnwithobama-50249";
@@ -30,8 +30,11 @@ async function verifyFirebaseToken(token) {
   if(header.alg!=="RS256" || !header.kid) throw new Error("Invalid sign-in token.");
   const now=Math.floor(Date.now()/1000);
   if(claims.aud!==PROJECT_ID || claims.iss!==`https://securetoken.google.com/${PROJECT_ID}` ||
-     !claims.sub || claims.exp<now || claims.iat>now+60 || !claims.email_verified) {
-    throw new Error("A verified LET'S LEARN account is required.");
+     typeof claims.sub!=="string" || !claims.sub || claims.sub.length>128 || claims.user_id!==claims.sub ||
+     typeof claims.exp!=="number" || claims.exp<=now ||
+     typeof claims.iat!=="number" || claims.iat>now+60 || claims.iat<now-3600 ||
+     typeof claims.auth_time!=="number" || claims.auth_time>now+60 || claims.email_verified!==true) {
+    throw new Error("A valid, recently issued verified LET'S LEARN sign-in is required.");
   }
   if(!firebaseKeysCache || Date.now()>firebaseKeysExpiry) {
     const certs=await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
