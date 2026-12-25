@@ -44,12 +44,33 @@ let conversation=[];
 const $=id=>document.getElementById(id);
 onAuthStateChanged(auth,u=>{currentUser=u&&u.emailVerified?u:null;$("account").textContent=currentUser?("Signed in: "+(currentUser.email||"student")):"Not signed in";$("status").textContent=currentUser?(AI_API_URL?"Ready when you are.":"AI service is not connected yet. The development preview is safe; no request will be sent."):"Please sign in to LET'S LEARN with a verified account, then return here.";});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("tutor").classList.toggle("hidden",b.dataset.tab!=="tutor");$("mark").classList.toggle("hidden",b.dataset.tab!=="mark")}));
-async function send(task,fields,resultId,buttonId){
- const out=$(resultId),btn=$(buttonId);out.classList.remove("hidden");out.textContent="";if(!currentUser){out.textContent="Sign in with a verified LET'S LEARN account first.";return}
- if(!AI_API_URL){out.textContent="AI is not connected yet. This is intentional: no secret key is exposed and no paid service is being used.";return}
- btn.disabled=true;out.textContent="Thinking…";
- try{const token=await currentUser.getIdToken();const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({task,provider:$("provider")?.value||"auto",...fields})});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI request failed.");out.textContent=(data.answer||"No answer returned.")+(data.provider?"\\n\\nProvider: "+data.provider+" · "+(data.model||""):"")+(data.fallbackReason?"\\n"+data.fallbackReason:"");}catch(e){out.textContent=e.message||"AI is unavailable. Try again later."}finally{btn.disabled=false}
+function renderConversation(meta={}) {
+ const log=$("chatLog"); log.replaceChildren();
+ for(const item of conversation) {
+  const bubble=document.createElement("div"); bubble.className="bubble "+(item.role==="user"?"user":"assistant");
+  const label=document.createElement("small"); label.textContent=item.role==="user"?"You":"LET'SLEARN tutor";
+  const body=document.createElement("div"); body.textContent=item.content; bubble.append(label,body); log.append(bubble);
+ }
+ if(meta.provider) { const note=document.createElement("p"); note.className="muted"; note.textContent="Latest response: "+meta.provider+" · "+(meta.model||""); log.append(note); }
 }
+async function send(task,fields,resultId,buttonId) {
+ const out=$(resultId),btn=$(buttonId); out.classList.remove("hidden"); out.textContent="";
+ if(!currentUser){out.textContent="Sign in with a verified LET'S LEARN account first.";return;}
+ if(!AI_API_URL){out.textContent="AI is not connected yet. No request is sent until the reviewed Worker URL is configured.";return;}
+ btn.disabled=true; out.textContent="Thinking…";
+ try {
+  const token=await currentUser.getIdToken();
+  const payload={task,provider:$("provider")?.value||"auto",...fields};
+  if(task==="tutor") payload.history=conversation.slice(-6);
+  const res=await fetch(AI_API_URL,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify(payload)});
+  const data=await res.json(); if(!res.ok) throw new Error(data.error||"AI request failed.");
+  const answer=data.answer||"No answer returned.";
+  out.textContent=answer+(data.provider?"\n\nProvider: "+data.provider+" · "+(data.model||""):"")+(data.fallbackReason?"\n"+data.fallbackReason:"");
+  if(task==="tutor"){conversation.push({role:"user",content:fields.question},{role:"assistant",content:answer});renderConversation(data);}
+ } catch(e) {out.textContent=e.message||"AI is unavailable. Try again later.";}
+ finally {btn.disabled=false;}
+}
+$("newChat").addEventListener("click",()=>{conversation=[];$("chatLog").replaceChildren();$("tutorResult").classList.add("hidden");$("tq").value="";});
 $("ask").addEventListener("click",()=>send("tutor",{question:$("tq").value,context:$("context").value},"tutorResult","ask"));
 $("markBtn").addEventListener("click",()=>send("mark",{question:$("mq").value,rubric:$("rubric").value,modelAnswer:$("model").value,answer:$("answer").value},"markResult","markBtn"));
 </script></body></html>
