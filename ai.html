@@ -8,7 +8,7 @@ main{max-width:820px;margin:auto;padding:18px 16px 60px}.top{display:flex;justif
 a{color:#7edfc3}h1,h2{font-family:Georgia,serif;line-height:1.2}h1{font-size:clamp(2rem,7vw,3rem)}.muted{color:var(--muted);font-size:.94rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
 label{display:block;font-weight:650;margin:12px 0 5px}textarea,input{width:100%;font:inherit;color:var(--txt);background:#0d1a2e;border:1px solid var(--line);border-radius:10px;padding:12px}
-textarea{min-height:110px;resize:vertical}button{font:inherit;background:#1f8f74;color:white;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer}button.secondary{background:transparent;border:1px solid var(--line);color:var(--txt)}button:disabled{opacity:.5;cursor:wait}
+textarea{min-height:110px;resize:vertical}select{width:100%;font:inherit;color:var(--txt);background:#0d1a2e;border:1px solid var(--line);border-radius:10px;padding:12px}.chatlog{display:grid;gap:12px;margin-top:16px}.bubble{padding:12px 14px;border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{background:#1b3150}.bubble.assistant{background:#0d1a2e}.bubble small{display:block;color:var(--muted);margin-bottom:5px}button{font:inherit;background:#1f8f74;color:white;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer}button.secondary{background:transparent;border:1px solid var(--line);color:var(--txt)}button:disabled{opacity:.5;cursor:wait}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{background:transparent;border:1px solid var(--line)}.tab.active{background:#1f8f74;border-color:#1f8f74}
 .hidden{display:none}.status{padding:12px;border-radius:10px;background:#0d1a2e;color:var(--muted);white-space:pre-wrap}.result{white-space:pre-wrap;overflow-wrap:anywhere}.score{font-size:2rem;font-weight:800;color:#7edfc3}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -21,7 +21,7 @@ textarea{min-height:110px;resize:vertical}button{font:inherit;background:#1f8f74
 <h2>Ask the tutor</h2><p class="muted">Ask for an explanation, example, summary, translation or study help. Add course notes to help the tutor stay on topic.</p>
 <label for="provider">AI provider</label><select id="provider"><option value="auto">Auto · recommended free option</option><option value="gemini">Gemini · requires eligible free API key</option><option value="cloudflare">Cloudflare Workers AI · free allowance</option></select><p class="muted">OpenAI and Claude API access is not enabled because free API access is not currently confirmed.</p>\n<label for="tq">What would you like to learn?</label><textarea id="tq" maxlength="5000" placeholder="Explain separation of powers in simple terms…"></textarea>
 <label for="context">Course notes or learning material (optional)</label><textarea id="context" maxlength="7000" placeholder="Paste the relevant lesson notes here…"></textarea>
-<div class="row"><button id="ask">Ask AI tutor</button></div><div id="tutorResult" class="status result hidden"></div>
+<div class="row"><button id="ask">Ask AI tutor</button><button id="newChat" class="secondary" type="button">New conversation</button></div><div id="chatLog" class="chatlog" aria-live="polite"></div><div id="tutorResult" class="status result hidden"></div>
 </section>
 <section id="mark" class="card hidden">
 <h2>AI written-quiz marker</h2><p class="muted">The marker should accept correct ideas in different words and award partial marks. Review its feedback; AI marks are guidance, not an infallible official grade.</p>
@@ -38,7 +38,7 @@ import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.
 const app=initializeApp({apiKey:"AIzaSyCpFelfoldCQn81If3Wg2srE7uCOc5Q7Pw",authDomain:"learnwithobama-50249.firebaseapp.com",projectId:"learnwithobama-50249",storageBucket:"learnwithobama-50249.firebasestorage.app",messagingSenderId:"413106445253",appId:"1:413106445253:web:67b345273e28b74e3fc9ac"});
 const auth=getAuth(app);
 const AI_API_URL=""; // Add the deployed Free-plan Worker URL only after owner review.
-let currentUser=null;
+let currentUser=null;\nlet conversation=[];
 const $=id=>document.getElementById(id);
 onAuthStateChanged(auth,u=>{currentUser=u&&u.emailVerified?u:null;$("account").textContent=currentUser?("Signed in: "+(currentUser.email||"student")):"Not signed in";$("status").textContent=currentUser?(AI_API_URL?"Ready when you are.":"AI service is not connected yet. The development preview is safe; no request will be sent."):"Please sign in to LET'S LEARN with a verified account, then return here.";});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("tutor").classList.toggle("hidden",b.dataset.tab!=="tutor");$("mark").classList.toggle("hidden",b.dataset.tab!=="mark")}));
