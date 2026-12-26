@@ -142,7 +142,30 @@ button.on.ghost{background:var(--btn);color:#fff}
 </head>
 <body>
 <div class="stage" aria-hidden="true"><div class="drift"><div class="layer bg"></div></div><div class="veil"></div><i class="fl" style="left:6%;top:16%;width:90px;height:90px;--d:26"></i><i class="fl" style="right:8%;top:30%;width:60px;height:60px;--d:-34"></i><i class="fl" style="left:20%;top:62%;width:120px;height:120px;--d:14"></i><i class="fl" style="right:18%;top:74%;width:80px;height:80px;--d:40"></i><i class="fl" style="left:55%;top:8%;width:44px;height:44px;--d:-20"></i><i class="fl" style="right:40%;top:48%;width:70px;height:70px;--d:-12"></i></div>
-<div class="wrap" id="app"></div>
+<div class="wrap" id="app"><section id="startupFallback" role="status" aria-live="polite" style="max-width:620px;margin:12vh auto 0;padding:24px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:#15223a;color:#f1f5fb;text-align:center;font:16px/1.6 system-ui,sans-serif"><div style="font-size:1.35rem;font-weight:750;letter-spacing:.04em">LET’S LEARN</div><p style="margin:10px 0">Starting your learning space…</p><p id="startupDetail" style="font-size:.9rem;color:#c3cee0">Please wait a moment.</p><button type="button" onclick="location.reload()" style="margin-top:8px;padding:10px 18px;border:0;border-radius:9px;background:#1f8f74;color:#fff;font:inherit">Reload site</button></section></div>
+<script>
+(function(){
+ const showError=function(message){
+  const box=document.getElementById("startupFallback");
+  const detail=document.getElementById("startupDetail");
+  if(!box||!detail)return;
+  box.style.display="block";
+  detail.textContent="The app could not start. Check your internet connection, then reload. "+(message||"Startup error");
+ };
+ window.addEventListener("error",function(e){
+  if(e&&e.target&&e.target!==window){showError("A required site file did not load.");return}
+  showError("A startup script failed.");
+ },true);
+ window.addEventListener("unhandledrejection",function(){showError("A startup request failed.");});
+ window.setTimeout(function(){
+  const app=document.getElementById("app");
+  const box=document.getElementById("startupFallback");
+  if(app&&box&&box.isConnected&&app.querySelector("#startupFallback")&&app.textContent.includes("Starting your learning space")){
+   showError("The site is taking too long to start.");
+  }
+ },18000);
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendEmailVerification,sendPasswordResetEmail,updateProfile,updatePassword,reauthenticateWithCredential,EmailAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
