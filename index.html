@@ -1921,8 +1921,19 @@ async function groupRoom(id){
 
 /* ================= Start ================= */
 applyTheme();
-app.innerHTML=`<p class="small" style="margin-top:20vh;text-align:center">Loading…</p>`;
+app.innerHTML=`<p class="small" style="margin-top:20vh;text-align:center">Loading your learning space…</p>`;
+let authStateResolved=false;
+const authStartupFallback=setTimeout(()=>{
+ if(!authStateResolved&&!signingUp){
+  // Do not leave the whole site stuck behind Firebase's initial auth lookup.
+  // The auth observer remains active and will route correctly if it resolves later.
+  go("welcome");
+  toast("Sign-in is taking longer than expected. You can still open the site; try logging in when your connection is ready.");
+ }
+},9000);
 onAuthStateChanged(auth,async u=>{
+ authStateResolved=true;
+ clearTimeout(authStartupFallback);
  if(signingUp)return;
  const was=cur;user=u;
  if(!u){stopMyPresence();profile=null;prog=null;loginInfo=null;go("welcome");return}
