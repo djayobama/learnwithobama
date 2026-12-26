@@ -852,12 +852,12 @@ async function loginConfirm(u){
 }
 
 /* ================= Navigation ================= */
-const VIEWS={welcome,authView,verify,complete,home,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,aiCentre,examCentre,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
-const TAB={home:"home",learn:"learn",topics:"learn",topic:"learn",ready:"learn",quiz:"learn",result:"learn",review:"learn",written:"learn",wresult:"learn",leaderboard:"me",community:"chat",thread:"chat",socialHub:"chat",friendChat:"chat",groupRoom:"chat",practice:"practice",aiCentre:"aiTutor",examCentre:"examCentre",flash:"practice",daily:"practice",exam:"practice",exq:"practice",exres:"practice",progress:"me",mistakeNotebook:"practice",smartRevision:"practice",learningPaths:"learn",personalLibrary:"me",notifications:"me",planner:"me",certs:"me",materials:"learn",profile:"me",accountSettings:"me"};
+const VIEWS={welcome,authView,verify,complete,home,studyHub,learn,topics,topic,ready,quiz,result,review,written,wresult,leaderboard,community,thread,socialHub,friendChat,groupRoom,resume,practice,aiCentre,examCentre,flash,daily,exam,exq,exres,progress:progressView,mistakeNotebook,smartRevision,learningPaths,personalLibrary,notifications,planner,materials,certs,accountSettings,profile:profileView};
+const TAB={home:"home",studyHub:"study",learn:"study",topics:"study",topic:"study",ready:"study",quiz:"study",result:"study",review:"study",written:"study",wresult:"study",leaderboard:"community",community:"community",thread:"community",socialHub:"community",friendChat:"community",groupRoom:"community",practice:"study",aiCentre:"study",examCentre:"study",flash:"study",daily:"study",exam:"study",exq:"study",exres:"study",resume:"study",progress:"study",mistakeNotebook:"study",smartRevision:"study",learningPaths:"study",personalLibrary:"study",notifications:"profile",planner:"study",certs:"profile",materials:"study",profile:"profile",accountSettings:"profile"};
 function plain(inner){app.innerHTML=`<header class="top"><button class="brand" data-go="welcome">LET’S LEARN</button><div class="topr">${themeSeg()}</div></header><main class="view">${inner}</main>`;updateThemeUI()}
 function page(inner,nav){
  const t=TAB[cur];
- app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["learn","Courses","learn"],["practice","Practice","practice"],["examCentre","Exams","examCentre"],["aiCentre","AI Tutor","aiTutor"],["community","Community","chat"],["profile","Settings","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
+ app.innerHTML=`<header class="top"><button class="brand" data-go="home">LET’S LEARN</button><div class="topr"><span class="chip" title="Daily streak"><span class="fire">🔥</span> ${liveStreak()}</span>${themeSeg()}</div></header><main class="view">${syncFail?`<div class="card" style="border-color:var(--bad)">⚠️ Your progress is saved on this device only right now. Check your internet connection.</div>`:""}${inner}</main>${nav?`<nav class="nav" aria-label="Main">${[["home","Home","home"],["studyHub","Study","learn"],["community","Community","chat"],["profile","Profile","me"]].map(([v,l,i])=>`<button data-go="${v}" class="${t===i?"on":""}" ${t===i?`aria-current="page"`:""}>${ICON[i]}<span>${l}</span></button>`).join("")}</nav>`:""}`;
  updateThemeUI();
 }
 function go(view,arg){
@@ -1363,6 +1363,20 @@ function seedRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){
 function seededShuffle(arr,seed){const r=seedRng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function downloadFile(name,mime,content){const b=new Blob([content],{type:mime}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const dailyDone=()=>prog.daily&&prog.daily.day===today()&&prog.daily.done;
+
+function studyHub(){
+ page(`<h2>Study</h2><p class="small">Everything you need to learn, practise and prepare — together in one place.</p>
+ <div class="grid">
+ <div class="card tilt" role="button" tabindex="0" data-go="learn"><h3 style="margin:0">📚 Courses</h3><p class="small">Your course materials, topics and lessons.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="practice"><h3 style="margin:0">🎯 Practice</h3><p class="small">Quizzes, mock exams, flashcards and revision.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="examCentre"><h3 style="margin:0">🗓️ Exam Centre</h3><p class="small">Find exam timetables and organise your exams.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="aiCentre"><h3 style="margin:0">✦ AI Tutor</h3><p class="small">Ask questions, research, understand and revise.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="smartRevision"><h3 style="margin:0">🧭 Smart Revision</h3><p class="small">Get guidance on what to study next.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="learningPaths"><h3 style="margin:0">🛤️ Learning Paths</h3><p class="small">Follow guided steps through your courses.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="materials"><h3 style="margin:0">📄 Study Materials</h3><p class="small">Open shared learning resources.</p></div>
+ <div class="card tilt" role="button" tabindex="0" data-go="planner"><h3 style="margin:0">📅 Study Planner</h3><p class="small">Organise your study sessions.</p></div>
+ </div>`,true);
+}
 
 function practice(){
  const mc=Object.keys(prog.mistakes).filter(h=>QINDEX[h]).length;
