@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "universities": [
+    {
+      "id": "university-of-ghana",
+      "name": "University of Ghana",
+      "display": true,
+      "timetables": [
+        {
+          "id": "ug-2026-2027-semester-1",
+          "academicYear": "2026/2027",
+          "semester": 1,
+          "title": "Provisional Examinations Timetable, First Semester, 2026/2027 (Levels 100, 200, 300 and 400)",
+          "sourceFile": "PROVISIONAL EXAM TT- LEVEL 100-400 SEM 1, 2026-2027 copy.pdf",
+          "status": "needs-date-verification",
+          "dateVerificationRequired": true,
+          "notes": [
+            "The supplied 37-page PDF contains conflicting calendar years on different pages.",
+            "Do not publish individual exam dates as confirmed until reconciled against a corrected official timetable.",
+            "Do not infer or invent exam venues."
+          ],
+          "courses": []
+        }
+      ]
+    }
+  ]
+}
