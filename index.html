@@ -153,10 +153,16 @@ button.on.ghost{background:var(--btn);color:#fff}
   detail.textContent="The app could not start. Check your internet connection, then reload. "+(message||"Startup error");
  };
  window.addEventListener("error",function(e){
-  if(e&&e.target&&e.target!==window){showError("A required site file did not load.");return}
-  showError("A startup script failed.");
+  if(e&&e.target&&e.target!==window){showError("A required site file did not load. Check that Safari can reach gstatic.com and reload.");return}
+  const detail=e&&e.message?String(e.message).slice(0,220):"Unknown JavaScript error";
+  const location=e&&e.lineno?(" (line "+e.lineno+")"):"";
+  showError("Startup error: "+detail+location);
  },true);
- window.addEventListener("unhandledrejection",function(){showError("A startup request failed.");});
+ window.addEventListener("unhandledrejection",function(e){
+  const reason=e&&e.reason;
+  const detail=reason&&reason.message?reason.message:String(reason||"Unknown request error");
+  showError("Startup request error: "+detail.slice(0,220));
+ });
  window.setTimeout(function(){
   const app=document.getElementById("app");
   const box=document.getElementById("startupFallback");
