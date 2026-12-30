@@ -921,6 +921,13 @@ written:[
 {"q":"Describe a reasoned process for deciding whether a new campus policy should be adopted.","model":"A critical thinker clarifies terms, distinguishes empirical from normative claims, identifies premises and conclusions, evaluates evidence and samples, tests causal claims and notices fallacies. Practical decisions compare alternatives and consequences and remain open to revision when stronger evidence appears.","points":[{"t":"Clarifies the claim","k":["evidence"]},{"t":"Applies at least two course concepts","k":["example"]},{"t":"Evaluates evidence and assumptions","k":["distinguish"]},{"t":"Explains a reasoned conclusion","k":["reasoning"]}]}
 ]}
 ];
+// Rotate answer positions so students cannot rely on option A.
+UGRC150_UNITS.forEach(u=>u.questions.forEach((q,i)=>{
+ const shift=(i+u.ord)%q.o.length;
+ if(!shift)return;
+ q.o=q.o.slice(shift).concat(q.o.slice(0,shift));
+ q.a=(q.a-shift+q.o.length)%q.o.length;
+}));
 UGRC150_UNITS.forEach(u=>UNITS.push(u));
 
 UNITS.find(u=>u.id==="u1").ord=110;UNITS.find(u=>u.id==="u2").ord=111;
