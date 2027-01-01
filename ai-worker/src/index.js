@@ -331,13 +331,13 @@ export default {
    const auth=request.headers.get("Authorization")||"";
    if(!auth.startsWith("Bearer ")) return json({error:"Please sign in first."},401,origin);
    const claims=await verifyFirebaseToken(auth.slice(7));
-   if(url.pathname==="/api/payments/initialize" || url.pathname==="/api/payments/verify") {
+   if(url.pathname==="/api/payments/initialize" || url.pathname==="/api/payments/verify" || url.pathname==="/api/payments/entitlement") {
     const paymentResponse=await handlePaymentRequest(request,env,claims.sub,claims.email||"");
     const headers=new Headers(paymentResponse.headers);
     headers.set("access-control-allow-origin",origin);
     headers.set("vary","Origin");
     headers.set("access-control-allow-headers","authorization, content-type");
-    headers.set("access-control-allow-methods","POST, OPTIONS");
+    headers.set("access-control-allow-methods","GET, POST, OPTIONS");
     return new Response(paymentResponse.body,{status:paymentResponse.status,headers});
    }
    const raw=await request.text();
