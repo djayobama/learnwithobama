@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { verifyWebhookSignature } from "../src/payments.js";
+import { verifyWebhookSignature, handlePaymentRequest } from "../src/payments.js";
 
 const encoder = new TextEncoder();
 async function hmac(secret, message) {
@@ -74,4 +74,26 @@ test("does not downgrade a present modern signature to the legacy API-key signat
     "Paystack-Signature":"t=bad,v1=whk_test:bad",
     "X-Paystack-Signature":legacy
   }),{PAYSTACK_SECRET_KEY:secret,PAYSTACK_WEBHOOK_SECRET:"whsec_test"}),false);
+});
+
+
+test("membership lookup returns Free without requiring a Paystack secret",async()=>{
+  const db={prepare(sql){return {bind(uid){return {async first(){assert.equal(uid,"student-1");return null;}}}}}};
+  const response=await handlePaymentRequest(new Request("https://worker.example/api/payments/entitlement"),{LL_DB:db},"student-1","");
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{plan:"free",status:"inactive",startsAt:null,expiresAt:null});
+});
+
+test("membership lookup treats expired entitlements as Free",async()=>{
+  const db={prepare(){return {bind(){return {async first(){return {
+    plan:"premium",status:"active",starts_at:"2026-01-01T00:00:00.000Z",expires_at:"2026-02-01T00:00:00.000Z"
+  };}}}}}};
+  const response=await handlePaymentRequest(new Request("https://worker.example/api/payments/entitlement"),{LL_DB:db},"student-2","");
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).plan,"free");
+});
+
+test("membership endpoint rejects POST requests",async()=>{
+  const response=await handlePaymentRequest(new Request("https://worker.example/api/payments/entitlement",{method:"POST",headers:{"content-type":"application/json"},body:"{}"}),{LL_DB:{}}, "student-3","");
+  assert.equal(response.status,405);
 });
