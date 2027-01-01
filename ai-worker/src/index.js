@@ -1,3 +1,4 @@
+import { handlePaymentRequest, handlePaymentWebhook } from "./payments.js";
 /**
  * LET'S LEARN AI endpoint
  * Free-plan-first: Gemini Free when configured, otherwise Cloudflare Workers AI Free; no paid fallback.
@@ -312,6 +313,13 @@ async function searchCurrentAffairs(topic, includeReference=false) {
 }
 export default {
  async fetch(request, env) {
+  const url=new URL(request.url);
+  // Paystack server-to-server webhook: intentionally handled before browser-origin
+  // and Firebase-user checks. Authenticity is established by the signed raw body.
+  if(url.pathname==="/api/payments/webhook") {
+   if(request.method!=="POST") return new Response("Use POST.",{status:405});
+   return handlePaymentWebhook(request,env);
+  }
   const origin=request.headers.get("Origin")||"";
   if(!ALLOWED_ORIGINS.has(origin)) return json({error:"This website is not allowed."},403,"https://djayobama.github.io");
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{
@@ -323,6 +331,15 @@ export default {
    const auth=request.headers.get("Authorization")||"";
    if(!auth.startsWith("Bearer ")) return json({error:"Please sign in first."},401,origin);
    const claims=await verifyFirebaseToken(auth.slice(7));
+   if(url.pathname==="/api/payments/initialize" || url.pathname==="/api/payments/verify") {
+    const paymentResponse=await handlePaymentRequest(request,env,claims.sub,claims.email||"");
+    const headers=new Headers(paymentResponse.headers);
+    headers.set("access-control-allow-origin",origin);
+    headers.set("vary","Origin");
+    headers.set("access-control-allow-headers","authorization, content-type");
+    headers.set("access-control-allow-methods","POST, OPTIONS");
+    return new Response(paymentResponse.body,{status:paymentResponse.status,headers});
+   }
    const raw=await request.text();
    if(raw.length>18000) return json({error:"That request is too long. Shorten it and try again."},413,origin);
    const body=JSON.parse(raw);
