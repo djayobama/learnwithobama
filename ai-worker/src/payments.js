@@ -64,15 +64,32 @@ async function activateVerified(env, tx, uid, planName) {
     if (latest?.status === "success") return activateVerified(env,tx,uid,planName);
     throw new Error("This payment could not be safely applied. Please retry verification.");
   }
+  // Stack renewals onto any still-active period and never downgrade an active
+  // Premium period when a Plus payment is made.
   const expires = new Date(now.getTime()+plan.days*86400000).toISOString();
-  await env.LL_DB.prepare("INSERT INTO entitlements (uid,plan,status,starts_at,expires_at,updated_at) VALUES (?,?,'active',?,?,?) ON CONFLICT(uid) DO UPDATE SET plan=excluded.plan,status='active',starts_at=excluded.starts_at,expires_at=excluded.expires_at,updated_at=excluded.updated_at")
+  await env.LL_DB.prepare(`INSERT INTO entitlements (uid,plan,status,starts_at,expires_at,updated_at)
+    VALUES (?,?,'active',?,?,?)
+    ON CONFLICT(uid) DO UPDATE SET
+      plan=CASE WHEN entitlements.status='active' AND entitlements.expires_at>excluded.starts_at
+        THEN CASE WHEN entitlements.plan='premium' OR excluded.plan='premium' THEN 'premium' ELSE 'plus' END
+        ELSE excluded.plan END,
+      starts_at=CASE WHEN entitlements.status='active' AND entitlements.expires_at>excluded.starts_at
+        THEN entitlements.starts_at ELSE excluded.starts_at END,
+      expires_at=CASE WHEN entitlements.status='active' AND entitlements.expires_at>excluded.starts_at
+        THEN strftime('%Y-%m-%dT%H:%M:%fZ',entitlements.expires_at,'+30 days')
+        ELSE excluded.expires_at END,
+      status='active',updated_at=excluded.updated_at`)
     .bind(uid,planName,started,expires,started).run();
-  return { plan:planName, expiresAt:expires };
+  const applied = await env.LL_DB.prepare("SELECT plan,expires_at FROM entitlements WHERE uid=?").bind(uid).first();
+  return { plan:applied.plan, expiresAt:applied.expires_at };
 }
 export async function verifyWebhookSignature(rawBytes, headers, env) {
   const modernHeader = headers.get("paystack-signature") || "";
   const webhookSecret = env.PAYSTACK_WEBHOOK_SECRET || "";
-  if (modernHeader && webhookSecret.startsWith("whsec_")) {
+  // If the modern header is present, it must validate with the modern signing
+  // secret. Never downgrade to the legacy API-key signature on a bad modern header.
+  if (modernHeader) {
+    if (!webhookSecret.startsWith("whsec_")) return false;
     let timestamp = null;
     const signatures = [];
     for (const part of modernHeader.split(",")) {
@@ -146,8 +163,15 @@ export async function handlePaymentWebhook(request, env) {
 export async function handlePaymentRequest(request, env, uid, email) {
   try {
     configured(env);
-    const body = await request.json();
     const path = new URL(request.url).pathname;
+    if (path.endsWith("/payments/entitlement") && request.method === "GET") {
+      const row = await env.LL_DB.prepare("SELECT plan,status,starts_at,expires_at FROM entitlements WHERE uid=?")
+        .bind(uid).first();
+      const active = !!row && row.status === "active" && Date.parse(row.expires_at) > Date.now();
+      return json({ plan:active ? row.plan : "free", status:active ? "active" : "inactive",
+        startsAt:active ? row.starts_at : null, expiresAt:active ? row.expires_at : null });
+    }
+    const body = await request.json();
     if (path.endsWith("/payments/initialize")) {
       const planName = clean(body.plan,20), plan = PLANS[planName];
       if (!plan) return json({error:"Choose Plus or Premium."},400);
