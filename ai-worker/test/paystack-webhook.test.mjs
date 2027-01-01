@@ -1,9 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
 import { verifyWebhookSignature } from "../src/payments.js";
 
-globalThis.crypto = webcrypto;
 const encoder = new TextEncoder();
 async function hmac(secret, message) {
   const key = await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-512"},false,["sign"]);
