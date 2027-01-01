@@ -41,17 +41,32 @@ async function activateVerified(env, tx, uid, planName) {
     const current = await env.LL_DB.prepare(
       "SELECT plan,expires_at FROM entitlements WHERE uid=?"
     ).bind(uid).first();
-    return { plan:planName, expiresAt:current?.expires_at || null, alreadyApplied:true };
+    if (current) return { plan:current.plan, expiresAt:current.expires_at, alreadyApplied:true };
+    // Recover safely if a previous request marked the payment successful but failed
+    // before writing its entitlement. Derive expiry from the original paid_at value.
+    const paid = await env.LL_DB.prepare("SELECT paid_at FROM payments WHERE reference=?").bind(reference).first();
+    if (!paid?.paid_at) throw new Error("The payment record needs reconciliation.");
+    const started = paid.paid_at;
+    const expires = new Date(Date.parse(started)+plan.days*86400000).toISOString();
+    await env.LL_DB.prepare("INSERT INTO entitlements (uid,plan,status,starts_at,expires_at,updated_at) VALUES (?,?,'active',?,?,?) ON CONFLICT(uid) DO NOTHING")
+      .bind(uid,planName,started,expires,started).run();
+    const recovered = await env.LL_DB.prepare("SELECT plan,expires_at FROM entitlements WHERE uid=?").bind(uid).first();
+    return { plan:recovered?.plan || planName, expiresAt:recovered?.expires_at || expires, alreadyApplied:true };
   }
+  if (pending.status !== "pending") throw new Error("This payment is no longer pending.");
   const now = new Date();
   const started = now.toISOString();
+  const claimed = await env.LL_DB.prepare(
+    "UPDATE payments SET status='success',paid_at=?,channel=? WHERE reference=? AND uid=? AND plan=? AND status='pending'"
+  ).bind(started,clean(tx.channel,40),reference,uid,planName).run();
+  if (Number(claimed?.meta?.changes || 0) !== 1) {
+    const latest = await env.LL_DB.prepare("SELECT status FROM payments WHERE reference=?").bind(reference).first();
+    if (latest?.status === "success") return activateVerified(env,tx,uid,planName);
+    throw new Error("This payment could not be safely applied. Please retry verification.");
+  }
   const expires = new Date(now.getTime()+plan.days*86400000).toISOString();
-  await env.LL_DB.batch([
-    env.LL_DB.prepare("UPDATE payments SET status='success',paid_at=?,channel=? WHERE reference=? AND uid=? AND status='pending'")
-      .bind(started,clean(tx.channel,40),reference,uid),
-    env.LL_DB.prepare("INSERT INTO entitlements (uid,plan,status,starts_at,expires_at,updated_at) VALUES (?,?,'active',?,?,?) ON CONFLICT(uid) DO UPDATE SET plan=excluded.plan,status='active',starts_at=excluded.starts_at,expires_at=excluded.expires_at,updated_at=excluded.updated_at")
-      .bind(uid,planName,started,expires,started)
-  ]);
+  await env.LL_DB.prepare("INSERT INTO entitlements (uid,plan,status,starts_at,expires_at,updated_at) VALUES (?,?,'active',?,?,?) ON CONFLICT(uid) DO UPDATE SET plan=excluded.plan,status='active',starts_at=excluded.starts_at,expires_at=excluded.expires_at,updated_at=excluded.updated_at")
+    .bind(uid,planName,started,expires,started).run();
   return { plan:planName, expiresAt:expires };
 }
 export async function verifyWebhookSignature(rawBytes, headers, env) {
@@ -105,7 +120,8 @@ export async function handlePaymentWebhook(request, env) {
   let event;
   try { event=JSON.parse(new TextDecoder().decode(rawBytes)); }
   catch(e) { return new Response("Invalid JSON",{status:400}); }
-  const eventId = clean(event?.data?.id ? String(event.data.id) : String(event?.data?.reference||""),100);
+  const eventIdentity = event?.data?.id ? String(event.data.id) : String(event?.data?.reference||"");
+  const eventId = clean(String(event?.event||"unknown")+":"+eventIdentity,140);
   if (!eventId) return new Response("Missing event identity",{status:400});
   try {
     await env.LL_DB.prepare("INSERT INTO webhook_events (event_id,received_at) VALUES (?,?)")
