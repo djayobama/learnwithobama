@@ -64,7 +64,7 @@ export async function verifyWebhookSignature(rawBytes, headers, env) {
       const [key, ...rest] = part.trim().split("=");
       const value = rest.join("=");
       if (key === "t") {
-        if (timestamp !== null || !/^\\d{1,12}$/.test(value)) return false;
+        if (timestamp !== null || !/^\d{1,12}$/.test(value)) return false;
         timestamp = Number(value);
       } else if (key === "v1") {
         const colon = value.indexOf(":");
