@@ -7,8 +7,11 @@ const json = (data, status=200) => new Response(JSON.stringify(data), {
 });
 const clean = (value, max=200) => typeof value === "string" ? value.trim().slice(0,max) : "";
 
-function configured(env) {
+function databaseConfigured(env) {
   if (!env.LL_DB) throw new Error("Payment records are not configured yet.");
+}
+function configured(env) {
+  databaseConfigured(env);
   if (!env.PAYSTACK_SECRET_KEY || !env.PAYSTACK_SECRET_KEY.startsWith("sk_test_")) {
     throw new Error("Paystack test mode is not configured.");
   }
@@ -162,15 +165,18 @@ export async function handlePaymentWebhook(request, env) {
 }
 export async function handlePaymentRequest(request, env, uid, email) {
   try {
-    configured(env);
     const path = new URL(request.url).pathname;
-    if (path.endsWith("/payments/entitlement") && request.method === "GET") {
+    if (path.endsWith("/payments/entitlement")) {
+      if (request.method !== "GET") return json({error:"Use GET."},405);
+      databaseConfigured(env);
       const row = await env.LL_DB.prepare("SELECT plan,status,starts_at,expires_at FROM entitlements WHERE uid=?")
         .bind(uid).first();
       const active = !!row && row.status === "active" && Date.parse(row.expires_at) > Date.now();
       return json({ plan:active ? row.plan : "free", status:active ? "active" : "inactive",
         startsAt:active ? row.starts_at : null, expiresAt:active ? row.expires_at : null });
     }
+    configured(env);
+    if (request.method !== "POST") return json({error:"Use POST."},405);
     const body = await request.json();
     if (path.endsWith("/payments/initialize")) {
       const planName = clean(body.plan,20), plan = PLANS[planName];
