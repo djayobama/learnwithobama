@@ -60,3 +60,18 @@ test("rejects malformed or unsigned webhook headers",async()=>{
     PAYSTACK_WEBHOOK_SECRET:"whsec_test",PAYSTACK_SECRET_KEY:"sk_test_x"
   }),false);
 });
+
+
+test("does not downgrade a present modern signature to the legacy API-key signature",async()=>{
+  const secret="sk_test_example_secret";
+  const raw=encoder.encode('{"event":"charge.failed"}');
+  const legacy=await hmac(secret,raw);
+  assert.equal(await verifyWebhookSignature(raw,new Headers({
+    "Paystack-Signature":"t=bad,v1=whk_test:bad",
+    "X-Paystack-Signature":legacy
+  }),{PAYSTACK_SECRET_KEY:secret}),false);
+  assert.equal(await verifyWebhookSignature(raw,new Headers({
+    "Paystack-Signature":"t=bad,v1=whk_test:bad",
+    "X-Paystack-Signature":legacy
+  }),{PAYSTACK_SECRET_KEY:secret,PAYSTACK_WEBHOOK_SECRET:"whsec_test"}),false);
+});
