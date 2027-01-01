@@ -24,10 +24,10 @@ Apply `migrations/0001_payment_ledger.sql` only after the owner explicitly autho
 - Existing Firebase read-only service-account secret remains unchanged.
 
 ## Important outstanding engineering checks
-- Add and test Worker routes for initialize, verify and webhook.
-- Automated signature tests cover valid timestamped signatures, stale timestamps, modified raw bodies, malformed headers and the legacy signature. The GitHub Actions run must pass before merging.
+- Exercise initialize, verify and entitlement-status routes against a disposable D1 database before enabling checkout.
+- Automated signature tests cover valid timestamped signatures, stale timestamps, modified raw bodies, malformed headers, legacy signatures and rejection of modern-to-legacy downgrade attempts. The GitHub Actions run must pass before merging.
 - Confirm Paystack webhook delivery and duplicate-event behavior in the actual Cloudflare Workers runtime.
-- Add expiry enforcement to every premium feature on the server; a stored entitlement alone must not bypass feature-level authorization.
-- Add scheduled expiry reconciliation and safe downgrade behavior.
+- The entitlement-status endpoint returns Free when a membership is expired. Each paid API feature must still enforce its own entitlement check server-side before launch; UI hiding alone is not security.
+- Renewal logic stacks a new 30-day period after an active period and preserves Premium during an active period. Add operational reconciliation/monitoring before launch.
 - Test successful, failed, cancelled, duplicate and mismatched transactions.
 - Keep checkout disabled until all checks pass. No live payments.
