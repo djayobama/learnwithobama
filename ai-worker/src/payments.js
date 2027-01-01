@@ -54,27 +54,67 @@ async function activateVerified(env, tx, uid, planName) {
   ]);
   return { plan:planName, expiresAt:expires };
 }
-export async function handlePaymentWebhook(request, env) {
-  try { configured(env); } catch(e) { return new Response("Not configured",{status:503}); }
-  const raw = await request.text();
-  const supplied = request.headers.get("x-paystack-signature") || "";
+async function verifyWebhookSignature(rawBytes, headers, env) {
+  const modernHeader = headers.get("paystack-signature") || "";
+  const webhookSecret = env.PAYSTACK_WEBHOOK_SECRET || "";
+  if (modernHeader && webhookSecret.startsWith("whsec_")) {
+    let timestamp = null;
+    const signatures = [];
+    for (const part of modernHeader.split(",")) {
+      const [key, ...rest] = part.trim().split("=");
+      const value = rest.join("=");
+      if (key === "t") {
+        if (timestamp !== null || !/^\\d{1,12}$/.test(value)) return false;
+        timestamp = Number(value);
+      } else if (key === "v1") {
+        const colon = value.indexOf(":");
+        if (colon > 0) signatures.push(value.slice(colon+1));
+      }
+    }
+    if (timestamp === null || Math.abs(Math.floor(Date.now()/1000)-timestamp)>300 ||
+        !signatures.length || signatures.some(sig=>!/^[a-f0-9]{128}$/.test(sig))) return false;
+    const prefix = new TextEncoder().encode(String(timestamp)+".");
+    const message = new Uint8Array(prefix.length+rawBytes.length);
+    message.set(prefix); message.set(rawBytes,prefix.length);
+    const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(webhookSecret),
+      {name:"HMAC",hash:"SHA-512"},false,["sign"]);
+    const digest = new Uint8Array(await crypto.subtle.sign("HMAC",key,message));
+    const expected = Array.from(digest,b=>b.toString(16).padStart(2,"0")).join("");
+    return signatures.some(sig=>constantTimeEqual(sig,expected));
+  }
+
+  // Backward-compatible Paystack legacy signature, until modern signatures are confirmed active.
+  const legacy = headers.get("x-paystack-signature") || "";
+  if (!legacy || !env.PAYSTACK_SECRET_KEY?.startsWith("sk_test_") || !/^[a-f0-9]{128}$/.test(legacy)) return false;
   const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(env.PAYSTACK_SECRET_KEY),
     {name:"HMAC",hash:"SHA-512"},false,["sign"]);
-  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(raw)));
-  const expected = Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
-  let diff = supplied.length ^ expected.length;
-  for (let i=0;i<Math.max(supplied.length,expected.length);i++) {
-    diff |= (supplied.charCodeAt(i)||0) ^ (expected.charCodeAt(i)||0);
-  }
-  if (diff !== 0) return new Response("Invalid signature",{status:401});
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC",key,rawBytes));
+  const expected = Array.from(digest,b=>b.toString(16).padStart(2,"0")).join("");
+  return constantTimeEqual(legacy,expected);
+}
+function constantTimeEqual(a,b) {
+  let diff=a.length^b.length;
+  for(let i=0;i<Math.max(a.length,b.length);i++) diff|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);
+  return diff===0;
+}
+export async function handlePaymentWebhook(request, env) {
+  try { configured(env); } catch(e) { return new Response("Not configured",{status:503}); }
+  const rawBytes = new Uint8Array(await request.arrayBuffer());
+  if(rawBytes.length>256000) return new Response("Payload too large",{status:413});
+  if(!await verifyWebhookSignature(rawBytes,request.headers,env)) return new Response("Invalid signature",{status:401});
   let event;
-  try { event=JSON.parse(raw); } catch(e) { return new Response("Invalid JSON",{status:400}); }
+  try { event=JSON.parse(new TextDecoder().decode(rawBytes)); }
+  catch(e) { return new Response("Invalid JSON",{status:400}); }
   const eventId = clean(event?.data?.id ? String(event.data.id) : String(event?.data?.reference||""),100);
   if (!eventId) return new Response("Missing event identity",{status:400});
   try {
     await env.LL_DB.prepare("INSERT INTO webhook_events (event_id,received_at) VALUES (?,?)")
       .bind(eventId,new Date().toISOString()).run();
-  } catch(e) { return new Response("OK",{status:200}); }
+  } catch(e) {
+    const message=String(e?.message||"").toLowerCase();
+    if(message.includes("unique")||message.includes("constraint")) return new Response("OK",{status:200});
+    return new Response("Could not record event",{status:503});
+  }
   if (event.event === "charge.success" && event.data?.reference) {
     try {
       const tx = await verifyAtPaystack(env,String(event.data.reference));
