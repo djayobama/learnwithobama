@@ -1,0 +1,31 @@
+# LET'S LEARN payment backend — staged test integration
+
+## Current safety state
+- This branch is development-only. It does not deploy or change Cloudflare settings.
+- Paystack live mode is deliberately excluded. Only a test secret beginning with `sk_test_` will be accepted by the planned integration.
+- No Firebase rules or Firebase data are changed.
+- The browser must never grant itself a paid entitlement.
+- Checkout remains unavailable until the Worker routes, D1 database binding and private test secret are configured and tested.
+
+## Planned architecture
+1. Firebase ID token authenticates the student to the existing Cloudflare Worker.
+2. Worker determines the fixed plan price (Plus: GHS 20 / 2,000 pesewas; Premium: GHS 40 / 4,000 pesewas).
+3. Worker creates a pending payment row, then initializes Paystack checkout using a server-held test secret.
+4. Browser returns only a payment reference. Worker independently verifies the transaction with Paystack.
+5. A valid signed Paystack webhook is independently verified against Paystack before any entitlement is written.
+6. D1 stores payment records, idempotency markers and time-limited entitlements.
+
+## D1 migration
+Apply `migrations/0001_payment_ledger.sql` only after the owner explicitly authorizes Cloudflare D1 creation/configuration. Bind the database to the Worker as `LL_DB`.
+
+## Private Cloudflare secrets (not repository files)
+- `PAYSTACK_SECRET_KEY`: Paystack test secret only; never paste it into GitHub or ChatGPT.
+- Existing Firebase read-only service-account secret remains unchanged.
+
+## Important outstanding engineering checks
+- Add and test Worker routes for initialize, verify and webhook.
+- Confirm Paystack webhook signature handling and duplicate-event behavior in the Workers runtime.
+- Add expiry enforcement to every premium feature on the server; a stored entitlement alone must not bypass feature-level authorization.
+- Add scheduled expiry reconciliation and safe downgrade behavior.
+- Test successful, failed, cancelled, duplicate and mismatched transactions.
+- Keep checkout disabled until all checks pass. No live payments.
