@@ -54,7 +54,7 @@ async function activateVerified(env, tx, uid, planName) {
   ]);
   return { plan:planName, expiresAt:expires };
 }
-async function verifyWebhookSignature(rawBytes, headers, env) {
+export async function verifyWebhookSignature(rawBytes, headers, env) {
   const modernHeader = headers.get("paystack-signature") || "";
   const webhookSecret = env.PAYSTACK_WEBHOOK_SECRET || "";
   if (modernHeader && webhookSecret.startsWith("whsec_")) {
