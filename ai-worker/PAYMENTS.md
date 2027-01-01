@@ -19,12 +19,14 @@
 Apply `migrations/0001_payment_ledger.sql` only after the owner explicitly authorizes Cloudflare D1 creation/configuration. Bind the database to the Worker as `LL_DB`.
 
 ## Private Cloudflare secrets (not repository files)
-- `PAYSTACK_SECRET_KEY`: Paystack test secret only; never paste it into GitHub or ChatGPT.
+- `PAYSTACK_SECRET_KEY`: Paystack test secret only (starts with `sk_test_`); never paste it into GitHub or ChatGPT.
+- `PAYSTACK_WEBHOOK_SECRET`: Paystack test webhook signing secret (starts with `whsec_`); keep it private. The handler verifies the timestamped `Paystack-Signature` header (300-second tolerance) and retains legacy `X-Paystack-Signature` support until the modern header is confirmed.
 - Existing Firebase read-only service-account secret remains unchanged.
 
 ## Important outstanding engineering checks
 - Add and test Worker routes for initialize, verify and webhook.
-- Confirm Paystack webhook signature handling and duplicate-event behavior in the Workers runtime.
+- Automated signature tests cover valid timestamped signatures, stale timestamps, modified raw bodies, malformed headers and the legacy signature. The GitHub Actions run must pass before merging.
+- Confirm Paystack webhook delivery and duplicate-event behavior in the actual Cloudflare Workers runtime.
 - Add expiry enforcement to every premium feature on the server; a stored entitlement alone must not bypass feature-level authorization.
 - Add scheduled expiry reconciliation and safe downgrade behavior.
 - Test successful, failed, cancelled, duplicate and mismatched transactions.
